@@ -75,10 +75,27 @@ def run_once(db: Database, push_due: bool = False, force_push: bool = False, now
     return summary
 
 
+def maintenance(db: Database) -> None:
+    """Daily backup of the database and removal of import previews nobody committed."""
+    from .. import backup
+    from ..db import data_dir
+    from ..security import remove_stale_previews
+
+    if db.file is not None and backup.daily_due(db.file):
+        backup.create_safely(db.engine, "daily")
+    removed = remove_stale_previews(data_dir() / "imports")
+    if removed:
+        log.info("Removed %d old import previews", removed)
+
+
 async def loop(db: Database) -> None:
     last_push: datetime | None = None
     last_weather: datetime | None = None
     while True:
+        try:
+            await asyncio.to_thread(maintenance, db)
+        except Exception:  # noqa: BLE001 - keep the loop alive
+            log.exception("Maintenance failed")
         try:
             if last_weather is None or datetime.now() - last_weather >= WEATHER_INTERVAL:
                 last_weather = datetime.now()

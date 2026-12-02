@@ -11,10 +11,12 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from . import __version__
 from .api import router
+from .backup_api import router as backup_router
 from .db import Database
 from .csv_api import router as csv_router
 from .ha_api import router as ha_router
@@ -22,6 +24,7 @@ from .household_api import router as household_router
 from .onboarding_api import router as onboarding_router
 from .weather_api import router as weather_router
 from .ha.scheduler import loop as ha_loop
+from .security import AccessGuard, allowed_clients, allowed_hosts
 
 
 class ImmutableStaticFiles(StaticFiles):
@@ -47,9 +50,11 @@ def create_app(database_url: str | None = None, run_scheduler: bool | None = Non
             with contextlib.suppress(asyncio.CancelledError):
                 await task
 
-    app = FastAPI(title="Meterbook", version="0.3.0", lifespan=lifespan)
+    app = FastAPI(title="Meterbook", version=__version__, lifespan=lifespan)
     # statistics of years of daily readings are several 100 KB of JSON; compressed a tenth of it
     app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=5)
+    # outermost: who may talk to the server at all, cross-site requests, body size, headers
+    app.add_middleware(AccessGuard, clients=allowed_clients(), hosts=allowed_hosts())
     app.state.db = Database(database_url)
     app.state.db.create_all()
     app.include_router(router)
@@ -58,10 +63,14 @@ def create_app(database_url: str | None = None, run_scheduler: bool | None = Non
     app.include_router(weather_router)
     app.include_router(household_router)
     app.include_router(onboarding_router)
+    app.include_router(backup_router)
 
     @app.get("/api/health")
     def health():
-        return {"status": "ok"}
+        """For the Supervisor's watchdog and Docker: 503 when the database does not answer."""
+        if not app.state.db.healthy():
+            return JSONResponse({"status": "database_error", "version": __version__}, status_code=503)
+        return {"status": "ok", "version": __version__}
 
     static_dir = Path(os.environ.get("METERBOOK_STATIC_DIR", Path(__file__).parents[3] / "frontend" / "dist"))
     if static_dir.is_dir():

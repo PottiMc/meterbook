@@ -140,5 +140,14 @@
   "negative_value": "Ujemny stan licznika {value, number} {unit}",
   "value_above_next": "Stan licznika {value, number} {unit} jest wyższy niż późniejszy odczyt z {next_at, date} ({next, number} {unit})",
   "period.no_contract": "Bez umowy ({start, date} – {end, date})",
-  "room.other_property": "Pomieszczenie nie należy do tej nieruchomości"
+  "room.other_property": "Pomieszczenie nie należy do tej nieruchomości",
+  "backup.unavailable": "Kopie zapasowe wymagają pliku bazy danych",
+  "backup.failed": "Tworzenie kopii nie powiodło się: {error}",
+  "backup.not_found": "Nie znaleziono kopii {name}",
+  "backup.upload_invalid": "To nie jest użyteczna baza danych Meterbook: {error}",
+  "backup.damaged": "Kopia jest uszkodzona: {error}",
+  "ha.token_required_for_new_url": "Wprowadź ponownie token dla nowego adresu",
+  "security.client_denied": "Dostęp tylko przez Home Assistant (ingress)",
+  "security.host_denied": "Nieznana nazwa hosta",
+  "security.cross_site": "Odrzucono żądanie z innej strony"
 }

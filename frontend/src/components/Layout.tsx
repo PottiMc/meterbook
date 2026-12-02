@@ -4,6 +4,7 @@ import { useReviewList } from "../api/hooks";
 import { assetUrl } from "../lib/base";
 import { useCurrentProperty } from "../lib/property";
 import { t, type TKey } from "../i18n";
+import { IntegrityBanner } from "./IntegrityBanner";
 import { AiNoticeBanner } from "./Language";
 import { Icon } from "./Icon";
 import { Sheet } from "./Sheet";
@@ -32,6 +33,7 @@ export const MORE_NAV: NavItem[] = [
   { to: "/review", labelKey: "app.nav.review", icon: "review", match: ["/review"], subKey: "app.nav.review_sub" },
   { to: "/home-assistant", labelKey: "app.nav.ha", icon: "ha", match: ["/home-assistant"], subKey: "app.nav.ha_sub" },
   { to: "/settings", labelKey: "app.nav.settings", icon: "settings", match: ["/settings"], subKey: "app.nav.settings_sub" },
+  { to: "/backup", labelKey: "backup.nav", icon: "history", match: ["/backup"], subKey: "backup.nav_sub" },
 ];
 
 const MORE_TAB: NavItem = { to: "/more", labelKey: "app.nav.more", icon: "more", match: ["/more", ...MORE_NAV.flatMap((n) => n.match)] };
@@ -164,6 +166,7 @@ export function Layout() {
       </header>
 
       <main className="content">
+        <IntegrityBanner />
         <AiNoticeBanner />
         <Outlet />
       </main>

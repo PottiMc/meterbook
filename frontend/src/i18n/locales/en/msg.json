@@ -140,5 +140,14 @@
   "negative_value": "Negative meter reading {value, number} {unit}",
   "value_above_next": "Meter reading {value, number} {unit} is higher than the later reading of {next_at, date} ({next, number} {unit})",
   "period.no_contract": "No contract ({start, date} – {end, date})",
-  "room.other_property": "Room does not belong to this property"
+  "room.other_property": "Room does not belong to this property",
+  "backup.unavailable": "Backups need a database file",
+  "backup.failed": "Backup failed: {error}",
+  "backup.not_found": "Backup {name} not found",
+  "backup.upload_invalid": "Not a usable Meterbook database: {error}",
+  "backup.damaged": "The backup is damaged: {error}",
+  "ha.token_required_for_new_url": "Please enter the token again for the new address",
+  "security.client_denied": "Access only through Home Assistant (ingress)",
+  "security.host_denied": "Unknown host name",
+  "security.cross_site": "Request from another website refused"
 }

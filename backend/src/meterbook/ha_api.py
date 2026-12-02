@@ -170,6 +170,26 @@ def _check_url(raw: str | None) -> str:
     return url
 
 
+TOKEN_FOR_NEW_URL = Msg("ha.token_required_for_new_url",
+                        "Please enter the token again for the new address")
+
+
+def _new_url_and_token(data: dict, old_url: str, old_token: str) -> tuple[str, str]:
+    """URL and token after an update.
+
+    The stored token belongs to the stored address: it is never sent to another one. Changing the
+    address therefore needs the token again (else anybody who may change the address could send
+    the token to a server of their own with "test connection"); an empty address drops it.
+    """
+    url = _check_url(data["url"]) if "url" in data else old_url
+    token = (data.get("token") or "").strip() if "token" in data else old_token
+    if url != old_url and "token" not in data and old_token:
+        if url:
+            raise HTTPException(422, TOKEN_FOR_NEW_URL)
+        token = ""
+    return url, token
+
+
 @router.get("/settings", response_model=HASettingsOut)
 def get_settings(session: Session = Depends(get_session)):
     return _settings_out(session)
@@ -178,10 +198,10 @@ def get_settings(session: Session = Depends(get_session)):
 @router.put("/settings", response_model=HASettingsOut)
 def update_settings(body: HASettingsIn, session: Session = Depends(get_session)):
     data = body.model_dump(exclude_unset=True)
-    if "url" in data:
-        settings.put(session, "ha_url", _check_url(data["url"]))
-    if "token" in data:
-        settings.put(session, "ha_token", (data["token"] or "").strip())
+    if "url" in data or "token" in data:
+        url, token = _new_url_and_token(data, settings.get(session, "ha_url"), settings.get(session, "ha_token"))
+        settings.put(session, "ha_url", url)
+        settings.put(session, "ha_token", token)
     for key in ("pull_enabled", "push_enabled"):
         if key in data and data[key] is not None:
             settings.put(session, key, "1" if data[key] else "0")
@@ -219,10 +239,9 @@ def update_property_connection(property_id: int, body: PropertyConnectionIn, ses
     """Own Home Assistant instance for a property (e.g. a second house), none, or the installation-wide one."""
     prop = _property(session, property_id)
     data = body.model_dump(exclude_unset=True)
-    if "url" in data:
-        prop.ha_url = _check_url(data["url"]) or None
-    if "token" in data:
-        prop.ha_token = (data["token"] or "").strip() or None
+    if "url" in data or "token" in data:
+        url, token = _new_url_and_token(data, prop.ha_url or "", prop.ha_token or "")
+        prop.ha_url, prop.ha_token = url or None, token or None
     if data.get("mode"):
         prop.ha_mode = data["mode"]
     if settings.property_mode(prop) == "own" and not prop.ha_url:

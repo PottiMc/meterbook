@@ -5,11 +5,15 @@ services:
     build: .
     image: meterbook:latest
     restart: unless-stopped
+    # Meterbook has no login of its own: reachable from this machine only. To reach it from other
+    # devices, put a reverse proxy with authentication in front of it.
     ports:
-      - "8099:8099"
+      - "127.0.0.1:8099:8099"
     volumes:
       - meterbook-data:/data
     environment:
       TZ: Europe/Berlin
+      # host names the browser may use (protection against DNS rebinding); "*" = any
+      METERBOOK_ALLOWED_HOSTS: localhost,127.0.0.1
 volumes:
   meterbook-data:

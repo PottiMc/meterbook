@@ -140,5 +140,14 @@
   "negative_value": "Index négatif {value, number} {unit}",
   "value_above_next": "L'index {value, number} {unit} est supérieur au relevé ultérieur du {next_at, date} ({next, number} {unit})",
   "period.no_contract": "Sans contrat ({start, date} – {end, date})",
-  "room.other_property": "La pièce n'appartient pas à ce bien"
+  "room.other_property": "La pièce n'appartient pas à ce bien",
+  "backup.unavailable": "Les sauvegardes nécessitent un fichier de base de données",
+  "backup.failed": "Échec de la sauvegarde : {error}",
+  "backup.not_found": "Sauvegarde {name} introuvable",
+  "backup.upload_invalid": "Pas une base Meterbook utilisable : {error}",
+  "backup.damaged": "La sauvegarde est endommagée : {error}",
+  "ha.token_required_for_new_url": "Veuillez saisir à nouveau le jeton pour la nouvelle adresse",
+  "security.client_denied": "Accès uniquement via Home Assistant (ingress)",
+  "security.host_denied": "Nom d'hôte inconnu",
+  "security.cross_site": "Requête provenant d'un autre site refusée"
 }

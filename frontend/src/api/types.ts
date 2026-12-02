@@ -959,3 +959,47 @@ export interface PropertyHaConnectionIn {
   /** write-only; "" removes it */
   token?: string | null;
 }
+
+// --- backups & system status -----------------------------------------------------------------
+
+export type BackupKind = "daily" | "update" | "delete" | "import" | "manual" | "restore" | "snapshot" | "upload";
+
+export interface BackupOut {
+  name: string;
+  kind: BackupKind;
+  created: string;
+  /** bytes */
+  size: number;
+}
+
+export interface BackupList {
+  /** false when the database has no file (no backups possible) */
+  available: boolean;
+  backups: BackupOut[];
+  /** how many backups of each kind are kept */
+  keep: Record<string, number>;
+}
+
+export interface RestoreOut {
+  restored: string;
+  /** backup of the state that the restore replaced */
+  previous_state: string | null;
+}
+
+export interface IntegrityNotice {
+  /** restored (from a backup) | no_backup (started with an empty database) */
+  code: "restored" | "no_backup" | string;
+  problem: string | null;
+  damaged_file: string | null;
+  backup: string | null;
+  backup_created: string | null;
+  at: string | null;
+}
+
+export interface SystemStatus {
+  version: string;
+  addon: boolean;
+  database_ok: boolean;
+  integrity_notice: IntegrityNotice | null;
+  last_backup: BackupOut | null;
+}

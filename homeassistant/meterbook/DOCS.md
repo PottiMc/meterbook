@@ -26,9 +26,30 @@ Under **More → Home Assistant** you set:
 
 The sensor of a meter is chosen in the meter's settings.
 
-## Data
+## Data and backups
 
 All data is stored in the add-on's `/data` folder (SQLite) and included in Home Assistant backups.
+Right before Home Assistant takes a backup, Meterbook writes a consistent copy of the database to
+`/data/backups`, so the backup holds a sound copy even while the add-on keeps running.
+
+Meterbook also backs up the database by itself: every day, before an update changes the database,
+before a property is deleted and before every import. Under **More → Backups** you can create,
+download, restore and delete these backups. A restore keeps the state it replaces as a backup of
+its own. There you can also upload a database file, e.g. from a former installation without Home
+Assistant, and restore it.
+
+At every start the database is checked. If it is damaged, Meterbook moves it aside
+(`meterbook-damaged-<time>.sqlite`), restores the newest sound backup and shows a notice in the app.
+
+## Security
+
+- Meterbook is reached only through the Home Assistant sidebar (ingress), so only users logged in
+  to Home Assistant get in. The add-on opens no port of its own and refuses requests that do not
+  come from the ingress proxy, also from other add-ons.
+- Requests that change data are refused when a browser sends them from another website.
+- As an add-on, Meterbook talks to Home Assistant with the Supervisor's access; no token is stored.
+  A token entered for a property's own Home Assistant instance is kept in the database, is never
+  shown again and is never sent to another address: changing the address needs the token again.
 
 ## More information
 

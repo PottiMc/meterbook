@@ -48,6 +48,10 @@ import type {
   OnboardingOut,
   PropertyHaConnection,
   PropertyHaConnectionIn,
+  BackupList,
+  BackupOut,
+  RestoreOut,
+  SystemStatus,
 } from "./types";
 
 export class ApiError extends Error {
@@ -255,4 +259,17 @@ export const api = {
   setupPreview: (propertyId: number, setup: SetupV2) =>
     request<MeterImpact[]>("POST", `/properties/${propertyId}/setup/preview`, setup),
   meterModel: (meterId: number) => get<MeterModelDetail>(`/meters/${meterId}/model`),
+
+  // backups & system status
+  backups: () => get<BackupList>("/backups"),
+  createBackup: () => request<BackupOut>("POST", "/backups"),
+  uploadBackup: (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return request<BackupOut>("POST", "/backups/upload", form);
+  },
+  restoreBackup: (name: string) => request<RestoreOut>("POST", `/backups/${encodeURIComponent(name)}/restore`),
+  deleteBackup: (name: string) => request<void>("DELETE", `/backups/${encodeURIComponent(name)}`),
+  systemStatus: () => get<SystemStatus>("/system/status"),
+  dismissIntegrityNotice: () => request<void>("DELETE", "/system/integrity-notice"),
 };

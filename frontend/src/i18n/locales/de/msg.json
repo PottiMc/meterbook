@@ -140,5 +140,14 @@
   "negative_value": "Negativer Zählerstand {value, number} {unit}",
   "value_above_next": "Zählerstand {value, number} {unit} ist höher als die spätere Ablesung vom {next_at, date} ({next, number} {unit})",
   "period.no_contract": "Ohne Vertrag ({start, date} – {end, date})",
-  "room.other_property": "Raum gehört nicht zu diesem Objekt"
+  "room.other_property": "Raum gehört nicht zu diesem Objekt",
+  "backup.unavailable": "Sicherungen brauchen eine Datenbankdatei",
+  "backup.failed": "Sicherung fehlgeschlagen: {error}",
+  "backup.not_found": "Sicherung {name} nicht gefunden",
+  "backup.upload_invalid": "Keine verwendbare Meterbook-Datenbank: {error}",
+  "backup.damaged": "Die Sicherung ist beschädigt: {error}",
+  "ha.token_required_for_new_url": "Für die neue Adresse bitte das Token erneut eingeben",
+  "security.client_denied": "Zugriff nur über Home Assistant (Ingress)",
+  "security.host_denied": "Unbekannter Hostname",
+  "security.cross_site": "Anfrage von einer anderen Webseite abgelehnt"
 }

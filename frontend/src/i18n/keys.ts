@@ -15,6 +15,7 @@ import type importNS from "./locales/de/import.json";
 import type householdNS from "./locales/de/household.json";
 import type setupNS from "./locales/de/setup.json";
 import type haconnNS from "./locales/de/haconn.json";
+import type backupNS from "./locales/de/backup.json";
 
 interface Namespaces {
   common: typeof commonNS;
@@ -31,6 +32,7 @@ interface Namespaces {
   household: typeof householdNS;
   setup: typeof setupNS;
   haconn: typeof haconnNS;
+  backup: typeof backupNS;
 }
 
 /** "<namespace>.<key>" for every key of the German source. */

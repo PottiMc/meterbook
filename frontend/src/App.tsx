@@ -21,6 +21,7 @@ const HouseholdPage = lazy(() => import("./pages/HouseholdPage").then((m) => ({ 
 const ExceptionsPage = lazy(() => import("./pages/ExceptionsPage").then((m) => ({ default: m.ExceptionsPage })));
 const Settings = lazy(() => import("./pages/Settings").then((m) => ({ default: m.Settings })));
 const HomeAssistant = lazy(() => import("./pages/HomeAssistant").then((m) => ({ default: m.HomeAssistant })));
+const BackupPage = lazy(() => import("./pages/BackupPage").then((m) => ({ default: m.BackupPage })));
 const SetupWizard = lazy(() => import("./pages/setup/SetupWizard").then((m) => ({ default: m.SetupWizard })));
 
 // Paths, sub-paths and #anchors of older versions (German names): bookmarks, links in Home Assistant.
@@ -90,6 +91,7 @@ export function App() {
               <Route path="review" element={page(<Review />)} />
               <Route path="home-assistant" element={page(<HomeAssistant />)} />
               <Route path="settings" element={page(<Settings />)} />
+              <Route path="backup" element={page(<BackupPage />)} />
               {/* old German paths */}
               <Route path="auswertung" element={<LegacyRedirect to="/analysis" />} />
               <Route path="zaehler/:id/*" element={<LegacyRedirect to="/meters/:id" />} />

@@ -1,0 +1,195 @@
+"""Access rules for the HTTP server.
+
+As a Home Assistant add-on Meterbook is reached only through ingress: Home Assistant checks the
+login and the Supervisor's proxy (172.30.32.2) forwards the request. Other containers in the
+add-on network could still reach port 8099 directly, past that login, so the add-on answers only
+the ingress proxy and itself (`allowed_clients`). ``METERBOOK_ALLOWED_CLIENTS`` overrides the
+list: addresses or networks separated by commas, ``*`` for everybody.
+
+Further rules for every setup:
+
+* Requests that change data must not come from another site (cross-site request forgery):
+  browsers mark those with ``Sec-Fetch-Site: cross-site`` or an ``Origin`` of another host.
+* ``METERBOOK_ALLOWED_HOSTS`` (standalone only) limits the ``Host`` header, against DNS rebinding.
+* Request bodies are limited in size; responses carry security headers.
+"""
+
+from __future__ import annotations
+
+import ipaddress
+import json
+import os
+import time
+from collections.abc import Iterable
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from fastapi import HTTPException, UploadFile
+
+from .messages import Msg
+
+INGRESS_PROXY = "172.30.32.2"
+LOCAL = ("127.0.0.1", "::1")
+MAX_BODY_BYTES = 64 * 1024 * 1024
+SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+# reachable from anywhere: the Supervisor's watchdog and Docker's health check
+OPEN_PATHS = frozenset({"/api/health"})
+
+SECURITY_HEADERS = [
+    (b"x-content-type-options", b"nosniff"),
+    (b"referrer-policy", b"same-origin"),
+    (
+        b"content-security-policy",
+        b"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+        b"font-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; "
+        b"base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+    ),
+]
+
+Network = ipaddress.IPv4Network | ipaddress.IPv6Network
+
+
+def is_addon() -> bool:
+    return bool(os.environ.get("SUPERVISOR_TOKEN"))
+
+
+def _networks(items: Iterable[str]) -> list[Network]:
+    return [ipaddress.ip_network(item.strip(), strict=False) for item in items if item.strip()]
+
+
+def allowed_clients() -> list[Network] | None:
+    """Networks allowed to talk to the server; None = everybody."""
+    raw = os.environ.get("METERBOOK_ALLOWED_CLIENTS")
+    if raw is not None:
+        items = [i for i in raw.replace(";", ",").split(",") if i.strip()]
+        return None if not items or any(i.strip() == "*" for i in items) else _networks(items)
+    return _networks([INGRESS_PROXY, *LOCAL]) if is_addon() else None
+
+
+def allowed_hosts() -> set[str] | None:
+    raw = os.environ.get("METERBOOK_ALLOWED_HOSTS", "")
+    hosts = {h.strip().lower() for h in raw.split(",") if h.strip()}
+    return None if not hosts or "*" in hosts else hosts
+
+
+def _client_allowed(host: str | None, networks: list[Network]) -> bool:
+    try:
+        address = ipaddress.ip_address(host or "")
+    except ValueError:
+        return False
+    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped:
+        address = address.ipv4_mapped
+    return any(address in net for net in networks)
+
+
+def _hostname(value: str) -> str:
+    """"example.com:8123" / "[::1]:8099" -> host name without port, lower case."""
+    return (urlsplit(f"//{value}").hostname or "").lower()
+
+
+def cross_site(headers: dict[str, str]) -> bool:
+    """Whether a browser sent this request from another site."""
+    site = headers.get("sec-fetch-site")
+    if site is not None:
+        return site == "cross-site"
+    origin = headers.get("origin")
+    if origin is None:
+        return False  # no browser, or a same-origin request of an old browser
+    if origin == "null":
+        return True
+    origin_host = (urlsplit(origin).hostname or "").lower()
+    own = {_hostname(headers.get("host", "")), _hostname(headers.get("x-forwarded-host", "").split(",")[0])}
+    return origin_host not in own
+
+
+class AccessGuard:
+    """ASGI middleware applying the rules of this module."""
+
+    def __init__(self, app, clients: list[Network] | None = None, hosts: set[str] | None = None,
+                 max_body: int = MAX_BODY_BYTES):
+        self.app = app
+        self.clients = clients
+        self.hosts = hosts
+        self.max_body = max_body
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] not in ("http", "websocket"):
+            await self.app(scope, receive, send)
+            return
+        headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", [])}
+        path = scope.get("path", "")
+        if path not in OPEN_PATHS:
+            if self.clients is not None and not _client_allowed((scope.get("client") or (None,))[0], self.clients):
+                await _deny(scope, send, 403, Msg("security.client_denied",
+                                                  "Access only through Home Assistant (ingress)"))
+                return
+            if self.hosts is not None and _hostname(headers.get("host", "")) not in self.hosts:
+                await _deny(scope, send, 403, Msg("security.host_denied", "Unknown host name"))
+                return
+        if scope["type"] == "http":
+            if scope["method"] not in SAFE_METHODS and cross_site(headers):
+                await _deny(scope, send, 403, Msg("security.cross_site",
+                                                  "Request from another website refused"))
+                return
+            length = headers.get("content-length")
+            if length is not None and length.isdigit() and int(length) > self.max_body:
+                max_mb = self.max_body // 1_000_000
+                await _deny(scope, send, 413, Msg("import.too_large", f"File too large (max. {max_mb} MB)",
+                                                  max_mb=max_mb))
+                return
+
+        async def send_with_headers(message):
+            if message["type"] == "http.response.start":
+                present = {k.lower() for k, _ in message.get("headers", [])}
+                message = dict(message)
+                message["headers"] = [*message.get("headers", []),
+                                      *[(k, v) for k, v in SECURITY_HEADERS if k not in present]]
+            await send(message)
+
+        await self.app(scope, receive, send_with_headers if scope["type"] == "http" else send)
+
+
+async def _deny(scope, send, status: int, msg: Msg) -> None:
+    if scope["type"] == "websocket":
+        await send({"type": "websocket.close", "code": 1008})
+        return
+    body = json.dumps({"detail": str(msg), "detail_code": msg.code, "detail_params": msg.params}).encode()
+    await send({"type": "http.response.start", "status": status,
+                "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode()),
+                            *SECURITY_HEADERS]})
+    await send({"type": "http.response.body", "body": body})
+
+
+# --- uploads ----------------------------------------------------------------------------------------
+
+
+async def read_upload(file: UploadFile, max_bytes: int) -> bytes:
+    """The uploaded file, read in chunks; 413 as soon as it is larger than ``max_bytes``."""
+    chunks: list[bytes] = []
+    size = 0
+    while chunk := await file.read(1024 * 1024):
+        size += len(chunk)
+        if size > max_bytes:
+            raise HTTPException(413, Msg("import.too_large", f"File too large (max. {max_bytes // 1_000_000} MB)",
+                                         max_mb=max_bytes // 1_000_000))
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def remove_stale_previews(directory: Path, max_age_s: float = 24 * 3600, now: float | None = None) -> int:
+    """Delete import previews nobody committed (``<token>.<ext>``) after a day.
+
+    Imported files (``<token>.imported.<ext>``) are the import archive and stay.
+    """
+    if not directory.is_dir():
+        return 0
+    now = now or time.time()
+    removed = 0
+    for path in directory.iterdir():
+        stem = path.name.split(".", 1)[0]
+        if not path.is_file() or len(stem) != 32 or path.name.count(".") != 1:
+            continue
+        if now - path.stat().st_mtime > max_age_s:
+            path.unlink(missing_ok=True)
+            removed += 1
+    return removed

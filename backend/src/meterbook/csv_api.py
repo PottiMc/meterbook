@@ -12,7 +12,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from . import models
+from . import backup, models
 from .api import MsgRoute, _get, _same_unit, check_token, claimed_preview, get_session
 from .db import data_dir
 from .domain.model import Reading
@@ -20,6 +20,7 @@ from .ha.units import convert
 from .importers import csv_import
 from .messages import Msg, codes, fields
 from .schemas import MessageCode
+from .security import read_upload
 
 router = APIRouter(prefix="/api/import/csv", route_class=MsgRoute)
 _SAME_TIME = timedelta(seconds=60)
@@ -191,9 +192,7 @@ async def preview(
     meter_id: int | None = Form(None),
     session: Session = Depends(get_session),
 ):
-    raw = await file.read()
-    if len(raw) > 20_000_000:
-        raise HTTPException(413, Msg("import.too_large", "File too large (max. 20 MB)", max_mb=20))
+    raw = await read_upload(file, 20_000_000)
     result, plans = _plan(session, property_id, raw, meter_id)
     token = uuid.uuid4().hex
     (_dir() / f"{token}.csv").write_bytes(raw)
@@ -206,6 +205,7 @@ def commit(body: CsvCommitIn, session: Session = Depends(get_session)):
     check_token(body.token)
     path = _dir() / f"{body.token}.csv"
     with claimed_preview(path) as claimed:
+        backup.create_safely(session.get_bind(), "import")
         return _commit(session, body, claimed, path.with_name(f"{path.stem}.imported{path.suffix}"))
 
 

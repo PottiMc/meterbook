@@ -140,5 +140,14 @@
   "negative_value": "Negativ målerstand {value, number} {unit}",
   "value_above_next": "Målerstanden {value, number} {unit} er høyere enn den senere avlesningen fra {next_at, date} ({next, number} {unit})",
   "period.no_contract": "Uten avtale ({start, date} – {end, date})",
-  "room.other_property": "Rommet hører ikke til denne eiendommen"
+  "room.other_property": "Rommet hører ikke til denne eiendommen",
+  "backup.unavailable": "Sikkerhetskopier krever en databasefil",
+  "backup.failed": "Sikkerhetskopiering mislyktes: {error}",
+  "backup.not_found": "Fant ikke sikkerhetskopien {name}",
+  "backup.upload_invalid": "Ikke en brukbar Meterbook-database: {error}",
+  "backup.damaged": "Sikkerhetskopien er skadet: {error}",
+  "ha.token_required_for_new_url": "Skriv inn tokenet på nytt for den nye adressen",
+  "security.client_denied": "Tilgang bare via Home Assistant (ingress)",
+  "security.host_denied": "Ukjent vertsnavn",
+  "security.cross_site": "Forespørsel fra et annet nettsted ble avvist"
 }

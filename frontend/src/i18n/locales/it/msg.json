@@ -140,5 +140,14 @@
   "negative_value": "Lettura negativa {value, number} {unit}",
   "value_above_next": "La lettura {value, number} {unit} è superiore a quella successiva del {next_at, date} ({next, number} {unit})",
   "period.no_contract": "Senza contratto ({start, date} – {end, date})",
-  "room.other_property": "La stanza non appartiene a questo immobile"
+  "room.other_property": "La stanza non appartiene a questo immobile",
+  "backup.unavailable": "I backup richiedono un file di database",
+  "backup.failed": "Backup non riuscito: {error}",
+  "backup.not_found": "Backup {name} non trovato",
+  "backup.upload_invalid": "Non è un database Meterbook utilizzabile: {error}",
+  "backup.damaged": "Il backup è danneggiato: {error}",
+  "ha.token_required_for_new_url": "Inserisci di nuovo il token per il nuovo indirizzo",
+  "security.client_denied": "Accesso solo tramite Home Assistant (ingress)",
+  "security.host_denied": "Nome host sconosciuto",
+  "security.cross_site": "Richiesta da un altro sito rifiutata"
 }

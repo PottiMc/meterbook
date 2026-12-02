@@ -19,7 +19,7 @@ from fastapi.routing import APIRoute
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from . import context, models, repository
+from . import backup, context, models, repository
 from .db import data_dir
 from .domain.costs import DayCost
 from .domain.formula import FormulaError
@@ -30,6 +30,7 @@ from .domain.service import Bucket, MeterStatistics
 from .importers import ehwplus
 from .ha.units import convert
 from .messages import Msg, codes, fields, of_exception
+from .security import read_upload
 from .weather import store as weather_store
 from .schemas import (
     ReadingBatchIn,
@@ -269,6 +270,8 @@ def property_overview(property_id: int, session: Session = Depends(get_session))
 def delete_property(property_id: int, session: Session = Depends(get_session)):
     """Deletes the property with its meters, readings, contracts, rooms, exceptions and weather."""
     prop = _get(session, models.Property, property_id)
+    # everything of the property goes at once: keep the state before (Settings → Backups)
+    backup.create_safely(session.get_bind(), "delete")
     # settings keyed by the id: SQLite may hand the id to the next new property
     weather_store.forget_dwd(session, prop)
     session.delete(prop)
@@ -1052,6 +1055,8 @@ def meter_heatmap(meter_id: int, include_next_year: bool = True, session: Sessio
 # --- import ---------------------------------------------------------------
 
 _TOKEN = re.compile(r"^[0-9a-f]{32}$")
+# an EHW+ export of years of daily readings is a few MB
+MAX_IMPORT_BYTES = 50_000_000
 
 
 def _import_dir():
@@ -1062,7 +1067,7 @@ def _import_dir():
 
 @router.post("/import/ehwplus/preview", response_model=ImportPreviewOut)
 async def import_preview(file: UploadFile = File(...), session: Session = Depends(get_session)):
-    raw = await file.read()
+    raw = await read_upload(file, MAX_IMPORT_BYTES)
     try:
         result = ehwplus.parse(raw)
     except (ValueError, json.JSONDecodeError) as exc:
@@ -1153,6 +1158,7 @@ def import_commit(body: ImportCommitIn, session: Session = Depends(get_session))
     path = _import_dir() / f"{body.token}.json"
     with claimed_preview(path) as claimed:
         result = ehwplus.parse(claimed.read_bytes())
+        backup.create_safely(session.get_bind(), "import")
         existing = repository.find_import_target(session, result) if body.mode != "new" else None
         if body.mode == "merge" and existing is None:
             raise HTTPException(409, Msg("import.nothing_to_merge",

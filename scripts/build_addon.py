@@ -10,17 +10,34 @@ Usage: python scripts/build_addon.py
 
 from __future__ import annotations
 
+import re
 import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "build" / "addon" / "meterbook"
 IGNORE = shutil.ignore_patterns(
-    "node_modules", ".venv", "__pycache__", ".pytest_cache", "dist", "*.pyc", "tests", "scripts", "data"
+    "node_modules", ".venv", "__pycache__", ".pytest_cache", "dist", "*.pyc", "tests", "scripts", "data",
+    # never ship a database or other local data into the add-on
+    "*.sqlite", "*.sqlite-*", "*.db", "backups", "imports", "lokal",
 )
 
 
+def check_version() -> str:
+    """The add-on version (config.yaml) must be the app version (meterbook/__init__.py): Home
+    Assistant offers an update only for a new add-on version, and the app backs up the database
+    before a new version migrates it."""
+    config = (ROOT / "homeassistant" / "meterbook" / "config.yaml").read_text(encoding="utf-8")
+    init = (ROOT / "backend" / "src" / "meterbook" / "__init__.py").read_text(encoding="utf-8")
+    addon = re.search(r'^version:\s*"?([^"\s]+)"?', config, re.M)
+    app = re.search(r'^__version__\s*=\s*"([^"]+)"', init, re.M)
+    if not addon or not app or addon[1] != app[1]:
+        raise SystemExit(f"Version mismatch: config.yaml {addon and addon[1]} vs. meterbook {app and app[1]}")
+    return app[1]
+
+
 def main() -> None:
+    version = check_version()
     if TARGET.exists():
         shutil.rmtree(TARGET)
     TARGET.mkdir(parents=True)
@@ -31,7 +48,7 @@ def main() -> None:
     shutil.copy2(ROOT / ".dockerignore", TARGET / ".dockerignore")
     shutil.copytree(ROOT / "backend", TARGET / "backend", ignore=IGNORE)
     shutil.copytree(ROOT / "frontend", TARGET / "frontend", ignore=IGNORE)
-    print(f"Add-on folder ready: {TARGET}")
+    print(f"Add-on folder ready (version {version}): {TARGET}")
 
 
 if __name__ == "__main__":

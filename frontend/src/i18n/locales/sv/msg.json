@@ -140,5 +140,14 @@
   "negative_value": "Negativ mätarställning {value, number} {unit}",
   "value_above_next": "Mätarställningen {value, number} {unit} är högre än den senare avläsningen från {next_at, date} ({next, number} {unit})",
   "period.no_contract": "Utan avtal ({start, date} – {end, date})",
-  "room.other_property": "Rummet hör inte till den här fastigheten"
+  "room.other_property": "Rummet hör inte till den här fastigheten",
+  "backup.unavailable": "Säkerhetskopior kräver en databasfil",
+  "backup.failed": "Säkerhetskopieringen misslyckades: {error}",
+  "backup.not_found": "Säkerhetskopian {name} hittades inte",
+  "backup.upload_invalid": "Ingen användbar Meterbook-databas: {error}",
+  "backup.damaged": "Säkerhetskopian är skadad: {error}",
+  "ha.token_required_for_new_url": "Ange token igen för den nya adressen",
+  "security.client_denied": "Åtkomst endast via Home Assistant (ingress)",
+  "security.host_denied": "Okänt värdnamn",
+  "security.cross_site": "Begäran från en annan webbplats nekades"
 }

@@ -29,7 +29,7 @@ def imported(client):
 
 
 def test_health(client):
-    assert client.get("/api/health").json() == {"status": "ok"}
+    assert client.get("/api/health").json()["status"] == "ok"
 
 
 def test_import_creates_meters_with_chain(client, imported):
