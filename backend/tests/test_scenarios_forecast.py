@@ -252,7 +252,7 @@ def test_preview_uses_the_edited_setup_also_for_the_first_estimate(client):
 def test_moving_the_location_replaces_the_weather_of_the_old_place(client, fake_sky):
     prop = client.post("/api/properties", json={"title": "Haus", "household_size": 2, "living_area": 120}).json()["id"]
     client.put(f"/api/properties/{prop}/setup", json={"latitude": 51.31, "longitude": 9.48})
-    assert client.post(f"/api/properties/{prop}/weather/refresh").json()["dwd_days"] > 1000
+    assert client.post(f"/api/properties/{prop}/weather/refresh").json()["service_days"] > 1000
     assert client.get(f"/api/properties/{prop}/setup").json()["weather_days"] > 1000
     client.put(f"/api/properties/{prop}/setup", json={"latitude": 53.55, "longitude": 9.99})
     assert client.get(f"/api/properties/{prop}/setup").json()["weather_days"] == 0

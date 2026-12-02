@@ -2,13 +2,13 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ApiError } from "../../api/client";
 import { useHaConnection, useSetupMutations, useTemperatureSensors, useWeather } from "../../api/hooks";
-import type { PropertySetupOut, WeatherPoint, WeatherRefreshOut } from "../../api/types";
+import type { PropertySetupOut, WeatherPoint, WeatherProvider, WeatherRefreshOut } from "../../api/types";
 import { Icon } from "../../components/Icon";
 import { TemperatureChart } from "../../components/TemperatureChart";
 import { ErrorBox, Loading, SectionHeader } from "../../components/ui";
 import { currentLocale, t, tField } from "../../i18n";
 import { fmtDate, fmtInput, fmtMonthYear, fmtNumber, parseDecimal, todayISO } from "../../lib/format";
-import { fmtTemp } from "../../lib/setup";
+import { fmtTemp, weatherService } from "../../lib/setup";
 import { OptionCards } from "./form";
 
 const numStr = (v: number | null | undefined) => fmtInput(v, 6);
@@ -90,7 +90,8 @@ export function WeatherCard({ propertyId, data }: { propertyId: number; data: Pr
   const { save, fromHa, refresh } = useSetupMutations(propertyId);
   const [lat, setLat] = useState(numStr(data.latitude));
   const [lon, setLon] = useState(numStr(data.longitude));
-  const [source, setSource] = useState(data.temperature_source === "ha" ? "ha" : "dwd");
+  const [source, setSource] = useState(data.temperature_source === "ha" ? "ha" : "service");
+  const [provider, setProvider] = useState<string>(data.weather_provider || "auto");
   const [entity, setEntity] = useState(data.temperature_entity ?? "");
   const [err, setErr] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -99,7 +100,8 @@ export function WeatherCard({ propertyId, data }: { propertyId: number; data: Pr
   const dirty =
     lat !== numStr(data.latitude) ||
     lon !== numStr(data.longitude) ||
-    source !== (data.temperature_source === "ha" ? "ha" : "dwd") ||
+    source !== (data.temperature_source === "ha" ? "ha" : "service") ||
+    provider !== (data.weather_provider || "auto") ||
     (source === "ha" && entity !== (data.temperature_entity ?? ""));
 
   const submit = (e: FormEvent) => {
@@ -113,7 +115,13 @@ export function WeatherCard({ propertyId, data }: { propertyId: number; data: Pr
     if (source === "ha" && !entity) return setErr(t("household.weather.err_sensor"));
     setErr(null);
     save.mutate(
-      { latitude: la, longitude: lo, temperature_source: source as "dwd" | "ha", temperature_entity: source === "ha" ? entity : null },
+      {
+        latitude: la,
+        longitude: lo,
+        temperature_source: source as "service" | "ha",
+        temperature_entity: source === "ha" ? entity : null,
+        weather_provider: provider as WeatherProvider,
+      },
       {
         onSuccess: (d) => {
           setLat(numStr(d.latitude));
@@ -124,8 +132,11 @@ export function WeatherCard({ propertyId, data }: { propertyId: number; data: Pr
     );
   };
 
-  const haDiff = weather.data?.ha_vs_dwd;
+  const haDiff = weather.data?.ha_vs_service;
   const result = refresh.data;
+  // the service in use; for "auto" the server decides by the saved location
+  const service = weatherService(provider === "auto" ? data.weather_service : provider);
+  const modelData = provider === "open-meteo" || (provider === "auto" && data.weather_service === "open-meteo");
 
   return (
     <form className="card pad form-section" onSubmit={submit}>
@@ -163,11 +174,34 @@ export function WeatherCard({ propertyId, data }: { propertyId: number; data: Pr
         <span>{t("household.weather.privacy")}</span>
       </p>
 
+      <h3 className="subsection-title">{t("household.weather.service_title")}</h3>
+      <OptionCards
+        legend={t("household.weather.service_title")}
+        hideLegend
+        variant="pills"
+        choices={[
+          { value: "auto", label: t("household.weather.provider_auto") },
+          { value: "dwd", label: t("household.weather.source_dwd") },
+          { value: "open-meteo", label: "Open-Meteo" },
+        ]}
+        value={provider}
+        onChange={(v) => (setProvider(v), setSaved(false))}
+      />
+      <p className="hint">
+        {provider === "auto"
+          ? t("household.weather.provider_auto_hint")
+          : provider === "dwd"
+            ? t("household.weather.provider_dwd_hint")
+            : t("household.weather.provider_open_meteo_hint")}
+        {provider === "auto" && data.latitude !== null && !dirty && ` ${t("household.weather.provider_for_location", { service: service.label })}`}{" "}
+        {t("household.weather.provider_reload")}
+      </p>
+
       <h3 className="subsection-title">{t("household.weather.outdoor_temp")}</h3>
       <OptionCards
         legend={t("household.weather.source_legend")}
         choices={[
-          { value: "dwd", label: t("household.weather.source_dwd"), icon: "cloud", hint: t("household.weather.source_dwd_hint") },
+          { value: "service", label: service.label, icon: "cloud", hint: modelData ? t("household.weather.source_model_hint") : t("household.weather.source_dwd_hint") },
           { value: "ha", label: t("household.weather.source_ha"), icon: "sensor", hint: t("household.weather.source_ha_hint") },
         ]}
         value={source}
@@ -176,14 +210,18 @@ export function WeatherCard({ propertyId, data }: { propertyId: number; data: Pr
       {source === "ha" && (
         <>
           <SensorPicker propertyId={propertyId} value={entity} onChange={(v) => (setEntity(v), setSaved(false))} />
-          <p className="hint">{t("household.weather.ha_hint")}</p>
+          <p className="hint">{t("household.weather.ha_hint", { service: service.key })}</p>
         </>
       )}
       {haDiff !== null && haDiff !== undefined && Math.abs(haDiff) >= 0.05 && (
         <p className="note">
           <Icon name="thermometer" size={16} />
           <span>
-            {t("household.weather.ha_diff", { diff: `${haDiff > 0 ? "+" : "−"}${fmtNumber(Math.abs(haDiff), 1)}`, dir: haDiff > 0 ? "warmer" : "colder" })}
+            {t("household.weather.ha_diff", {
+              diff: `${haDiff > 0 ? "+" : "−"}${fmtNumber(Math.abs(haDiff), 1)}`,
+              dir: haDiff > 0 ? "warmer" : "colder",
+              service: service.key,
+            })}
           </span>
         </p>
       )}
@@ -222,21 +260,32 @@ export function WeatherCard({ propertyId, data }: { propertyId: number; data: Pr
       {refresh.isPending && (
         <p className="note" role="status">
           <span className="spinner" aria-hidden="true" />
-          <span>{source === "ha" ? t("household.weather.fetching_ha") : t("household.weather.fetching")}</span>
+          <span>{t(source === "ha" ? "household.weather.fetching_ha" : "household.weather.fetching", { service: service.key })}</span>
         </p>
       )}
       {result && !refresh.isPending && (
         <p className={`note ${refreshOk(result) ? "" : "note-warn"}`} role="status">
           <Icon name={refreshOk(result) ? "checkCircle" : "warning"} size={16} />
           <span>
-            {result.ha_days
-              ? t("household.weather.result_both", { dwd: result.dwd_days, ha: result.ha_days, message: tField(result.message, result.message_code, result.message_params) })
-              : t("household.weather.result_dwd", { dwd: result.dwd_days, message: tField(result.message, result.message_code, result.message_params) })}
+            {t(result.ha_days ? "household.weather.result_both" : "household.weather.result_service", {
+              days: result.service_days,
+              ha: result.ha_days,
+              service: weatherService(result.service).key,
+              message: tField(result.message, result.message_code, result.message_params),
+            })}
           </span>
         </p>
       )}
       <ErrorBox error={refresh.error} />
       {dirty && <p className="hint">{t("household.weather.save_first")}</p>}
+      {data.latitude !== null && (
+        <p className="muted small">
+          {t("household.weather.credit")}{" "}
+          <a href={service.url} target="_blank" rel="noreferrer">
+            {service.credit}
+          </a>
+        </p>
+      )}
     </form>
   );
 }

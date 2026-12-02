@@ -36,7 +36,8 @@ class Property(Base):
     latitude: Mapped[float | None]  # rounded to ~1 km, used for weather data
     longitude: Mapped[float | None]
     setup: Mapped[dict | None] = mapped_column(JSON)  # heating, hot water, PV, … (see domain/setup.py)
-    temperature_source: Mapped[str] = mapped_column(String(20), default="dwd")  # dwd | ha
+    temperature_source: Mapped[str] = mapped_column(String(20), default="service")  # service (legacy: dwd) | ha
+    weather_provider: Mapped[str] = mapped_column(String(20), default="auto", server_default="auto")  # auto | dwd | open-meteo
     temperature_entity: Mapped[str | None] = mapped_column(String(200))
     # Home Assistant of this property: default (add-on / connection from the settings) | own | none
     ha_mode: Mapped[str | None] = mapped_column(String(10))
@@ -204,7 +205,7 @@ class WeatherDay(Base):
 
     property_id: Mapped[int] = mapped_column(ForeignKey("property.id", ondelete="CASCADE"), primary_key=True)
     day: Mapped[date] = mapped_column(Date, primary_key=True)
-    source: Mapped[str] = mapped_column(String(20), primary_key=True)  # dwd | ha
+    source: Mapped[str] = mapped_column(String(20), primary_key=True)  # dwd | open-meteo | ha
     kind: Mapped[str] = mapped_column(String(20))  # historical | forecast
     t_mean: Mapped[float]
     t_min: Mapped[float | None]

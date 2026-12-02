@@ -114,9 +114,11 @@ def test_csv_repeated_rows_are_imported_once(client):
     assert pre["meters"][0]["new_readings"] == 2 and pre["meters"][0]["duplicates"] == 2
     done = client.post("/api/import/csv/commit", json={"token": pre["token"], "property_id": prop}).json()
     assert done["readings"] == 2 and done["skipped"] == 2
-    # submitting the same preview twice adds nothing
-    again = client.post("/api/import/csv/commit", json={"token": pre["token"], "property_id": prop}).json()
-    assert again["readings"] == 0 and again["created_meters"] == 0
+    # submitting the same preview twice is refused and adds nothing
+    again = client.post("/api/import/csv/commit", json={"token": pre["token"], "property_id": prop})
+    assert again.status_code == 409 and again.json()["detail_code"] == "import.already_committed"
+    meter = client.get(f"/api/properties/{prop}/meters").json()[0]
+    assert len(client.get(f"/api/meters/{meter['id']}/readings").json()) == 2
 
 
 def test_csv_chosen_target_does_not_swallow_several_meters(client):

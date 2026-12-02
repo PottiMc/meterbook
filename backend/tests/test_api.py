@@ -179,7 +179,11 @@ def test_delete_imported_property_and_import_again(client, imported):
 
 def test_meter_links_are_validated(client, imported):
     meters = client.get(f"/api/properties/{imported}/meters").json()
-    a, b = meters[0]["id"], meters[1]["id"]
+    # a submeter needs the kind and unit of its main meter
+    a = client.post(f"/api/properties/{imported}/meters", json={"kind": "electricity", "name": "Sub", "unit": "kWh"}).json()["id"]
+    b = client.post(f"/api/properties/{imported}/meters", json={"kind": "electricity", "name": "Main", "unit": "kWh"}).json()["id"]
+    water = next(m["id"] for m in meters if m["kind"] == "water_cold")
+    assert client.patch(f"/api/meters/{a}", json={"parent_id": water}).status_code == 422
     other = client.post("/api/properties", json={"title": "Anderes"}).json()["id"]
     foreign = client.post(f"/api/properties/{other}/meters", json={"kind": "other", "name": "X", "unit": "km"}).json()["id"]
     assert client.patch(f"/api/meters/{a}", json={"parent_id": foreign}).status_code == 422

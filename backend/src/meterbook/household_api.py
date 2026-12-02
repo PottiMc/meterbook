@@ -23,7 +23,8 @@ from .ha import consumer_sensors
 from .ha import settings as ha_settings
 from .ha.client import HAError
 from .messages import Msg, as_msg, fields, join, of_exception
-from .weather import brightsky, store
+from .weather import providers, store
+from .weather.common import round_location
 
 router = APIRouter(prefix="/api", route_class=MsgRoute)
 
@@ -251,6 +252,8 @@ class PropertySetupOut(BaseModel):
     longitude: float | None
     temperature_source: str
     temperature_entity: str | None
+    weather_provider: str = Field("auto", description="Setting: auto | dwd | open-meteo")
+    weather_service: str = Field("dwd", description="Service in use: dwd | open-meteo")
     weather_days: int
     weather_until: date | None
     options: dict[str, list[str]]
@@ -271,8 +274,9 @@ class PropertySetupIn(BaseModel):
     setup: SetupV2 | None = None
     latitude: float | None = Field(None, ge=-90, le=90)
     longitude: float | None = Field(None, ge=-180, le=180)
-    temperature_source: str | None = Field(None, pattern="^(dwd|ha)$")
+    temperature_source: str | None = Field(None, pattern="^(service|dwd|ha)$")  # dwd: legacy for service
     temperature_entity: str | None = None
+    weather_provider: str | None = Field(None, pattern="^(auto|dwd|open-meteo)$")
 
 
 def _as_v2(raw: dict | None, prop: models.Property) -> SetupV2:
@@ -299,7 +303,9 @@ def _setup_out(session: Session, prop: models.Property) -> PropertySetupOut:
     return PropertySetupOut(
         setup=_as_v2(prop.setup, prop),
         latitude=prop.latitude, longitude=prop.longitude,
-        temperature_source=prop.temperature_source or "dwd", temperature_entity=prop.temperature_entity,
+        temperature_source="ha" if prop.temperature_source == "ha" else "service",
+        temperature_entity=prop.temperature_entity,
+        weather_provider=prop.weather_provider or "auto", weather_service=providers.service_for(prop),
         weather_days=len(set(days)), weather_until=max(days) if days else None, options=ENUMS,
         consumer_sensors=_consumer_sensors(session, prop),
     )
@@ -331,6 +337,13 @@ def refresh_consumer_sensors(property_id: int, session: Session = Depends(get_se
                                     sensors=out.consumer_sensors, setup=out)
 
 
+def _clear_weather_if_moved(session: Session, prop: models.Property,
+                            before: tuple[float | None, float | None, str]) -> None:
+    """Stored service data belongs to a location and a service: drop it when one of them changes."""
+    if before != (prop.latitude, prop.longitude, providers.service_for(prop)):
+        store.clear_service(session, prop)
+
+
 @router.get("/properties/{property_id}/setup", response_model=PropertySetupOut)
 def get_setup(property_id: int, session: Session = Depends(get_session)):
     return _setup_out(session, _get(session, models.Property, property_id))
@@ -340,6 +353,7 @@ def get_setup(property_id: int, session: Session = Depends(get_session)):
 def update_setup(property_id: int, body: PropertySetupIn, session: Session = Depends(get_session)):
     prop = _get(session, models.Property, property_id)
     data = body.model_dump(exclude_unset=True)
+    before = (prop.latitude, prop.longitude, providers.service_for(prop))
     if body.setup is not None:
         _validate(body.setup)
         prop.setup = body.setup.model_dump(mode="json")
@@ -350,26 +364,20 @@ def update_setup(property_id: int, body: PropertySetupIn, session: Session = Dep
     if "latitude" in data or "longitude" in data:
         if (body.latitude is None) != (body.longitude is None):
             raise HTTPException(422, Msg("location.lat_lon_together", "Enter latitude and longitude together"))
-        old = (prop.latitude, prop.longitude)
         if body.latitude is not None:
-            prop.latitude, prop.longitude = brightsky.round_location(body.latitude, body.longitude)
+            prop.latitude, prop.longitude = round_location(body.latitude, body.longitude)
         else:
             prop.latitude = prop.longitude = None
-        if (prop.latitude, prop.longitude) != old:
-            _drop_dwd_weather(session, prop)
     if body.temperature_source:
-        prop.temperature_source = body.temperature_source
+        prop.temperature_source = "ha" if body.temperature_source == "ha" else "service"
     if "temperature_entity" in data:
         prop.temperature_entity = body.temperature_entity or None
+    if body.weather_provider:
+        prop.weather_provider = body.weather_provider
+    _clear_weather_if_moved(session, prop, before)
     consumer_sensors.fill_setup(session, prop)  # consumers with a sensor: yearly value from the measurements
     session.commit()
     return _setup_out(session, prop)
-
-
-def _drop_dwd_weather(session: Session, prop: models.Property) -> None:
-    """A new location needs the weather of that place: drop the DWD days of the old one (they
-    are fetched again on the next refresh). Values of the own outdoor sensor stay."""
-    store.forget_dwd(session, prop)
 
 
 @router.post("/properties/{property_id}/location/from-ha", response_model=PropertySetupOut)
@@ -387,10 +395,9 @@ def location_from_ha(property_id: int, session: Session = Depends(get_session)):
         raise HTTPException(502, of_exception(exc)) from exc
     if cfg.get("latitude") is None or cfg.get("longitude") is None:
         raise HTTPException(422, Msg("ha.no_location", "Home Assistant has no location configured"))
-    old = (prop.latitude, prop.longitude)
-    prop.latitude, prop.longitude = brightsky.round_location(cfg["latitude"], cfg["longitude"])
-    if (prop.latitude, prop.longitude) != old:
-        _drop_dwd_weather(session, prop)
+    before = (prop.latitude, prop.longitude, providers.service_for(prop))
+    prop.latitude, prop.longitude = round_location(cfg["latitude"], cfg["longitude"])
+    _clear_weather_if_moved(session, prop, before)
     session.commit()
     return _setup_out(session, prop)
 

@@ -814,7 +814,11 @@ export interface MeterModelDetail {
   breakdown_year: BreakdownItem[];
 }
 
-export type TemperatureSource = "dwd" | "ha";
+/** service: the property's weather service (legacy value: dwd) · ha: own sensor */
+export type TemperatureSource = "service" | "ha";
+export type WeatherService = "dwd" | "open-meteo";
+/** auto: DWD in Germany, Open-Meteo elsewhere */
+export type WeatherProvider = "auto" | WeatherService;
 
 export interface PropertySetupOut {
   setup: SetupV2;
@@ -823,6 +827,9 @@ export interface PropertySetupOut {
   longitude: number | null;
   temperature_source: TemperatureSource | string;
   temperature_entity: string | null;
+  weather_provider: WeatherProvider | string;
+  /** service in use (resolved from weather_provider and the location) */
+  weather_service: WeatherService | string;
   /** days with measured weather data */
   weather_days: number;
   weather_until: ISODate | null;
@@ -860,10 +867,13 @@ export interface PropertySetupIn {
   longitude?: number | null;
   temperature_source?: TemperatureSource;
   temperature_entity?: string | null;
+  weather_provider?: WeatherProvider;
 }
 
 export interface WeatherRefreshOut {
-  dwd_days: number;
+  service: WeatherService | string;
+  /** days stored from the weather service */
+  service_days: number;
   ha_days: number;
   message: string;
   message_code?: string | null;
@@ -889,8 +899,8 @@ export interface WeatherPoint {
 export interface WeatherOut {
   period: "day" | "month" | string;
   points: WeatherPoint[];
-  /** mean difference own sensor − DWD over common days (°C) */
-  ha_vs_dwd: number | null;
+  /** mean difference own sensor − weather service over common days (°C) */
+  ha_vs_service: number | null;
 }
 
 export interface MeterModelOut {

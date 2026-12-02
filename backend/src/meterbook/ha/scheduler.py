@@ -19,7 +19,7 @@ WEATHER_INTERVAL = timedelta(hours=6)
 
 
 def refresh_weather(db: Database) -> int:
-    """Refresh DWD data (and the own sensor) for every property with a location."""
+    """Refresh the weather service data (and the own sensor) for every property with a location."""
     from .. import models
     from ..weather_api import refresh_property_weather
 
@@ -27,7 +27,7 @@ def refresh_weather(db: Database) -> int:
     with db.sessionmaker() as session:
         for prop in session.query(models.Property).filter(models.Property.latitude.is_not(None)).all():
             result = refresh_property_weather(session, prop)
-            count += result.dwd_days + result.ha_days
+            count += result.service_days + result.ha_days
     return count
 
 

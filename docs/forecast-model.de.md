@@ -42,7 +42,7 @@ Angaben zu Haushalt und Haustechnik, mit wachsendem Verlauf zunehmend aus den ei
    ab März dazu, steigt die Prognose ab März, auch wenn die Daten es noch nicht kennen. Ein
    ersetzter Elektroboiler fällt ab dem Datum weg.
 5. **Wetter-Szenarien statt einer Zahl:** Für die Zukunft rechnet das Modell
-   - die nächsten 10 Tage mit der DWD-Vorhersage,
+   - die nächsten 10 Tage mit der Vorhersage des Wetterdienstes,
    - danach mit dem Wetter **jedes vergangenen Jahres** für dieselben Kalendertage (Ensemble).
 
    Der Mittelwert der Szenarien ist die Prognose. Die Spanne (P10–P90) verbindet die Streuung der
@@ -53,13 +53,25 @@ Angaben zu Haushalt und Haustechnik, mit wachsendem Verlauf zunehmend aus den ei
 
 ## Wetterdaten
 
-Quelle ist der DWD über [Bright Sky](https://brightsky.dev), gesendet wird nur der auf ca. 1 km
-gerundete Ort:
+Der Wetterdienst wird je Objekt gewählt; „Automatisch“ nimmt in Deutschland den DWD, sonst
+Open-Meteo. An den Dienst geht nur der auf ca. 1 km gerundete Ort.
+
+- **DWD über [Bright Sky](https://brightsky.dev)** (Deutschland): Messwerte der nächsten
+  Stationen, 10-Tage-Vorhersage (MOSMIX).
+- **[Open-Meteo](https://open-meteo.com)** (weltweit, ohne API-Key, nicht-kommerziell, CC BY 4.0):
+  Reanalyse (ERA5, ERA5-Land, ECMWF IFS) ab 1940 aus der Historical Weather API, die letzten Tage
+  und die Vorhersage aus der Forecast API. Rasterdaten statt Stationen; eine gleichbleibende
+  Abweichung fängt die Kalibrierung auf.
+
+Beide liefern:
 
 - Tagesmittel, -minimum und -maximum der Temperatur,
 - Sonnenstunden,
 - **Globalstrahlung (kWh/m²)**,
-- 10-Tage-Vorhersage (MOSMIX).
+- Vorhersage für die nächsten Tage.
+
+Wechseln Standort oder Dienst, werden die gespeicherten Wetterdaten verworfen und neu geladen,
+damit die Reihe und die Normalwerte aus einer Quelle stammen.
 
 Optional ersetzt der eigene Außenfühler aus Home Assistant die Temperatur. Die Normalwerte bilden
 die vergangenen Jahre mit Wetterdaten (abgerufen ab 2015).
@@ -73,15 +85,16 @@ die vergangenen Jahre mit Wetterdaten (abgerufen ab 2015).
 - **Ohne vollständiges Wetterjahr** gilt ein Referenzklima: DWD-Monatsmittel Deutschland 1991–2020
   mit ±3,5 K Tagesstreuung, ≈ 2.400 Heizgradtage bei 15 °C (1.650 bei 12 °C, 3.290 bei 18 °C).
   Ein pauschaler Wert von 3.000 Heizgradtagen hätte die Heizung um 26 % zu niedrig angesetzt.
-- Mit eigenem Fühler werden Vorhersage, vergangene Wetterjahre und Normalwerte (alles DWD) um die
-  mittlere Abweichung Fühler − DWD verschoben (ab 30 gemeinsamen Tagen). Sonst wäre das Modell auf
-  den Fühler kalibriert, rechnete aber mit den kälteren oder wärmeren DWD-Werten weiter.
+- Mit eigenem Fühler werden Vorhersage, vergangene Wetterjahre und Normalwerte (alles vom Wetterdienst)
+  um die mittlere Abweichung Fühler − Wetterdienst verschoben (ab 30 gemeinsamen Tagen). Sonst wäre das Modell auf
+  den Fühler kalibriert, rechnete aber mit den kälteren oder wärmeren Werten des Dienstes weiter.
 - Fehlt einem Wetterjahr ein Tag, nimmt das Jahr seinen nächsten Nachbartag. So bleibt jedes
   Szenario über alle Tage dasselbe Wetterjahr. Gibt es noch kein vollständiges Jahr, nutzt die
   Prognose die gemessenen Tage derselben Jahreszeit aus allen Jahren.
-- Tage, die Bright Sky nicht liefern kann (Stationsausfall, keine Strahlungswerte), werden nach
+- Tage, die der Dienst nicht liefern kann (Stationsausfall, keine Strahlungswerte), werden nach
   einem vollständigen Abruf nicht bei jeder Aktualisierung erneut für alle Jahre angefragt.
-- Ein neuer Standort verwirft die DWD-Daten des alten Orts; die nächste Aktualisierung lädt neu.
+- Ein neuer Standort oder Dienst verwirft die gespeicherten Wetterdaten; die nächste Aktualisierung
+  lädt neu.
 
 ## Verbraucher und ihre Angaben
 

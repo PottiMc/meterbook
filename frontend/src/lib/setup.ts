@@ -13,6 +13,22 @@ export const METHOD_LABELS: Record<string, string> = Object.defineProperties(
   Object.fromEntries(METHODS.map((m) => [m, { get: () => methodLabel(m), enumerable: true }])),
 );
 
+export interface WeatherServiceInfo {
+  /** "dwd" | "open-meteo": the `service` select value of the weather texts */
+  key: string;
+  label: string;
+  /** attribution with link target, shown under the weather data */
+  credit: string;
+  url: string;
+}
+
+/** The weather service a property uses (unknown or missing: the DWD). */
+export function weatherService(key: string | null | undefined): WeatherServiceInfo {
+  return key === "open-meteo"
+    ? { key, label: "Open-Meteo", credit: "Open-Meteo.com (CC BY 4.0)", url: "https://open-meteo.com" }
+    : { key: "dwd", label: t("household.weather.source_dwd"), credit: "Deutscher Wetterdienst via Bright Sky", url: "https://brightsky.dev" };
+}
+
 const n = (v: number | null | undefined, digits = 2) => fmtNumber(v, Math.abs(v ?? 0) >= 10 ? 1 : digits);
 
 /** One line in plain language: how the forecast of a meter is computed. */

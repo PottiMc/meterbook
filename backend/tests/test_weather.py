@@ -13,7 +13,8 @@ from meterbook.domain.service import MeterStatistics
 from meterbook.domain.setup import Setup, annual_estimate, temperature_dependent
 from meterbook.domain.weather_model import Temperature, WeatherForecaster, fit, hdd
 from meterbook.main import create_app
-from meterbook.weather import brightsky
+from meterbook.weather import brightsky, openmeteo
+from meterbook.weather.providers import in_germany
 
 
 def seasonal_temp(d: date) -> float:
@@ -114,11 +115,35 @@ def fake_brightsky(request: httpx.Request) -> httpx.Response:
         {"id": 1, "observation_type": "historical"}, {"id": 2, "observation_type": "forecast"}]})
 
 
+def fake_openmeteo(request: httpx.Request) -> httpx.Response:
+    q = dict(request.url.params)
+    assert q["timezone"] == "auto" and "temperature_2m_mean" in q["daily"]
+    if request.url.host.startswith("archive-api"):
+        first, last = date.fromisoformat(q["start_date"]), date.fromisoformat(q["end_date"])
+    else:
+        first = date.today() - timedelta(days=int(q["past_days"]))
+        last = date.today() + timedelta(days=int(q["forecast_days"]) - 1)
+    days = [first + timedelta(days=i) for i in range((last - first).days + 1)]
+    archive = request.url.host.startswith("archive-api")
+    # the archive has no values yet for the last three days
+    missing = {d for d in days if archive and d >= date.today() - timedelta(days=3)}
+    mean = [None if d in missing else seasonal_temp(d) + (0 if archive else 0.5) for d in days]
+    return httpx.Response(200, json={"daily": {
+        "time": [d.isoformat() for d in days],
+        "temperature_2m_mean": mean,
+        "temperature_2m_min": [None if m is None else m - 4 for m in mean],
+        "temperature_2m_max": [None if m is None else m + 4 for m in mean],
+        "sunshine_duration": [None if m is None else 18000.0 for m in mean],
+        "shortwave_radiation_sum": [None if m is None else 7.2 for m in mean],
+    }})
+
+
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("METERBOOK_DATA_DIR", str(tmp_path))
     monkeypatch.setenv("METERBOOK_STATIC_DIR", str(tmp_path / "none"))
     monkeypatch.setattr(brightsky, "DEFAULT_TRANSPORT", httpx.MockTransport(fake_brightsky))
+    monkeypatch.setattr(openmeteo, "DEFAULT_TRANSPORT", httpx.MockTransport(fake_openmeteo))
     return TestClient(create_app(f"sqlite:///{tmp_path / 't.sqlite'}", run_scheduler=False))
 
 
@@ -147,7 +172,7 @@ def test_setup_location_and_weather_api(client):
     client.post(f"/api/meters/{meter['id']}/readings", json={"at": "2026-10-01T00:00:00", "value": 100})
     client.post(f"/api/meters/{meter['id']}/readings", json={"at": "2026-11-01T00:00:00", "value": 400})
     refreshed = client.post(f"/api/properties/{prop}/weather/refresh").json()
-    assert refreshed["dwd_days"] > 1000
+    assert refreshed["service"] == "dwd" and refreshed["service_days"] > 1000
     weather = client.get(f"/api/properties/{prop}/weather", params={"period": "month", "start": "2026-01-01",
                                                                    "end": "2026-12-31"}).json()
     assert len(weather["points"]) == 12 and weather["points"][0]["t_mean"] is not None
@@ -156,3 +181,64 @@ def test_setup_location_and_weather_api(client):
     stats = client.get(f"/api/meters/{meter['id']}/statistics", params={"period": "month"}).json()
     assert stats["temperature_dependent"] is True
     assert any(b["t_mean"] is not None for b in stats["buckets"])
+
+
+def test_open_meteo_combines_archive_and_forecast():
+    openmeteo.DEFAULT_TRANSPORT = httpx.MockTransport(fake_openmeteo)
+    today = date.today()
+    try:
+        days = openmeteo.fetch(40.4168, -3.7038, today - timedelta(days=800), today + timedelta(days=5))
+    finally:
+        openmeteo.DEFAULT_TRANSPORT = None
+    by_day = {d.day: d for d in days}
+    assert len(days) == 806 and min(by_day) == today - timedelta(days=800)
+    old, recent, ahead = by_day[today - timedelta(days=30)], by_day[today - timedelta(days=1)], by_day[today + timedelta(days=2)]
+    assert old.kind == "historical" and old.t_mean == pytest.approx(seasonal_temp(old.day))  # from the archive
+    assert recent.kind == "historical" and recent.t_mean == pytest.approx(seasonal_temp(recent.day) + 0.5)  # forecast API
+    assert ahead.kind == "forecast"
+    assert old.sunshine_h == 5.0 and old.solar_kwh_m2 == 2.0 and old.t_min == pytest.approx(old.t_mean - 4)
+
+
+def test_open_meteo_error_message():
+    openmeteo.DEFAULT_TRANSPORT = httpx.MockTransport(
+        lambda r: httpx.Response(400, json={"error": True, "reason": "Latitude must be in range of -90 to 90°."}))
+    try:
+        with pytest.raises(openmeteo.WeatherError, match="400: Latitude"):
+            openmeteo.fetch(40.0, -3.0, date.today() - timedelta(days=3), date.today())
+    finally:
+        openmeteo.DEFAULT_TRANSPORT = None
+
+
+@pytest.mark.parametrize("lat,lon,expected", [
+    (52.52, 13.40, True), (48.14, 11.58, True), (53.55, 9.99, True), (49.44, 7.77, True), (47.67, 9.17, True),
+    (54.90, 8.31, True), (51.15, 14.99, True), (50.78, 6.08, True), (47.41, 10.28, True),
+    (48.58, 7.75, False), (47.56, 7.59, False), (47.80, 13.04, False), (50.08, 14.42, False),
+    (49.61, 6.13, False), (52.37, 4.90, False), (55.68, 12.57, False), (53.43, 14.55, False), (40.42, -3.70, False),
+])
+def test_in_germany(lat, lon, expected):
+    assert in_germany(lat, lon) is expected
+
+
+def test_service_follows_location_and_setting(client):
+    prop = client.post("/api/properties", json={"title": "Casa", "household_size": 2}).json()["id"]
+    out = client.put(f"/api/properties/{prop}/setup", json={"latitude": 40.4168, "longitude": -3.7038}).json()
+    assert out["weather_provider"] == "auto" and out["weather_service"] == "open-meteo"
+    assert out["temperature_source"] == "service"
+    refreshed = client.post(f"/api/properties/{prop}/weather/refresh").json()
+    assert refreshed["service"] == "open-meteo" and refreshed["service_days"] > 1000
+    assert refreshed["message"] == "updated"
+    weather = client.get(f"/api/properties/{prop}/weather", params={"period": "month"}).json()
+    assert any(p["t_mean"] is not None for p in weather["points"])
+    assert client.get(f"/api/properties/{prop}/setup").json()["weather_days"] > 1000
+
+    # a fixed service, then a move to Germany with the automatic choice: old data is dropped
+    out = client.put(f"/api/properties/{prop}/setup", json={"weather_provider": "dwd"}).json()
+    assert out["weather_service"] == "dwd" and out["weather_days"] == 0
+    out = client.put(f"/api/properties/{prop}/setup", json={"weather_provider": "auto", "latitude": 49.45,
+                                                              "longitude": 7.75}).json()
+    assert out["weather_service"] == "dwd"
+    assert client.post(f"/api/properties/{prop}/weather/refresh").json()["service"] == "dwd"
+    # saving the same location again keeps the data
+    days = client.get(f"/api/properties/{prop}/setup").json()["weather_days"]
+    assert client.put(f"/api/properties/{prop}/setup", json={"latitude": 49.45, "longitude": 7.75}).json()[
+        "weather_days"] == days > 0

@@ -19,13 +19,15 @@ from .domain.weather_model import hdd
 from .ha import settings as ha_settings
 from .ha.client import HAError
 from .messages import Msg, fields, join, of_exception
-from .weather import brightsky, store
+from .weather import providers, store
+from .weather.common import WeatherError
 
 router = APIRouter(prefix="/api", route_class=MsgRoute)
 
 
 class WeatherRefreshOut(BaseModel):
-    dwd_days: int
+    service: str = Field(description="Weather service used: dwd | open-meteo")
+    service_days: int = Field(description="Days stored from the weather service")
     ha_days: int
     message: str
     message_code: str | None = None
@@ -48,7 +50,8 @@ class WeatherPoint(BaseModel):
 class WeatherOut(BaseModel):
     period: str
     points: list[WeatherPoint]
-    ha_vs_dwd: float | None = Field(None, description="Mean difference own sensor − DWD over common days (°C)")
+    ha_vs_service: float | None = Field(None, description="Mean difference own sensor − weather service over "
+                                                         "common days (°C)")
 
 
 class MeterModelOut(BaseModel):
@@ -70,12 +73,20 @@ class MeterModelOut(BaseModel):
 
 
 def refresh_property_weather(session: Session, prop: models.Property) -> WeatherRefreshOut:
-    dwd = ha_days = 0
+    service = providers.service_for(prop)
+    service_days = ha_days = 0
     messages: list[Msg] = []
     try:
-        dwd = store.refresh_dwd(session, prop)
-    except brightsky.WeatherError as exc:
+        service_days = store.refresh_service(session, prop)
+    except WeatherError as exc:
         messages.append(of_exception(exc))
+    else:
+        history = session.scalar(select(models.WeatherDay.day).where(
+            models.WeatherDay.property_id == prop.id, models.WeatherDay.source == service,
+            models.WeatherDay.kind == "historical").limit(1))
+        if prop.latitude is not None and history is None:
+            messages.append(Msg("weather.no_history", f"{providers.LABELS[service]} delivered no measurements for "
+                                "this location", service=providers.LABELS[service]))
     if prop.temperature_source == "ha" and prop.temperature_entity:
         conn = ha_settings.connection(session, prop)
         if conn is None:
@@ -102,9 +113,10 @@ def refresh_property_weather(session: Session, prop: models.Property) -> Weather
                                     cause=cause.as_dict()))
     if prop.latitude is None:
         messages.append(Msg("weather.no_location",
-                            "No location set – weather data from the DWD needs the approximate location"))
+                            "No location set – weather data needs the approximate location"))
     message = join(messages, empty=Msg("weather.updated", "updated"))
-    return WeatherRefreshOut(dwd_days=dwd, ha_days=ha_days, message=message, **fields("message", message))
+    return WeatherRefreshOut(service=service, service_days=service_days, ha_days=ha_days, message=message,
+                             **fields("message", message))
 
 
 @router.post("/properties/{property_id}/weather/refresh", response_model=WeatherRefreshOut)
@@ -125,7 +137,7 @@ def weather(property_id: int, period: str = "month", start: date | None = None, 
     start = start or (end - timedelta(days=60) if period == "day" else date(end.year - 4, 1, 1))
     temps, normals = store.temperature_sets(session, prop, start, end, today)
     sun = {r.day: r.sunshine_h for r in session.scalars(select(models.WeatherDay).where(
-        models.WeatherDay.property_id == prop.id, models.WeatherDay.source == "dwd",
+        models.WeatherDay.property_id == prop.id, models.WeatherDay.source == providers.service_for(prop),
         models.WeatherDay.day >= start, models.WeatherDay.day <= end))}
     groups: dict[tuple[date, date], list[date]] = {}
     day = start
@@ -159,8 +171,10 @@ def weather(property_id: int, period: str = "month", start: date | None = None, 
     by_day: dict[date, dict[str, float]] = {}
     for r in rows:
         by_day.setdefault(r.day, {})[r.source] = r.t_mean
-    diffs = [v["ha"] - v["dwd"] for v in by_day.values() if "ha" in v and "dwd" in v]
-    return WeatherOut(period=period, points=points, ha_vs_dwd=round(sum(diffs) / len(diffs), 2) if diffs else None)
+    service = providers.service_for(prop)
+    diffs = [v["ha"] - v[service] for v in by_day.values() if "ha" in v and service in v]
+    return WeatherOut(period=period, points=points,
+                      ha_vs_service=round(sum(diffs) / len(diffs), 2) if diffs else None)
 
 
 @router.get("/meters/{meter_id}/forecast-model", response_model=MeterModelOut)

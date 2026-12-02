@@ -43,7 +43,7 @@ history grows.
    arrives in March, the forecast rises from March on, even though the data does not know it yet.
    A replaced electric boiler drops out from its end date.
 5. **Weather scenarios instead of a single number:** for the future the model uses
-   - the DWD forecast for the next 10 days,
+   - the weather service's forecast for the next 10 days,
    - after that the weather of **every past year** for the same calendar days (ensemble).
 
    The mean of the scenarios is the forecast. The range (P10–P90) combines the spread of the weather
@@ -54,13 +54,25 @@ history grows.
 
 ## Weather data
 
-The source is the DWD (German Weather Service) via [Bright Sky](https://brightsky.dev); only the
-location rounded to about 1 km is sent:
+The weather service is chosen per property; "automatic" takes the DWD in Germany and Open-Meteo
+everywhere else. Only the location rounded to about 1 km is sent to the service.
+
+- **DWD (German Weather Service) via [Bright Sky](https://brightsky.dev)** (Germany): observations
+  of the nearest stations, 10-day forecast (MOSMIX).
+- **[Open-Meteo](https://open-meteo.com)** (worldwide, no API key, non-commercial use, CC BY 4.0):
+  reanalysis (ERA5, ERA5-Land, ECMWF IFS) back to 1940 from the Historical Weather API, the last
+  days and the forecast from the Forecast API. Grid data instead of stations; a constant offset is
+  absorbed by the calibration.
+
+Both deliver:
 
 - daily mean, minimum and maximum temperature,
 - sunshine hours,
 - **global irradiation (kWh/m²)**,
-- 10-day forecast (MOSMIX).
+- a forecast for the next days.
+
+If the location or the service changes, the stored weather data is discarded and loaded again, so
+the series and the normals come from one source.
 
 Optionally the user's own outdoor sensor from Home Assistant replaces the temperature. The normals
 are built from the past years with weather data (fetched back to 2015).
@@ -74,15 +86,15 @@ are built from the past years with weather data (fetched back to 2015).
 - **Without a complete weather year** a reference climate applies: DWD monthly means for Germany
   1991–2020 with ±3.5 K daily spread, ≈ 2,400 heating degree days at 15 °C (1,650 at 12 °C, 3,290
   at 18 °C). A flat 3,000 heating degree days would put heating 26 % too low.
-- With an own sensor, forecast, past weather years and normals (all DWD) are shifted by the mean
-  difference sensor − DWD (from 30 common days on). Otherwise the model would be calibrated on the
-  sensor but keep computing with the colder or warmer DWD values.
+- With an own sensor, forecast, past weather years and normals (all from the weather service) are
+  shifted by the mean difference sensor − weather service (from 30 common days on). Otherwise the model would be calibrated on the
+  sensor but keep computing with the colder or warmer values of the service.
 - If a weather year lacks a day, the year uses its nearest neighbouring day. This keeps every
   scenario the same weather year across all days. Without any complete year, the forecast uses the
   measured days of the same season from all years.
-- Days Bright Sky cannot deliver (station outage, no irradiation values) are not requested again
+- Days the service cannot deliver (station outage, no irradiation values) are not requested again
   for all years on every update once a full fetch has been done.
-- A new location discards the DWD data of the old place; the next update fetches again.
+- A new location or service discards the stored weather data; the next update fetches again.
 
 ## Consumers and their details
 

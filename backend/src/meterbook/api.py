@@ -273,7 +273,7 @@ def delete_property(property_id: int, session: Session = Depends(get_session)):
     # everything of the property goes at once: keep the state before (Settings → Backups)
     backup.create_safely(session.get_bind(), "delete")
     # settings keyed by the id: SQLite may hand the id to the next new property
-    weather_store.forget_dwd(session, prop)
+    weather_store.clear_service(session, prop)
     session.delete(prop)
     session.commit()
 

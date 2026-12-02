@@ -192,9 +192,11 @@ Under *More → Import*:
      last 14 days ± 20 %.
   3. **Estimate from the household details** (persons, area, heating, hot water, EV, pool) while
      there is almost no history.
-- **Weather data:** DWD observations and the ~10-day forecast via [Bright Sky](https://brightsky.dev);
-  only the property's location rounded to about 1 km is sent. Beyond the forecast the past years
-  (or the long-term daily normal) are used.
+- **Weather data:** in Germany DWD observations and the ~10-day forecast via
+  [Bright Sky](https://brightsky.dev), elsewhere [Open-Meteo](https://open-meteo.com) (reanalysis
+  back to 1940 and forecast); the service can also be chosen per property. Only the property's
+  location rounded to about 1 km is sent. Beyond the forecast the past years (or the long-term
+  daily normal) are used.
 - **Weather-adjusted comparison:** consumption − factor × (degree days − normal degree days).
 
 ## Development

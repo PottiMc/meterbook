@@ -200,9 +200,11 @@ Unter *Mehr → Import*:
      Durchschnitt der letzten 14 Tage ± 20 %.
   3. **Schätzung aus den Haushaltsangaben** (Personen, Fläche, Heizung, Warmwasser, E-Auto, Pool),
      solange es kaum Verlauf gibt.
-- **Wetterdaten:** DWD-Messwerte und die Vorhersage für etwa 10 Tage über
-  [Bright Sky](https://brightsky.dev); gesendet wird nur der auf etwa 1 km gerundete Ort des
-  Objekts. Nach der Vorhersage gelten die vergangenen Jahre (oder das langjährige Tagesmittel).
+- **Wetterdaten:** in Deutschland DWD-Messwerte und die Vorhersage für etwa 10 Tage über
+  [Bright Sky](https://brightsky.dev), sonst [Open-Meteo](https://open-meteo.com) (Reanalyse bis
+  1940 zurück und Vorhersage); der Dienst lässt sich auch je Objekt wählen. Gesendet wird nur der
+  auf etwa 1 km gerundete Ort des Objekts. Nach der Vorhersage gelten die vergangenen Jahre (oder
+  das langjährige Tagesmittel).
 - **Wetterbereinigter Vergleich:** Verbrauch − Faktor × (Heizgradtage − normale Heizgradtage).
 
 ## Entwicklung

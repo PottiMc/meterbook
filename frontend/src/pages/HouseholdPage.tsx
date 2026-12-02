@@ -8,6 +8,7 @@ import { hasKey, t, tx } from "../i18n";
 import { Sheet } from "../components/Sheet";
 import { EmptyState, ErrorBox, Loading } from "../components/ui";
 import { fmtDate, todayISO } from "../lib/format";
+import { weatherService } from "../lib/setup";
 import { SECTION_KEY, sectionErrors, serverErrors, summaries, validate, type Errors } from "../lib/household";
 import { useCurrentProperty } from "../lib/property";
 import { useMedia } from "../lib/useMedia";
@@ -202,7 +203,7 @@ function Editor({ propertyId, data }: { propertyId: number; data: PropertySetupO
   sums.weather =
     data.latitude === null
       ? t("household.sum.location_missing")
-      : `${data.temperature_source === "ha" ? t("household.weather.source_ha") : t("household.weather.source_dwd")} · ${
+      : `${data.temperature_source === "ha" ? t("household.weather.source_ha") : weatherService(data.weather_service).label} · ${
           data.weather_days ? t("household.sum.data_until", { date: fmtDate(data.weather_until) }) : t("household.sum.no_data_yet")
         }`;
   const marks = (id: string) => {
