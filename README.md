@@ -12,6 +12,30 @@ All data stays on your own machine.
 > **Status:** early development. Stages 1 to 4 of the plan are done (see [ROADMAP.md](ROADMAP.md)).
 > The data model can still change; keep backups.
 
+![Overview: costs of the year, advance payment balance and the latest reading of every meter](docs/screenshots/overview.png)
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/analysis.png" alt="Analysis of a meter: monthly comparison with the previous year and the forecast for the current month"></td>
+    <td width="50%"><img src="docs/screenshots/household.png" alt="Household and equipment: the details the forecast model starts from"></td>
+  </tr>
+  <tr>
+    <td><b>Analysis:</b> month by month against the previous year, forecast hatched, temperature in the detail.</td>
+    <td><b>Household &amp; equipment:</b> heating, hot water, PV, cars and other consumers for the forecast.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/consumers.png" alt="Breakdown of the electricity forecast by consumer"></td>
+    <td align="center"><img src="docs/screenshots/mobile-overview.png" alt="Overview on a phone" width="260"></td>
+  </tr>
+  <tr>
+    <td><b>Where does the electricity go?</b> The consumer model, calibrated on the readings.</td>
+    <td><b>On the phone:</b> as an app on the home screen or in the Home Assistant app.</td>
+  </tr>
+</table>
+
+<sub>Screenshots with real readings of one household; names, household details and contract data are
+replaced.</sub>
+
 ## Features
 
 - **Meters:** electricity, PV feed-in, heat pump, cold and hot water, gas (m³ converted to kWh with

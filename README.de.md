@@ -12,6 +12,30 @@ bleiben auf dem eigenen Rechner.
 > **Stand:** frühe Entwicklung. Die Etappen 1 bis 4 des Plans sind umgesetzt (siehe
 > [ROADMAP.de.md](ROADMAP.de.md)). Das Datenmodell kann sich noch ändern; bitte Sicherungen anlegen.
 
+![Übersicht: Kosten des Jahres, Abschlagssaldo und letzter Stand jedes Zählers](docs/screenshots/overview.png)
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/analysis.png" alt="Auswertung eines Zählers: Monatsvergleich mit dem Vorjahr und Prognose für den laufenden Monat"></td>
+    <td width="50%"><img src="docs/screenshots/household.png" alt="Haushalt und Technik: die Angaben, mit denen das Prognosemodell startet"></td>
+  </tr>
+  <tr>
+    <td><b>Auswertung:</b> Monat für Monat gegen das Vorjahr, Prognose schraffiert, Temperatur im Detail.</td>
+    <td><b>Haushalt &amp; Technik:</b> Heizung, Warmwasser, PV, E-Autos und weitere Verbraucher für die Prognose.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/consumers.png" alt="Aufteilung der Stromprognose nach Verbrauchern"></td>
+    <td align="center"><img src="docs/screenshots/mobile-overview.png" alt="Übersicht auf dem Handy" width="260"></td>
+  </tr>
+  <tr>
+    <td><b>Wohin geht der Strom?</b> Das Verbrauchermodell, an den Ablesungen kalibriert.</td>
+    <td><b>Auf dem Handy:</b> als App auf dem Startbildschirm oder in der Home-Assistant-App.</td>
+  </tr>
+</table>
+
+<sub>Screenshots auf Englisch, mit echten Zählerständen eines Haushalts; Namen, Haushaltsangaben und
+Vertragsdaten sind ersetzt. Die Oberfläche gibt es auch auf Deutsch.</sub>
+
 ## Funktionen
 
 - **Zähler:** Strom, Einspeisung (PV), Wärmepumpe, Kalt- und Warmwasser, Gas (m³ werden mit
