@@ -70,7 +70,9 @@ replaced.</sub>
 ### Home Assistant add-on (recommended)
 
 The add-on runs inside Home Assistant, opens in the sidebar (ingress) and uses the Supervisor's
-access, so no token is needed. Its data is part of the Home Assistant backups.
+access, so no token is needed. Only users logged in to Home Assistant get in; the add-on opens no
+port of its own. Its data is part of the Home Assistant backups, and Meterbook also backs up its
+database by itself (daily, before updates and imports; *More → Backups*).
 
 Installing straight from this repository in the add-on store is not possible yet (prebuilt images
 are on the [roadmap](ROADMAP.md)). Until then, install it as a local add-on:
@@ -96,8 +98,11 @@ Set `TZ` in `docker-compose.yml` to your time zone. Without Docker Compose:
 
 ```sh
 docker build -t meterbook .
-docker run -d -p 8099:8099 -v meterbook-data:/data -e TZ=Europe/Berlin meterbook
+docker run -d -p 127.0.0.1:8099:8099 -v meterbook-data:/data -e TZ=Europe/Berlin meterbook
 ```
+
+Meterbook has no login of its own, so both examples make it reachable from this machine only. To use
+it from other devices, put a reverse proxy with authentication in front of it.
 
 ## Connecting Home Assistant
 

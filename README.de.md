@@ -72,7 +72,10 @@ Vertragsdaten sind ersetzt. Die Oberfläche gibt es auch auf Deutsch.</sub>
 ### Home-Assistant-Add-on (empfohlen)
 
 Das Add-on läuft in Home Assistant, öffnet sich in der Seitenleiste (Ingress) und nutzt den Zugang
-des Supervisors; ein Token ist nicht nötig. Die Daten sind Teil der Home-Assistant-Backups.
+des Supervisors; ein Token ist nicht nötig. Hinein kommt nur, wer in Home Assistant angemeldet
+ist; das Add-on öffnet keinen eigenen Port. Die Daten sind Teil der Home-Assistant-Backups, und
+Meterbook sichert seine Datenbank zusätzlich selbst (täglich, vor Updates und Importen;
+*Mehr → Datensicherung*).
 
 Direkt aus diesem Repository im Add-on-Store installieren geht noch nicht (fertige Images stehen
 auf der [Roadmap](ROADMAP.de.md)). Bis dahin als lokales Add-on installieren:
@@ -99,8 +102,11 @@ Dann http://localhost:8099 öffnen. Die Daten liegen im Volume `meterbook-data` 
 
 ```sh
 docker build -t meterbook .
-docker run -d -p 8099:8099 -v meterbook-data:/data -e TZ=Europe/Berlin meterbook
+docker run -d -p 127.0.0.1:8099:8099 -v meterbook-data:/data -e TZ=Europe/Berlin meterbook
 ```
+
+Meterbook hat keine eigene Anmeldung, deshalb ist es in beiden Beispielen nur von diesem Rechner aus
+erreichbar. Für andere Geräte einen Reverse Proxy mit Anmeldung davorschalten.
 
 ## Home Assistant verbinden
 
