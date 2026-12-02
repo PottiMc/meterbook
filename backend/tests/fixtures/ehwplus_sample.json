@@ -1,0 +1,144 @@
+{
+  "objectId": "obj-1",
+  "title": "Testhaus",
+  "objectType": "HOUSE",
+  "livingAreaInQm": 120.0,
+  "houseHoldSize": 3,
+  "currency": "EUR",
+  "countryCode": "DE",
+  "address": {"street": "Musterweg 1", "locality": "Musterstadt", "postalCode": "12345"},
+  "rooms": [{"roomId": "r1", "name": "Keller"}],
+  "counters": [
+    {
+      "uuid": "el-old",
+      "counterType": "ELECTRICITY",
+      "counterName": "Strom alt",
+      "counterUnit": "kWh",
+      "direction": "FORWARD",
+      "outdated": true,
+      "uuidOfSubsequentlyUsedCounter": "el-new",
+      "excludedContracts": [],
+      "entries": {"entryValueFactor": 1.0, "entries": [
+        {"date": "2024-01-01T00:00:00.000", "value": 1000.0, "source": "manual"},
+        {"date": "2024-01-11T00:00:00.000", "value": 1100.0, "source": "manual"},
+        {"date": "2024-01-11T00:00:00.000", "value": 1100.0, "source": "manual"},
+        {"date": "2024-01-21T00:00:00.000", "value": 1200.0, "source": "manual"}
+      ]}
+    },
+    {
+      "uuid": "el-new",
+      "counterType": "ELECTRICITY",
+      "counterName": "Strom neu",
+      "counterUnit": "kWh",
+      "direction": "FORWARD",
+      "outdated": false,
+      "excludedContracts": [],
+      "entries": {"entryValueFactor": 1.0, "entries": [
+        {"date": "2024-01-21T00:00:00.000", "value": 0.0, "source": "manual"},
+        {"date": "2024-01-31T00:00:00.000", "value": 50.0, "source": "manual"}
+      ]}
+    },
+    {
+      "uuid": "water",
+      "counterType": "WATER_COLD",
+      "counterName": "Wasser",
+      "counterUnit": "m3",
+      "direction": "FORWARD",
+      "outdated": false,
+      "excludedContracts": [],
+      "entries": {"entryValueFactor": 1.0, "gasCalorificValue": 0.0, "gasConversionFactor": 0.0, "entries": [
+        {"date": "2024-01-01T00:00:00.000", "value": 100000.0, "source": "manual"},
+        {"date": "2024-01-31T00:00:00.000", "value": 103000.0, "source": "manual"}
+      ]}
+    },
+    {
+      "uuid": "gas",
+      "counterType": "GAS",
+      "counterName": "Gas",
+      "counterUnit": "m3",
+      "direction": "FORWARD",
+      "outdated": true,
+      "excludedContracts": [],
+      "entries": {"entryValueFactor": 0.01, "gasCalorificValue": 11.0, "gasConversionFactor": 0.95, "entries": [
+        {"date": "2024-01-01T00:00:00.000", "value": 5000000.0, "source": "manual"},
+        {"date": "2024-01-11T00:00:00.000", "value": 5010000.0, "source": "manual"}
+      ]}
+    },
+    {
+      "uuid": "hp",
+      "counterType": "HEAT_PUMP",
+      "counterName": "Wärmepumpe",
+      "counterUnit": "kWh",
+      "direction": "FORWARD",
+      "outdated": false,
+      "excludedContracts": [],
+      "entries": {"entryValueFactor": 1.0, "entries": [
+        {"date": "2024-01-01T00:00:00.000", "value": 0.0, "source": "manual"}
+      ]}
+    }
+  ],
+  "contracts": [
+    {
+      "uuid": "c-el-1",
+      "contractType": "ELECTRICITY",
+      "name": "Versorger A",
+      "contractStartTime": "2024-01-01T00:00:00.000",
+      "contractEndTime": "2024-01-20T23:59:59.000",
+      "advancePaymentData": {"amount": 100.0, "periodInMonths": 1.0},
+      "basePrice": 120.0,
+      "basePriceIsGross": true,
+      "basePricePeriod": 12,
+      "meterCosts": 0.0,
+      "bonusFirstYear": 0.0,
+      "pricePerUnitInCentsRaw": 30.0,
+      "pricePerUnitIsGross": true,
+      "pricePerUnitInCentsWasteWater": 0.0,
+      "taxRate": 0.19
+    },
+    {
+      "uuid": "c-el-2",
+      "contractType": "ELECTRICITY",
+      "name": "Versorger B",
+      "contractStartTime": "2024-01-20T00:00:00.000",
+      "contractEndTime": "2024-01-25T23:59:59.000",
+      "advancePaymentData": {"amount": 90.0, "periodInMonths": 1.0},
+      "basePrice": 10.0,
+      "basePriceIsGross": true,
+      "basePricePeriod": 1,
+      "pricePerUnitInCentsRaw": 25.0,
+      "pricePerUnitIsGross": false,
+      "taxRate": 0.2,
+      "upperPriceLimit": {"upperPriceLimitEnabled": true, "reducedPriceInCents": 20.0, "reliefContingentInKWh": 3660.0, "from": "2024-01-01T00:00:00.000", "to": "2024-12-31T00:00:00.000"}
+    },
+    {
+      "uuid": "c-water",
+      "contractType": "WATER_COLD",
+      "name": "Wasserwerk",
+      "contractStartTime": "2024-01-01T00:00:00.000",
+      "contractEndTime": null,
+      "advancePaymentData": {"amount": 30.0, "periodInMonths": 1.0},
+      "basePrice": 36.5,
+      "basePriceIsGross": true,
+      "basePricePeriod": 12,
+      "pricePerUnitInCentsRaw": 0.5,
+      "pricePerUnitIsGross": true,
+      "pricePerUnitInCentsWasteWater": 0.2,
+      "wasteWaterPriceIsGross": true,
+      "taxRate": 0.07
+    },
+    {
+      "uuid": "c-gas",
+      "contractType": "GAS",
+      "name": "Gas günstig",
+      "contractStartTime": "2023-01-01T00:00:00.000",
+      "contractEndTime": "2024-12-31T23:59:59.000",
+      "advancePaymentData": {"amount": 50.0, "periodInMonths": 1.0},
+      "basePrice": 9.0,
+      "basePriceIsGross": true,
+      "basePricePeriod": 12,
+      "pricePerUnitInCentsRaw": 10.0,
+      "pricePerUnitIsGross": true,
+      "taxRate": 0.19
+    }
+  ]
+}

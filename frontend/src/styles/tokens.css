@@ -1,0 +1,222 @@
+/* =====================================================================
+   Meterbook design tokens
+   Warm neutrals (stone), one brand colour (indigo), semantic roles,
+   one identity colour per meter kind. Light and dark are tuned
+   separately (dark is not an inversion: lifted surfaces, softer ink).
+   ===================================================================== */
+
+:root {
+  /* ---------- type ---------- */
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --fs-2xs: 0.6875rem; /* 11 */
+  --fs-xs: 0.75rem; /* 12 */
+  --fs-sm: 0.8125rem; /* 13 */
+  --fs-md: 0.875rem; /* 14 */
+  --fs-body: 0.9375rem; /* 15 */
+  --fs-lg: 1.0625rem; /* 17 */
+  --fs-xl: 1.25rem; /* 20 */
+  --fs-2xl: 1.5rem; /* 24 */
+  --fs-3xl: 1.875rem; /* 30 */
+  --fs-display: 2.5rem; /* 40 */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 680;
+  --lh-tight: 1.15;
+  --lh-snug: 1.3;
+  --lh-body: 1.5;
+  --tracking-tight: -0.015em;
+  --tracking-display: -0.03em;
+  --tracking-caps: 0.06em;
+
+  /* ---------- spacing (4 px grid) ---------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+
+  /* ---------- radius ---------- */
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --r-full: 999px;
+  --radius: var(--r-lg);
+  --radius-sm: var(--r-md);
+
+  /* ---------- motion ---------- */
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --dur-slow: 320ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1); /* emphasized decelerate */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ---------- sizes ---------- */
+  --tabbar-h: 64px;
+  --touch: 44px;
+  --sidebar-w: 256px;
+
+  /* ---------- colour: light ---------- */
+  color-scheme: light;
+
+  /* surfaces (M3 style: background < surface < raised; sunken fills for inputs and tiles) */
+  --bg: #f6f4f0;
+  --sidebar: #f0ece6;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-2: #f3f0eb;
+  --surface-3: #e9e4dd;
+  --border: #e7e1d8;
+  --border-strong: #d5cdc1;
+  --card-border: var(--border);
+
+  /* ink */
+  --text: #1f1b16;
+  --text-muted: #675f55;
+  --text-faint: #8a8175;
+
+  /* brand */
+  --primary: #5046c8;
+  --primary-strong: #4037ac;
+  --primary-soft: #eeecfb;
+  --on-primary: #ffffff;
+  --on-primary-soft: #3a3198;
+  /* secondary: a warm amber for highlights (greeting, tips) */
+  --secondary: #9a5b00;
+  --secondary-soft: #fbefd9;
+
+  /* semantic */
+  --good: #1c7a43;
+  --good-soft: #e2f3e7;
+  --bad: #b8352f;
+  --bad-soft: #fbe9e6;
+  --warn: #935700;
+  --warn-soft: #fcefd5;
+  --info: #2a60b5;
+  --info-soft: #e5edfa;
+  --accent: #0c7f74;
+  --accent-soft: #dcf3ef;
+
+  /* identity colour per meter kind (graphics; text uses --kind-ink, see .kind-scope) */
+  --kind-electricity: #c88300;
+  --kind-feed-in: #12936a;
+  --kind-heat-pump: #0b8a99;
+  --kind-water-cold: #2c6bd6;
+  --kind-water-hot: #cf3f7c;
+  --kind-gas: #db5f17;
+  --kind-heat: #c9372f;
+  --kind-oil: #80674f;
+  --kind-garden: #5f8f12;
+  --kind-virtual: #7b5bd6;
+  --kind-other: #6e6a8a;
+
+  /* charts */
+  --chart-prev: #d6cfc4;
+  --chart-grid: #eee9e2;
+
+  /* elevation */
+  --shadow-1: 0 1px 2px rgb(52 40 24 / 5%), 0 1px 1px rgb(52 40 24 / 3%);
+  --shadow-2: 0 1px 2px rgb(52 40 24 / 5%), 0 8px 24px -10px rgb(52 40 24 / 16%);
+  --shadow-3: 0 2px 6px rgb(52 40 24 / 7%), 0 18px 40px -12px rgb(52 40 24 / 24%);
+  --shadow-4: 0 30px 70px -20px rgb(30 22 12 / 38%);
+  --shadow: var(--shadow-1);
+  --shadow-hover: var(--shadow-2);
+  --shadow-float: 0 10px 28px -8px rgb(80 70 200 / 45%), 0 2px 6px rgb(52 40 24 / 12%);
+
+  /* state layers (hover / press tint over any surface) */
+  --state-hover: color-mix(in srgb, var(--text) 4.5%, transparent);
+  --state-press: color-mix(in srgb, var(--text) 9%, transparent);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--primary) 32%, transparent);
+
+  /* legacy hero names (kept for older rules) */
+  --hero: var(--primary);
+  --hero-2: var(--primary-strong);
+  --on-hero: var(--on-primary);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --bg: #13110f;
+    --sidebar: #171512;
+    --surface: #1d1a17;
+    --surface-raised: #221f1b;
+    --surface-2: #2b2723;
+    --surface-3: #36312b;
+    --border: #2f2b26;
+    --border-strong: #423c35;
+
+    --text: #f3efe9;
+    --text-muted: #aca295;
+    --text-faint: #7d7469;
+
+    --primary: #aba3ff;
+    --primary-strong: #c3bdff;
+    --primary-soft: #2a2652;
+    --on-primary: #17132f;
+    --on-primary-soft: #d4cfff;
+    --secondary: #f2bd5a;
+    --secondary-soft: #3a2b12;
+
+    --good: #6fd69a;
+    --good-soft: #163024;
+    --bad: #ff8b80;
+    --bad-soft: #3b1d1a;
+    --warn: #f3bf5b;
+    --warn-soft: #382a12;
+    --info: #8db6ff;
+    --info-soft: #1a2840;
+    --accent: #4fd3c2;
+    --accent-soft: #123430;
+
+    --kind-electricity: #f0b43c;
+    --kind-feed-in: #4fcf98;
+    --kind-heat-pump: #3cc6d2;
+    --kind-water-cold: #6fa4ff;
+    --kind-water-hot: #ff7cae;
+    --kind-gas: #ff965a;
+    --kind-heat: #ff7a6e;
+    --kind-oil: #c3aa90;
+    --kind-garden: #a2d45c;
+    --kind-virtual: #b69cff;
+    --kind-other: #aaa6c8;
+
+    --chart-prev: #4a443d;
+    --chart-grid: #2a2622;
+
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 30%);
+    --shadow-2: 0 1px 2px rgb(0 0 0 / 30%), 0 10px 28px -10px rgb(0 0 0 / 55%);
+    --shadow-3: 0 2px 6px rgb(0 0 0 / 35%), 0 20px 44px -12px rgb(0 0 0 / 65%);
+    --shadow-4: 0 30px 70px -20px rgb(0 0 0 / 75%);
+    --shadow-float: 0 10px 28px -8px rgb(0 0 0 / 65%), 0 0 0 1px rgb(255 255 255 / 6%);
+
+    --state-hover: color-mix(in srgb, var(--text) 6%, transparent);
+    --state-press: color-mix(in srgb, var(--text) 11%, transparent);
+  }
+}
+
+/* tone helpers: icon badges, tiles, chips */
+.tone-primary { --tone: var(--primary); --tone-soft: var(--primary-soft); }
+.tone-accent { --tone: var(--accent); --tone-soft: var(--accent-soft); }
+.tone-good { --tone: var(--good); --tone-soft: var(--good-soft); }
+.tone-bad { --tone: var(--bad); --tone-soft: var(--bad-soft); }
+.tone-warn { --tone: var(--warn); --tone-soft: var(--warn-soft); }
+.tone-info { --tone: var(--info); --tone-soft: var(--info-soft); }
+.tone-secondary { --tone: var(--secondary); --tone-soft: var(--secondary-soft); }
+.tone-neutral { --tone: var(--text-muted); --tone-soft: var(--surface-2); }
+
+/* Anything carrying --kind gets a readable ink and a soft fill of it. */
+[style*="--kind"],
+.kind-scope {
+  --kind-ink: color-mix(in oklab, var(--kind) 68%, var(--text));
+  --kind-soft: color-mix(in srgb, var(--kind) 13%, var(--surface));
+}

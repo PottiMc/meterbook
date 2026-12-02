@@ -1,0 +1,252 @@
+/* contracts */
+
+.contract-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.group-add {
+  margin-left: auto;
+  padding: 0 10px;
+}
+.contract-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  color: inherit;
+}
+.contract-row:hover {
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+}
+.contract-row.is-current {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  background: linear-gradient(90deg, var(--accent-soft), var(--surface) 55%);
+}
+.contract-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.contract-main strong {
+  overflow-wrap: anywhere;
+}
+
+/* contracts */
+.month-picker {
+  border: 0;
+  padding: 0;
+  margin: 16px 0 0;
+  min-width: 0;
+}
+.month-picker legend {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text-muted);
+  padding: 0;
+  margin-bottom: 6px;
+}
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 6px;
+}
+@media (min-width: 720px) {
+  .month-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+.month-check {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+  user-select: none;
+}
+.month-check input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.month-check:has(input:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+.month-check.is-on {
+  background: var(--warn-soft);
+  border-color: color-mix(in srgb, var(--warn) 45%, var(--border));
+  color: var(--warn);
+  text-decoration: line-through;
+}
+.price-changes {
+  list-style: none;
+  margin: 10px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.price-change {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 10px;
+  align-items: end;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.price-change .field:first-child {
+  grid-column: 1 / -1;
+}
+.price-change-remove {
+  justify-self: end;
+  grid-column: -2 / -1;
+}
+@media (min-width: 720px) {
+  /* up to seven fields (water: waste water and advance too), wraps when needed */
+  .price-change {
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  }
+  .price-change .field:first-child {
+    grid-column: auto;
+  }
+  .price-change-remove {
+    grid-column: auto;
+    justify-self: start;
+    margin-bottom: 4px;
+  }
+}
+.add-btn {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+/* ---------- contracts ---------- */
+
+.contract-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-lg);
+  padding: 4px 0 0;
+}
+.group-head > span:nth-child(2) {
+  flex: 1;
+}
+.ccard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  transition: box-shadow 0.15s;
+}
+.ccard:hover {
+  box-shadow: var(--shadow-hover);
+}
+.ccard-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.ccard-title {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.ccard-name {
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-lg);
+  overflow-wrap: anywhere;
+}
+.ccard-prices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  align-items: end;
+}
+.ccard-prices > :first-child {
+  grid-column: 1 / -1;
+  white-space: nowrap;
+}
+@media (min-width: 600px) {
+  .ccard-prices {
+    grid-template-columns: 1.4fr 1fr 1fr;
+  }
+  .ccard-prices > :first-child {
+    grid-column: auto;
+  }
+}
+.ccard-big {
+  font-size: 1.6rem;
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.02em;
+}
+.ccard-mid {
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+}
+.ccard-term {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ccard-term-text {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ccard-bar {
+  height: 6px;
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.ccard-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-full);
+  background: var(--kind);
+}
+.ccard-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--tone-soft);
+  color: var(--tone);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+}
+.ccard-note svg {
+  flex: none;
+  margin-top: 1px;
+}
+.ccard-note.tone-neutral {
+  color: var(--text-muted);
+  font-weight: 400;
+}

@@ -1,0 +1,19 @@
+{
+  "title": "À vérifier",
+  "subtitle": "Confirmer ou rejeter les valeurs inhabituelles",
+  "explain": "Lors de la récupération depuis Home Assistant, Meterbook vérifie chaque valeur : si l'index baisse ou si la consommation journalière est anormalement élevée, la valeur arrive ici.",
+  "explain_strong": "Ces valeurs ne comptent dans aucune analyse tant que vous ne les avez pas confirmées.",
+  "no_property": "Aucun logement créé pour l'instant.",
+  "empty.title": "Tout est vérifié",
+  "empty.text": "Aucune valeur n'attend votre confirmation pour le moment. Les nouvelles valeurs inhabituelles apparaîtront ici automatiquement.",
+  "waiting": "{n, plural, one {# valeur attend} other {# valeurs attendent}} votre décision",
+  "enter_number": "Veuillez saisir un nombre.",
+  "new_value": "Nouvelle valeur",
+  "before": "Avant",
+  "no_valid_reading": "aucun relevé valide",
+  "corrected_value": "Index corrigé ({unit})",
+  "save_accept": "Enregistrer et valider",
+  "reject": "Rejeter",
+  "correct": "Corriger",
+  "accept": "Valider"
+}

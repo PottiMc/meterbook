@@ -1,0 +1,19 @@
+{
+  "title": "Tjekliste",
+  "subtitle": "Bekræft eller afvis usædvanlige værdier",
+  "explain": "Ved hentning fra Home Assistant tjekker Meterbook hver værdi: Falder målerstanden, eller er forbruget pr. dag usædvanligt højt, havner værdien her.",
+  "explain_strong": "Sådanne værdier tæller ikke med i nogen analyse, før du bekræfter dem.",
+  "no_property": "Ingen bolig oprettet endnu.",
+  "empty.title": "Alt er tjekket",
+  "empty.text": "Lige nu venter ingen værdi på din bekræftelse. Nye usædvanlige værdier vises her automatisk.",
+  "waiting": "{n, plural, one {# værdi venter} other {# værdier venter}} på din beslutning",
+  "enter_number": "Indtast et tal.",
+  "new_value": "Ny værdi",
+  "before": "Før",
+  "no_valid_reading": "ingen gyldig aflæsning",
+  "corrected_value": "Rettet målerstand ({unit})",
+  "save_accept": "Gem & overtag",
+  "reject": "Afvis",
+  "correct": "Ret",
+  "accept": "Overtag"
+}

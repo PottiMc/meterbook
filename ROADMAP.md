@@ -1,0 +1,56 @@
+**English** | [Deutsch](ROADMAP.de.md)
+
+# Roadmap
+
+Meterbook is built in stages. This list shows what is done and what is planned; the order of the
+open items can still change. Ideas and requests are welcome as issues.
+
+## Done
+
+- **Stage 1 – foundation and import:** data model, EHW+ import with preview, meters, readings and
+  contracts, calculation core with daily values, meter replacement and reset detection.
+- **Stage 2 – analysis:** statistics for every period, forecast with range, advance payments
+  (balance, recommended advance), heatmap, submeter tariffs, virtual meters, two-rate meters,
+  garden water meters, price changes within a contract, several bonus types, exception periods.
+- **Stage 3 – Home Assistant:** daily pull with plausibility check, review list and catch-up,
+  sensors pushed back to Home Assistant, add-on with ingress and standalone Docker image, one Home
+  Assistant instance per property, CSV import with template, new user interface.
+- **Stage 4 – weather and household model:** DWD weather via Bright Sky with forecast, optional own
+  outdoor sensor, heating degree day model, weather-adjusted comparison, consumer-based household
+  model calibrated on the readings, weather scenarios, breakdown by consumer, measured consumers
+  from Home Assistant statistics, setup assistant, interface in several languages.
+
+## Planned
+
+### Stage 5 – polish
+
+- Export: readings and daily values as CSV/Excel, PDF report, full backup as JSON.
+- Reading reminders for manual meters (several per meter, calendar file, via Home Assistant).
+- Add-on repository with prebuilt images for easy installation.
+- Photo of a reading (later with text recognition).
+- API tokens for access from other tools.
+- Fixed costs without a meter (waste collection, property tax).
+- Direct link or NFC tag per meter for quick reading.
+- Document storage and logbook per meter.
+
+### Home Assistant
+
+- Long-term statistics for the Home Assistant energy dashboard.
+
+### Tariffs and costs
+
+- Tiered unit prices and separate price components (e.g. grid fees).
+- PV self-consumption covering part of the heat pump: optional cost share by grid consumption
+  instead of the full tariff.
+
+### Evaluations
+
+- PV balance: self-consumption, self-sufficiency, savings, yield per kWp, payback time.
+- Measured seasonal performance factor of the heat pump.
+- Tank meters (oil, pellets, LPG, wood) with refills and expected range.
+- EV and wallbox evaluation.
+
+### Later
+
+- Multi-family houses with shared meters.
+- Dynamic (hourly) tariffs.

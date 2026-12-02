@@ -1,0 +1,319 @@
+.connected-box {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--good-soft);
+}
+.token-saved {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.token-saved > .icon {
+  color: var(--good);
+}
+.token-saved > span {
+  flex: 1;
+  min-width: 140px;
+}
+.test-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 16px 0 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.compact-grid {
+  margin: 4px 0 6px;
+}
+.pull-results,
+.sensor-list,
+.sync-log {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pull-results li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+.pull-meter {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.pull-value {
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+.sensor-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--border);
+}
+.sensor-list li > .icon {
+  color: var(--primary);
+}
+.sensor-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sensor-name code,
+.ha-entity-text code,
+.sync-meta code {
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+  overflow-wrap: anywhere;
+}
+.sensor-state {
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+.sensor-state small {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.subsection-title .count {
+  vertical-align: 1px;
+}
+
+.sync-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  align-items: start;
+}
+.sync-row:first-child {
+  border-top: 0;
+}
+.sync-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.sync-title {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.sync-message {
+  font-size: var(--fs-md);
+}
+.sync-values {
+  grid-column: 2;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.sync-converted {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: var(--fw-semibold);
+}
+@media (min-width: 640px) {
+  .sync-row {
+    grid-template-columns: 118px 1fr auto;
+  }
+  .sync-values {
+    grid-column: 3;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+}
+.log-empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- HA sensor picker ---------- */
+
+.ha-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ha-selected {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.ha-selected .ha-entity-text {
+  flex: 1 1 180px;
+}
+.ha-selected-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.ha-entity-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  flex: none;
+}
+.ha-entity-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ha-entity-text.muted {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.ha-entity-state {
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+.ha-entity-state small {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.ha-browser {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+.ha-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.ha-search > .icon {
+  position: absolute;
+  left: 12px;
+  color: var(--text-muted);
+}
+.ha-search input {
+  padding-left: 38px;
+  border-radius: var(--r-full);
+}
+.ha-browser-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.ha-browser-bar .check {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+.ha-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 360px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ha-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ha-option:hover,
+.ha-option:focus-visible {
+  background: var(--surface-2);
+}
+.ha-option.is-selected {
+  background: var(--primary-soft);
+}
+.ha-option .ha-entity-text {
+  flex: 1;
+}
+.ha-option-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+.ha-off {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ha-off-text {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-soft);
+}
+.ha-off-text > .icon {
+  color: var(--warn);
+}
+.ha-sync {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ha-sync-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ha-sync-result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: var(--fs-md);
+}
+
+.pull-results li {
+  flex-wrap: wrap;
+}
+.pull-meter {
+  flex: 1 1 200px;
+}
+.sync-more { margin-top: var(--sp-3); }

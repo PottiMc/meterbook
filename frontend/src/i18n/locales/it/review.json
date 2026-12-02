@@ -1,0 +1,19 @@
+{
+  "title": "Da verificare",
+  "subtitle": "Conferma o scarta i valori anomali",
+  "explain": "Durante il recupero da Home Assistant, Meterbook controlla ogni valore: se la lettura del contatore scende o il consumo giornaliero è insolitamente alto, il valore finisce qui.",
+  "explain_strong": "Questi valori non entrano in nessuna analisi finché non li confermi.",
+  "no_property": "Nessun immobile ancora creato.",
+  "empty.title": "Tutto verificato",
+  "empty.text": "Al momento nessun valore attende la tua conferma. I nuovi valori anomali compariranno qui automaticamente.",
+  "waiting": "{n, plural, one {# valore attende} other {# valori attendono}} la tua decisione",
+  "enter_number": "Inserisci un numero.",
+  "new_value": "Nuovo valore",
+  "before": "Prima",
+  "no_valid_reading": "nessuna lettura valida",
+  "corrected_value": "Lettura corretta ({unit})",
+  "save_accept": "Salva e accetta",
+  "reject": "Scarta",
+  "correct": "Correggi",
+  "accept": "Accetta"
+}

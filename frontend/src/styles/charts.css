@@ -1,0 +1,425 @@
+/* heatmap */
+
+.heatmap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.hm-row {
+  display: grid;
+  grid-template-columns: 2.4rem repeat(12, minmax(0, 1fr)) 3.3rem;
+  gap: 3px;
+  align-items: center;
+}
+.hm-head {
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  color: var(--text-muted);
+  text-align: center;
+}
+.hm-month-long {
+  display: none;
+}
+.hm-year {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--text-muted);
+}
+.hm-total {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  text-align: right;
+  white-space: nowrap;
+}
+.hm-total.is-estimated {
+  color: var(--text-muted);
+}
+.hm-cell {
+  --t: 50%;
+  --cell: color-mix(in srgb, var(--kind) var(--t), var(--surface-2));
+  --stripes: repeating-linear-gradient(
+    135deg,
+    transparent 0 3px,
+    color-mix(in srgb, var(--surface) 62%, transparent) 3px 6px
+  );
+  position: relative;
+  height: 26px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  font: inherit;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+  cursor: pointer;
+  background: var(--cell);
+  overflow: hidden;
+}
+.hm-value {
+  display: none;
+  position: relative;
+}
+.hm-forecast {
+  background: var(--stripes), var(--cell);
+}
+/* left half measured (solid), right half estimated (striped) */
+.hm-partial {
+  background: var(--stripes) right / 50% 100% no-repeat, var(--cell);
+}
+.hm-swatch.hm-forecast,
+.hm-swatch.hm-partial {
+  --cell: color-mix(in srgb, var(--kind) var(--t), var(--surface-2));
+  --stripes: repeating-linear-gradient(
+    135deg,
+    transparent 0 2px,
+    color-mix(in srgb, var(--surface) 62%, transparent) 2px 4px
+  );
+}
+.hm-none {
+  background: radial-gradient(circle, var(--border) 1px, transparent 1.5px) 0 0 / 6px 6px;
+  box-shadow: inset 0 0 0 1px var(--border);
+  cursor: default;
+}
+.hm-cell.is-active,
+.hm-cell:hover {
+  box-shadow: 0 0 0 2px var(--text);
+  z-index: 1;
+}
+.hm-none.is-active,
+.hm-none:hover {
+  box-shadow: inset 0 0 0 1px var(--border), 0 0 0 2px var(--text-muted);
+}
+.hm-readout {
+  margin-top: 10px;
+  min-height: 1.45em;
+  font-size: var(--fs-md);
+}
+.hm-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.hm-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.hm-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.hm-swatch {
+  --t: 55%;
+  display: inline-block;
+  width: 16px;
+  height: 12px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--kind) var(--t), var(--surface-2));
+}
+.hm-swatch.hm-scale {
+  width: 34px;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--kind) 14%, var(--surface-2)),
+    color-mix(in srgb, var(--kind) 94%, var(--surface-2))
+  );
+}
+.hm-swatch.hm-none {
+  background: radial-gradient(circle, var(--border) 1px, transparent 1.5px) 0 0 / 5px 5px;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.hm-swatch.hm-forecast {
+  background: var(--stripes), var(--cell);
+}
+.hm-swatch.hm-partial {
+  background: var(--stripes) right / 50% 100% no-repeat, var(--cell);
+}
+@container (min-width: 560px) {
+  .hm-row {
+    grid-template-columns: 3rem repeat(12, minmax(0, 1fr)) 4.2rem;
+    gap: 4px;
+  }
+  .heatmap {
+    gap: 4px;
+  }
+  .hm-cell {
+    height: 34px;
+  }
+  .hm-value,
+  .hm-month-long {
+    display: inline;
+  }
+  .hm-month-short {
+    display: none;
+  }
+  .hm-year,
+  .hm-total {
+    font-size: var(--fs-sm);
+  }
+}
+
+.heatmap.no-total .hm-row {
+  grid-template-columns: 2.4rem repeat(12, minmax(0, 1fr));
+}
+@container (min-width: 560px) {
+  .heatmap.no-total .hm-row {
+    grid-template-columns: 3rem repeat(12, minmax(0, 1fr));
+  }
+}
+.temp-card {
+  --kind: var(--primary);
+}
+.tc-line {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.tc-line.is-est {
+  stroke-dasharray: 4 4;
+  stroke-width: 1.8;
+}
+.tc-normal {
+  fill: none;
+  stroke: var(--text-faint);
+  stroke-width: 1.6;
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+.tc-dot {
+  fill: var(--primary);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+.tc-dot.is-est {
+  fill: var(--surface);
+  stroke: var(--primary);
+}
+.tc-sel {
+  fill: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+.lg-tline {
+  height: 0;
+  width: 14px;
+  border-radius: 0;
+  border-top: 2.2px solid var(--primary);
+}
+.lg-tline.is-est {
+  border-top-style: dashed;
+  border-top-width: 1.8px;
+}
+.lg-tnormal {
+  height: 0;
+  width: 14px;
+  border-radius: 0;
+  border-top: 2px dotted var(--text-faint);
+}
+.temp-hdd {
+  padding: 8px 4px 0;
+}
+
+.lg-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  margin-left: auto;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+  position: relative;
+}
+.lg-toggle::after {
+  /* larger tap target than the drawn pill */
+  content: "";
+  position: absolute;
+  inset: -6px -2px;
+}
+.lg-toggle.is-on {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.mc-temp-line {
+  fill: none;
+  stroke: var(--text);
+  stroke-opacity: 0.6;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.mc-temp-line.is-est {
+  stroke-dasharray: 3 3;
+}
+.mc-temp-dot {
+  fill: var(--text);
+  fill-opacity: 0.7;
+  stroke: var(--surface);
+  stroke-width: 1;
+}
+.mc-temp-dot.is-est {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-opacity: 0.6;
+}
+.mc-temp-axis {
+  text-anchor: start;
+}
+/* ---------- consumer colours (fixed order = stack order; validated categorical set) ---------- */
+
+.cs-0 { --cs: #f2a600; --cs-ink: #17172a; }
+.cs-1 { --cs: #257de0; --cs-ink: #fff; }
+.cs-2 { --cs: #f47230; --cs-ink: #17172a; }
+.cs-3 { --cs: #00b894; --cs-ink: #17172a; }
+.cs-4 { --cs: #f2a600; --cs-ink: #17172a; }
+.cs-5 { --cs: #ee7fac; --cs-ink: #17172a; }
+.cs-6 { --cs: #008a17; --cs-ink: #fff; }
+.cs-7 { --cs: #6a4ce2; --cs-ink: #fff; }
+.cs-8 { --cs: #7a7a92; --cs-ink: #fff; }
+.cs-9 { --cs: var(--chart-prev); --cs-ink: var(--text); }
+@media (prefers-color-scheme: dark) {
+  .cs-0, .cs-4 { --cs: #d28e05; --cs-ink: #0f0f17; }
+  .cs-1 { --cs: #338ced; --cs-ink: #0f0f17; }
+  .cs-2 { --cs: #e76624; --cs-ink: #0f0f17; }
+  .cs-3 { --cs: #00a888; --cs-ink: #0f0f17; }
+  .cs-5 { --cs: #e24d8b; --cs-ink: #0f0f17; }
+  .cs-6 { --cs: #0aac23; --cs-ink: #0f0f17; }
+  .cs-7 { --cs: #9887ef; --cs-ink: #0f0f17; }
+  .cs-8 { --cs: #77778f; --cs-ink: #0f0f17; }
+}
+
+/* ---------- consumer breakdown (segmented bar + table) ---------- */
+
+.cb {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cb-bar {
+  display: flex;
+  gap: 2px;
+  height: 28px;
+}
+.cb-seg {
+  flex-basis: 0;
+  min-width: 3px;
+  border-radius: 4px;
+  background: var(--cs);
+  color: var(--cs-ink);
+  overflow: hidden;
+}
+.cb-seg-label {
+  display: block;
+  padding: 0 6px;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  line-height: 28px;
+  white-space: nowrap;
+}
+.cb-offset {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+}
+.cb-offset-gap,
+.cb-offset-bar {
+  flex-basis: 0;
+}
+.cb-offset-bar,
+.cb-dot.is-hatch {
+  border-radius: 4px;
+  border: 1px solid var(--text-muted);
+  background: repeating-linear-gradient(135deg, var(--text-muted) 0 1.5px, transparent 1.5px 5px);
+}
+.cb-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 6px;
+  font-size: var(--fs-md);
+}
+.cb-table th,
+.cb-table td {
+  padding: 7px 0;
+  border-top: 1px solid var(--border);
+  vertical-align: middle;
+}
+.cb-table tbody tr:first-child th,
+.cb-table tbody tr:first-child td {
+  border-top: 0;
+}
+.cb-table th {
+  text-align: left;
+  font-weight: 500;
+}
+.cb-table td {
+  text-align: right;
+  white-space: nowrap;
+  padding-left: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.cb-table .cb-pct {
+  width: 3.8em;
+  color: var(--text-muted);
+}
+.cb-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 3px;
+  background: var(--cs);
+  vertical-align: -1px;
+}
+.cb-table tfoot th,
+.cb-table tfoot td {
+  border-top: 1px solid var(--border-strong);
+}
+.cb-table .cb-offset-row {
+  color: var(--text-muted);
+}
+.cb-table .cb-net-row th,
+.cb-table .cb-net-row td {
+  font-weight: var(--fw-semibold);
+  border-top: 0;
+}
+
+/* heatmap: wide variant (values in the cells) once the card is wide enough */
+.heatmap-wrap {
+  container-type: inline-size;
+  --hm-ink: #fff;
+}
+.heatmap-wrap.is-light-kind {
+  --hm-ink: #1f1b16;
+}
+@media (prefers-color-scheme: dark) {
+  .heatmap-wrap,
+  .heatmap-wrap.is-light-kind {
+    --hm-ink: #15120f;
+  }
+}
+.hm-cell {
+  border-radius: 6px;
+  transition: box-shadow var(--dur-fast) var(--ease-standard);
+}
+.hm-cell.is-active,
+.hm-cell:hover {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--kind);
+}
+.hm-readout {
+  padding: 8px 10px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}

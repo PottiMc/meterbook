@@ -1,0 +1,140 @@
+from datetime import date, datetime, timedelta
+
+import pytest
+
+from meterbook.domain.advances import advances_in_range, due_dates
+from meterbook.domain.consumption import DailySeries
+from meterbook.domain.forecast import Forecaster
+from meterbook.domain.model import Contract, Meter, MeterKind, Reading, Tariff
+from meterbook.domain.periods import Period, buckets
+from meterbook.domain.service import MeterStatistics
+
+EL = MeterKind.ELECTRICITY
+
+
+def series(start: date, days: int, per_day) -> DailySeries:
+    values = {start + timedelta(days=i): per_day(start + timedelta(days=i)) for i in range(days)}
+    last = start + timedelta(days=days - 1)
+    return DailySeries(values=values, first=datetime.combine(start, datetime.min.time()),
+                       last=datetime.combine(last, datetime.max.time()))
+
+
+# --- forecast ----------------------------------------------------------------
+
+
+def test_forecast_uses_previous_year_profile_scaled_by_trend():
+    # winter 20/day, summer 5/day; this year everything is 50 % higher
+    def usage(d: date) -> float:
+        base = 20 if d.month in (1, 2, 11, 12) else 5
+        return base * (1.5 if d.year == 2024 else 1.0)
+
+    s = series(date(2023, 1, 1), 365 + 320, usage)  # until mid-November 2024
+    f = Forecaster(s, profile_years=1)
+    assert f._factors[1] == pytest.approx(1.5)
+    assert f.day(date(2024, 12, 15)).expected == pytest.approx(30)
+
+
+def test_forecast_fallback_without_a_year_of_history():
+    s = series(date(2024, 1, 1), 30, lambda d: 10.0)
+    f = Forecaster(s)
+    day = f.day(date(2024, 3, 1))
+    assert day.expected == pytest.approx(10) and day.low == pytest.approx(8) and day.high == pytest.approx(12)
+    expected, low, high = f.range(date(2024, 1, 1), date(2024, 2, 9))
+    assert len(expected) == 10  # only days after the last reading
+    assert sum(expected.values()) == pytest.approx(100) and low == pytest.approx(80) and high == pytest.approx(120)
+
+
+# --- advances ----------------------------------------------------------------
+
+
+def test_first_due_on_start_then_on_advance_day():
+    c = Contract(EL, "A", start=date(2025, 11, 24), end=date(2026, 11, 24), advance_amount=112, advance_day=1)
+    dates = due_dates(c, date(2026, 2, 28))
+    assert dates == [date(2025, 11, 24), date(2025, 12, 1), date(2026, 1, 1), date(2026, 2, 1)]
+
+
+def test_quarterly_and_day_clamped_to_month_end():
+    c = Contract(EL, "A", start=date(2024, 1, 31), advance_amount=50, advance_day=31, advance_period_months=3)
+    assert due_dates(c, date(2024, 12, 31)) == [date(2024, 1, 31), date(2024, 4, 30), date(2024, 7, 31), date(2024, 10, 31)]
+
+
+def test_successor_schedule_replaces_predecessor_and_newest_keeps_running():
+    a = Contract(EL, "A", start=date(2024, 1, 1), end=date(2024, 6, 30), advance_amount=100)
+    b = Contract(EL, "B", start=date(2024, 7, 1), end=date(2024, 12, 31), advance_amount=80)
+    payments = advances_in_range([a, b], date(2024, 1, 1), date(2025, 3, 31))
+    assert sum(x for _, x in payments) == 6 * 100 + 6 * 80 + 3 * 80
+
+
+# --- contract buckets -------------------------------------------------------
+
+
+def test_contract_buckets_hand_over_boundary_day_and_renew():
+    a = Contract(EL, "A", start=date(2024, 11, 24), end=date(2025, 11, 24))
+    b = Contract(EL, "B", start=date(2025, 11, 24), end=date(2026, 11, 24))
+    result = buckets(Period.CONTRACT, date(2024, 11, 24), date(2027, 3, 1), [a, b])
+    assert result[0][:2] == (date(2024, 11, 24), date(2025, 11, 23))
+    assert result[1][:2] == (date(2025, 11, 24), date(2026, 11, 24))
+    assert result[2][0] == date(2026, 11, 25) and "renewed" in result[2][2]
+
+
+# --- service: balance, recommended advance, submeter -------------------------
+
+
+def _meters():
+    main = Meter("main", EL, "Strom", "kWh", readings=[
+        Reading(datetime(2024, 1, 1), 0), Reading(datetime(2024, 7, 1), 1820)])  # 10 kWh/day
+    hp = Meter("hp", MeterKind.HEAT_PUMP, "WP", "kWh", readings=[
+        Reading(datetime(2024, 1, 1), 0), Reading(datetime(2024, 7, 1), 910)],  # 5 kWh/day
+        parent_key="main", tariff=Tariff.PARENT)
+    return [main, hp]
+
+
+def _contracts():
+    return [Contract(EL, "Tarif", key="c1", start=date(2024, 1, 1), end=date(2024, 12, 31),
+                     unit_price_ct=30, base_price=366, advance_amount=120, advance_day=1)]
+
+
+def test_year_bucket_with_forecast_advances_and_balance():
+    stats = MeterStatistics(_meters(), _contracts(), "main", today=date(2024, 7, 2))
+    b = stats.bucket(date(2024, 1, 1), date(2024, 12, 31), "2024", period=Period.YEAR)
+    assert b.consumption == pytest.approx(1820)
+    assert b.forecast_consumption == pytest.approx(184 * 10)  # fallback: last 14 days average
+    assert b.projected_costs == pytest.approx(3660 * 0.30 + 366)
+    assert b.advances_total == pytest.approx(12 * 120) and b.advances_paid == pytest.approx(7 * 120)
+    assert b.balance == pytest.approx(1440 - 1464)
+    assert b.recommended_advance == pytest.approx(1464 / 12)
+
+
+def test_submeter_pays_unit_price_of_parent_only():
+    stats = MeterStatistics(_meters(), _contracts(), "hp", today=date(2024, 7, 2))
+    assert stats.energy_only
+    b = stats.bucket(date(2024, 1, 1), date(2024, 6, 30), "H1")
+    assert b.costs.energy == pytest.approx(910 * 0.30)
+    assert b.costs.base == 0 and b.advances_total == 0 and b.balance is None
+
+
+def test_retired_meter_gets_no_forecast():
+    meters = _meters()
+    meters[0].retired = True
+    stats = MeterStatistics(meters, _contracts(), "main", today=date(2024, 7, 2))
+    b = stats.bucket(date(2024, 1, 1), date(2024, 12, 31), "2024")
+    assert b.forecast_consumption == 0
+
+
+def test_heatmap_states():
+    stats = MeterStatistics(_meters(), _contracts(), "main", today=date(2024, 7, 2))
+    rows = dict(stats.heatmap(include_next_year=True))
+    assert [s for _, s in rows[2024]][:6] == ["actual"] * 6
+    assert rows[2024][6][1] == "forecast"  # last reading at midnight on 1 July closes June
+    assert rows[2025][0][1] == "forecast"
+
+
+def test_excluded_days_do_not_distort_the_profile_forecast():
+    # 10/day, but a holiday with 0 consumption in the last 14 days
+    def usage(d: date) -> float:
+        return 0.0 if date(2024, 3, 5) <= d <= date(2024, 3, 11) else 10.0
+
+    s = series(date(2024, 1, 1), 80, usage)  # until 2024-03-20
+    holiday = {date(2024, 3, 5) + timedelta(days=i) for i in range(7)}
+    assert Forecaster(s).day(date(2024, 4, 1)).expected < 8  # fallback average pulled down by the holiday
+    assert Forecaster(s, excluded=holiday).day(date(2024, 4, 1)).expected == pytest.approx(10)

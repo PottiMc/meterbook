@@ -1,0 +1,32 @@
+# Personal data: exports, local setup notes, databases
+lokal/
+data/
+*.sqlite
+*.db
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Assembled add-on
+build/
+
+# Claude Code: local settings and worktrees
+.claude/settings.local.json
+.claude/worktrees/
+
+# TypeScript build info
+*.tsbuildinfo
+.ruff_cache/

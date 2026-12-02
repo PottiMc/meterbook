@@ -1,0 +1,210 @@
+[English](README.md) | **Deutsch**
+
+# Meterbook
+
+Selbst gehostete App für Zählerstände und Nebenkosten, eng an Home Assistant angebunden.
+
+Meterbook verwaltet Zählerstände, Lieferverträge und Abschläge an einem Ort, berechnet Verbrauch und
+Kosten für jeden Zeitraum und rechnet das restliche Jahr mit einem Modell aus Haushalt und Wetter
+hoch. Es läuft als Home-Assistant-Add-on oder als eigenständiger Docker-Container. Alle Daten
+bleiben auf dem eigenen Rechner.
+
+> **Stand:** frühe Entwicklung. Die Etappen 1 bis 4 des Plans sind umgesetzt (siehe
+> [ROADMAP.de.md](ROADMAP.de.md)). Das Datenmodell kann sich noch ändern; bitte Sicherungen anlegen.
+
+## Funktionen
+
+- **Zähler:** Strom, Einspeisung (PV), Wärmepumpe, Kalt- und Warmwasser, Gas (m³ werden mit
+  Brennwert und Zustandszahl in kWh umgerechnet), Wärme, Öl und freie Zähler mit beliebiger
+  Einheit. Steigende Zähler, fallende Füllstände mit Nachfüllen und Zähler mit Einzelwerten.
+- **Besondere Zähler:** Unterzähler (z. B. eine Wärmepumpe hinter dem Hauptzähler),
+  Zweitarifzähler (HT- und NT-Register), Gartenwasserzähler mit Abzug beim Abwasser, virtuelle
+  Zähler mit Formel über andere Zähler (`[2] - [5]`, `[7] / [5]`). Getauschte Zähler werden
+  verkettet, die Statistik läuft ohne Lücke über den Wechsel.
+- **Ablesungen:** alle Zähler in einem Durchgang erfassen, täglich aus Home Assistant abrufen oder
+  importieren. Auffällige Werte landen zuerst in der Prüfliste.
+- **Verträge:** Grundpreis, Arbeitspreis (brutto oder netto plus Steuer), Zählerkosten,
+  Preisänderungen innerhalb eines Vertrags, NT-Preis, fester, prozentualer und Neukundenbonus,
+  Preisbremse mit Entlastungskontingent, Abwasserpreis, Abschlagsplan (z. B. 11 Raten),
+  Erinnerung an die Kündigungsfrist.
+- **Auswertung:** Tag, Woche, Monat, Jahr, Vertragslaufzeit oder freier Zeitraum; Monatsvergleich
+  mit den Vorjahren, Verbrauchs-Heatmap, Kostenaufteilung, Abschlagssaldo (Rückerstattung oder
+  Nachzahlung) und empfohlener Abschlag, wetterbereinigter Vergleich.
+- **Prognose:** ein Haushaltsmodell aus Verbrauchern (Grundlast, Heizung, Warmwasser, Wärmepumpe,
+  Pool, E-Auto, Klimaanlage, PV mit Speicher, weitere Verbraucher), an den eigenen Ablesungen
+  kalibriert und mit dem Wetter aller vergangenen Jahre gerechnet. Jede Prognose hat eine Spanne
+  und lässt sich nach Verbrauchern aufteilen. Details:
+  [docs/forecast-model.de.md](docs/forecast-model.de.md).
+- **Ausnahmezeiträume:** Urlaub, Leerstand oder ein Rohrbruch bleiben aus Modell und Vergleich
+  heraus.
+- **Mehrere Objekte**, bei Bedarf jedes mit eigener Home-Assistant-Verbindung.
+- **Einrichtungsassistent** beim ersten Start; als Web-App (PWA) installierbar, helles und dunkles
+  Design, fürs Handy gebaut.
+- **Sprachen:** Deutsch und Englisch; Französisch, Italienisch, Spanisch, Portugiesisch, Polnisch,
+  Schwedisch, Dänisch und Norwegisch sind maschinell übersetzt (in der App gekennzeichnet).
+
+## Installation
+
+### Home-Assistant-Add-on (empfohlen)
+
+Das Add-on läuft in Home Assistant, öffnet sich in der Seitenleiste (Ingress) und nutzt den Zugang
+des Supervisors; ein Token ist nicht nötig. Die Daten sind Teil der Home-Assistant-Backups.
+
+Direkt aus diesem Repository im Add-on-Store installieren geht noch nicht (fertige Images stehen
+auf der [Roadmap](ROADMAP.de.md)). Bis dahin als lokales Add-on installieren:
+
+1. Den Add-on-Ordner bauen:
+
+   ```sh
+   python scripts/build_addon.py   # erzeugt build/addon/meterbook
+   ```
+
+2. `build/addon/meterbook` in die Freigabe `addons` von Home Assistant kopieren (Samba- oder
+   SSH-Add-on).
+3. *Einstellungen → Add-ons → Add-on-Store → ⋮ → Nach Updates suchen*, „Meterbook“ bei den
+   lokalen Add-ons installieren, starten und über die Seitenleiste öffnen.
+
+### Docker (eigenständig)
+
+```sh
+docker compose up -d
+```
+
+Dann http://localhost:8099 öffnen. Die Daten liegen im Volume `meterbook-data` (eingehängt unter
+`/data`). `TZ` in `docker-compose.yml` auf die eigene Zeitzone setzen. Ohne Docker Compose:
+
+```sh
+docker build -t meterbook .
+docker run -d -p 8099:8099 -v meterbook-data:/data -e TZ=Europe/Berlin meterbook
+```
+
+## Home Assistant verbinden
+
+Als Add-on ist Meterbook automatisch verbunden. Als eigenständiger Container unter
+*Mehr → Home Assistant* die Adresse von Home Assistant und ein langlebiges Zugangstoken eintragen
+(in Home Assistant: eigenes Profil → *Sicherheit*, ganz unten bei den langlebigen Tokens). Das
+Token wird nur gespeichert, nie wieder angezeigt.
+
+Jedes Objekt kann die gemeinsame Verbindung nutzen, eine eigene Home-Assistant-Instanz (Adresse und
+Token) oder keine. In den Einstellungen eines Zählers wählst du den Sensor, der seinen Stand liefert.
+
+- **Täglicher Abruf** (standardmäßig an, 20:00): Der Wert des Sensors zu dieser Uhrzeit wird aus dem
+  Verlauf gelesen und ausdrücklich in die Einheit des Zählers umgerechnet. Auffällige Werte (falsche
+  Einheit, fallender Stand, ungewöhnlich hoher Verbrauch, `unknown`/`unavailable`) landen in der
+  Prüfliste und zählen erst nach deiner Bestätigung. Verpasste Tage werden bis 9 Tage zurück
+  nachgeholt (Home Assistant hält den Verlauf standardmäßig 10 Tage). Ein Abruf ändert nie die
+  Einstellungen eines Zählers.
+- **Sensoren an Home Assistant senden** (standardmäßig aus): je Zähler Stand, Verbrauch und Kosten
+  des laufenden Jahres, Hochrechnung fürs Jahr, Abschlagssaldo und empfohlener Abschlag als
+  `sensor.meterbook_…`, dazu `sensor.meterbook_<objekt>_review` mit der Zahl der Werte in der
+  Prüfliste.
+- **Gemessene Verbraucher:** Ein Verbraucher im Haushaltsmodell (z. B. Wallbox oder Sauna) kann
+  einen Energiesensor nennen. Meterbook liest dann alle sechs Stunden dessen Tageswerte aus der
+  Langzeitstatistik von Home Assistant und nutzt sie statt der Schätzung.
+- **Außentemperatur:** Optional ersetzt der eigene Außenfühler aus der Langzeitstatistik die
+  Temperatur des Wetterdienstes.
+
+## Import
+
+Unter *Mehr → Import*:
+
+- **EHW+-Objektexport (JSON)** mit Vorschau auf Zähler, Ablesungen, Verträge und Warnungen, bevor
+  etwas gespeichert wird. Ein neuerer Export desselben Objekts ergänzt beim erneuten Import nur das
+  Neue. Die Originaldatei wird archiviert.
+- **CSV.** Die englische Vorlage ([docs/meterbook-template.csv](docs/meterbook-template.csv)) hat
+  die Spalten `meter;kind;unit;timestamp;value;comment`. Deutsche Spaltennamen werden ebenso
+  erkannt; die deutsche Vorlage ([docs/meterbook-template.de.csv](docs/meterbook-template.de.csv))
+  beginnt mit
+
+  ```text
+  zaehler;art;einheit;zeitpunkt;stand;kommentar
+  ```
+
+  Mehrere Zähler können in einer Datei stehen; sie werden über den Namen (oder die Zählernummer in
+  einer optionalen Spalte `zaehlernummer`) zugeordnet, unbekannte Namen legen neue Zähler an.
+  Datumsangaben deutsch (`31.01.2026 08:00`) oder ISO (`2026-01-31 08:00`), Dezimalkomma und
+  Dezimalpunkt gehen beide. Eine Spalte `verbrauch` statt `stand` summiert Verbrauchswerte auf.
+  Eine Datei mit nur zwei Spalten (Zeitpunkt; Stand) lässt sich in einen gewählten Zähler
+  importieren. Als Zählerart gehen deutsche Namen (`Strom`, `Kaltwasser`, `Gas`, …) und die
+  englischen Schlüssel (`electricity`, `water_cold`, …).
+
+  Die App bietet die Vorlage zum Herunterladen an (`GET /api/import/csv/template`, mit `?lang=de`
+  auf Deutsch).
+
+## So rechnet Meterbook Verbrauch und Kosten
+
+- Der Verbrauch zwischen zwei Ablesungen wird linear über die Zeit verteilt und auf Kalendertage
+  aufgeteilt. Jede Statistik (Tag, Woche, Monat, Jahr, Vertragslaufzeit, freier Zeitraum) summiert
+  diese Tageswerte.
+- Getauschte Zähler werden verkettet (Vorgänger → Nachfolger), die Statistik läuft über den Wechsel.
+- Ein kleiner Rücksprung des Zählerstands gilt als Korrektur (kein negativer Verbrauch), ein großer
+  als Neustart, zwei Ablesungen zur selben Zeit mit großem Rücksprung als Zählerwechsel.
+- Die Tageskosten nutzen den an diesem Tag gültigen Vertrag: Arbeitspreis (brutto oder netto plus
+  Steuer), Preisbremse mit Tagesanteil des Entlastungskontingents, Grundpreis und Zählerkosten
+  anteilig, Neukundenbonus verteilt auf die ersten 365 Vertragstage. Der neueste Vertrag läuft nach
+  seinem Ende weiter, bis ein Nachfolger eingetragen ist.
+- Verträge können Preise ab einem Datum ändern und haben bei Zweitarifzählern einen NT-Preis, dazu
+  feste, prozentuale und einmalige Boni, einen Grundpreis fürs Abwasser und Monate ohne Abschlag.
+- Unterzähler haben entweder eigene Verträge (z. B. einen eigenen Wärmepumpentarif) oder nutzen den
+  Arbeitspreis der Verträge des Hauptzählers ohne Grundpreis. Im zweiten Fall stecken ihre Kosten
+  schon in den Kosten des Hauptzählers.
+- Virtuelle Zähler rechnen mit einer Formel über andere Zähler. Summen und Differenzen bekommen eine
+  Tagesreihe mit Prognose und Kosten; Verhältnisse werden auf den Summen je Zeitraum berechnet.
+- Gartenwasserzähler werden von der Abwassermenge des Hauptzählers abgezogen.
+- Abschläge: erste Fälligkeit zum Vertragsbeginn (oder an einem angegebenen Tag), dann alle n Monate
+  am Fälligkeitstag. Saldo = im Zeitraum fällige Abschläge − hochgerechnete Kosten (positiv =
+  Rückerstattung); der empfohlene Abschlag deckt die hochgerechneten Kosten.
+
+### Prognose
+
+- **Haushaltsmodell (Hauptprognose):** Der Haushalt wird als Verbraucher beschrieben (Grundlast,
+  Heizung, Warmwasser samt Elektroboiler oder Durchlauferhitzer, Kühlen mit der Wärmepumpe, Pool,
+  E-Autos, Klimaanlage, PV mit Speicher, weitere Verbraucher), jeder mit Gültigkeitszeitraum. Jeder
+  Verbraucher rechnet seinen Tagesverbrauch aus Wetter (Temperatur, Sonneneinstrahlung) und
+  Kalender. Das Modell wird je Zähler auf den Zeiträumen zwischen den Ablesungen kalibriert
+  (Ridge-Regression mit deinen Angaben als Startwert; PV-Eigenverbrauch nichtlinear angepasst). Die
+  Prognose läuft über das Wetter aller vergangenen Jahre (Szenarien): Der Mittelwert ist die
+  Prognose, die Streuung ergibt die Spanne. Siehe
+  [docs/forecast-model.de.md](docs/forecast-model.de.md).
+- **Ersatzverfahren** ohne Angaben zum Haushalt, in dieser Reihenfolge:
+  1. **Wettermodell** für temperaturabhängige Zähler (Wärmepumpe, Gasheizung, Hauptstromzähler,
+     wenn die Wärmepumpe darüber läuft): Tagesverbrauch = Grundlast + Faktor × Heizgradtage, aus
+     dem eigenen Verlauf geschätzt (Heizgrenze 12–18 °C nach bester Anpassung, mindestens 60 Tage,
+     R² ≥ 0,3).
+  2. **Profil** aus bis zu drei Vorjahren, jedes skaliert mit dem Verhältnis der letzten 30 Tage zu
+     denselben Tagen jenes Jahres (Spanne = niedrigstes/höchstes Jahr); ohne volles Jahr der
+     Durchschnitt der letzten 14 Tage ± 20 %.
+  3. **Schätzung aus den Haushaltsangaben** (Personen, Fläche, Heizung, Warmwasser, E-Auto, Pool),
+     solange es kaum Verlauf gibt.
+- **Wetterdaten:** DWD-Messwerte und die Vorhersage für etwa 10 Tage über
+  [Bright Sky](https://brightsky.dev); gesendet wird nur der auf etwa 1 km gerundete Ort des
+  Objekts. Nach der Vorhersage gelten die vergangenen Jahre (oder das langjährige Tagesmittel).
+- **Wetterbereinigter Vergleich:** Verbrauch − Faktor × (Heizgradtage − normale Heizgradtage).
+
+## Entwicklung
+
+Backend (Python 3.11+, [uv](https://docs.astral.sh/uv/)):
+
+```sh
+cd backend
+uv sync
+uv run pytest
+METERBOOK_DATA_DIR=../data uv run uvicorn --factory meterbook.main:create_app --reload --port 8000
+```
+
+Frontend (Node 22, [pnpm](https://pnpm.io/)): siehe [frontend/README.md](frontend/README.md)
+(Englisch). Im Betrieb liefert das Backend das gebaute Frontend aus `frontend/dist` aus
+(`METERBOOK_STATIC_DIR`).
+
+Die Daten (SQLite-Datenbank, archivierte Importdateien) liegen in `METERBOOK_DATA_DIR` (Standard
+`./data`). `METERBOOK_SCHEDULER=0` schaltet die Hintergrundaufgaben ab (täglicher Abruf,
+Wetterdaten). Die API ist bei laufendem Backend unter `/docs` beschrieben (OpenAPI).
+
+Beiträge sind willkommen, siehe [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Lizenz
+
+Copyright (C) 2026 PottiMc. Lizenziert unter der GNU Affero General Public License v3.0 oder
+neuer – siehe [LICENSE](LICENSE).
+
+Meterbook ist ein unabhängiges Projekt und steht in keiner Verbindung zu EHW+.

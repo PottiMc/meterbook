@@ -1,0 +1,19 @@
+{
+  "title": "Review list",
+  "subtitle": "Confirm or reject unusual values",
+  "explain": "When fetching from Home Assistant, Meterbook checks every value: if the meter reading drops or the daily consumption is unusually high, the value ends up here.",
+  "explain_strong": "Such values are left out of every analysis until you confirm them.",
+  "no_property": "No property set up yet.",
+  "empty.title": "All reviewed",
+  "empty.text": "No value is waiting for your confirmation right now. New unusual values will appear here automatically.",
+  "waiting": "{n, plural, one {# value is} other {# values are}} waiting for your decision",
+  "enter_number": "Please enter a number.",
+  "new_value": "New value",
+  "before": "Before",
+  "no_valid_reading": "no valid reading",
+  "corrected_value": "Corrected meter reading ({unit})",
+  "save_accept": "Save & accept",
+  "reject": "Reject",
+  "correct": "Correct",
+  "accept": "Accept"
+}

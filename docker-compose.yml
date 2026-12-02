@@ -1,0 +1,15 @@
+# Standalone (without Home Assistant Supervisor). Connect Home Assistant in the app under
+# More → Home Assistant with its URL and a long-lived access token.
+services:
+  meterbook:
+    build: .
+    image: meterbook:latest
+    restart: unless-stopped
+    ports:
+      - "8099:8099"
+    volumes:
+      - meterbook-data:/data
+    environment:
+      TZ: Europe/Berlin
+volumes:
+  meterbook-data:

@@ -1,0 +1,19 @@
+{
+  "title": "Granskningslista",
+  "subtitle": "Bekräfta eller förkasta avvikande värden",
+  "explain": "Vid hämtning från Home Assistant kontrollerar Meterbook varje värde: om mätarställningen sjunker eller dygnsförbrukningen är ovanligt hög hamnar värdet här.",
+  "explain_strong": "Sådana värden räknas inte i någon analys förrän du bekräftar dem.",
+  "no_property": "Ingen bostad upplagd än.",
+  "empty.title": "Allt granskat",
+  "empty.text": "Just nu väntar inget värde på din bekräftelse. Nya avvikande värden dyker upp här automatiskt.",
+  "waiting": "{n, plural, one {# värde väntar} other {# värden väntar}} på ditt beslut",
+  "enter_number": "Ange ett tal.",
+  "new_value": "Nytt värde",
+  "before": "Före",
+  "no_valid_reading": "ingen giltig avläsning",
+  "corrected_value": "Korrigerad mätarställning ({unit})",
+  "save_accept": "Spara & godkänn",
+  "reject": "Förkasta",
+  "correct": "Korrigera",
+  "accept": "Godkänn"
+}

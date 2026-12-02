@@ -1,0 +1,113 @@
+/* ---------- review ---------- */
+
+.review-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.review-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-left: 4px solid var(--warn);
+}
+.review-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.review-title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.review-title a {
+  color: var(--text);
+}
+.review-title .muted {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.review-values {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+.review-value {
+  display: flex;
+  flex-direction: column;
+}
+.review-value strong {
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.02em;
+}
+.review-value small {
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+  font-weight: var(--fw-semibold);
+}
+.review-value.is-prev span:not(.label) {
+  font-weight: var(--fw-semibold);
+}
+.review-arrow {
+  color: var(--text-faint);
+}
+.review-diff {
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-md);
+}
+.review-diff.is-bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+.review-reasons {
+  list-style: none;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: var(--fw-semibold);
+}
+.review-reasons li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.review-reasons .icon {
+  color: var(--warn);
+  margin-top: 2px;
+}
+.review-note {
+  overflow-wrap: anywhere;
+  margin-top: -6px;
+}
+.review-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.review-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@media (max-width: 480px) {
+  .review-actions .btn {
+    flex: 1 1 auto;
+  }
+}

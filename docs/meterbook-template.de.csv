@@ -1,0 +1,5 @@
+﻿zaehler;art;einheit;zeitpunkt;stand;kommentar
+Stromzähler;Strom;kWh;01.01.2026 08:00;10000,0;Jahresanfang
+Stromzähler;Strom;kWh;01.02.2026 08:00;10250,5;
+Wasserzähler;Kaltwasser;m³;2026-01-01;100,00;ISO-Datum geht auch
+Wasserzähler;Kaltwasser;m³;2026-02-01;103,50;

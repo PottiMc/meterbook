@@ -1,0 +1,104 @@
+"""Background job: pull at the configured time (default 20:00), catch up missed
+days after a restart, refresh the Home Assistant sensors."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from datetime import datetime, timedelta
+
+from ..db import Database
+from . import push, settings, sync
+from .client import HAError
+
+log = logging.getLogger("meterbook.ha")
+
+CHECK_INTERVAL = timedelta(minutes=5)
+PUSH_INTERVAL = timedelta(minutes=15)
+WEATHER_INTERVAL = timedelta(hours=6)
+
+
+def refresh_weather(db: Database) -> int:
+    """Refresh DWD data (and the own sensor) for every property with a location."""
+    from .. import models
+    from ..weather_api import refresh_property_weather
+
+    count = 0
+    with db.sessionmaker() as session:
+        for prop in session.query(models.Property).filter(models.Property.latitude.is_not(None)).all():
+            result = refresh_property_weather(session, prop)
+            count += result.dwd_days + result.ha_days
+    return count
+
+
+def refresh_consumer_sensors(db: Database) -> int:
+    """Fetch the measured consumption of the household consumers (sensors of "Other consumers")."""
+    from .. import models
+    from . import consumer_sensors
+
+    count = 0
+    with db.sessionmaker() as session:
+        props = [p for p in session.query(models.Property).all() if consumer_sensors.links(p)]
+        groups = settings.connection_groups(session, [p.id for p in props]) if props else []
+        for conn, group in groups:
+            with conn.client() as client:
+                for prop in group:
+                    result = consumer_sensors.refresh_property(session, prop, client)
+                    count += result.days
+                    if result.messages:
+                        log.warning("Consumer sensors: %s", "; ".join(str(m) for m in result.messages[:3]))
+    return count
+
+
+def run_once(db: Database, push_due: bool = False, force_push: bool = False, now: datetime | None = None) -> dict:
+    """One tick: pull whatever is due; push sensors when enabled and due (or after new values)."""
+    summary: dict = {"pulled": [], "pushed": 0, "errors": [], "connected": False}
+    with db.sessionmaker() as session:
+        # one round per Home Assistant instance: properties can use different ones
+        for conn, props in settings.connection_groups(session):
+            summary["connected"] = True
+            ids = [p.id for p in props]
+            pulled: list = []
+            with conn.client() as client:
+                if settings.flag(session, "pull_enabled"):
+                    try:
+                        results = sync.pull_all(session, client, settings.pull_time(session), now, ids)
+                        pulled = [r.__dict__ for r in results if r.status != "skipped"]
+                    except HAError as exc:
+                        summary["errors"].append(str(exc))
+                wants_push = settings.flag(session, "push_enabled") and (push_due or pulled)
+                if wants_push or force_push:
+                    count, errors = push.push_all(session, client, ids)
+                    summary["pushed"] += count
+                    summary["errors"].extend(errors)
+            summary["pulled"].extend(pulled)
+    return summary
+
+
+async def loop(db: Database) -> None:
+    last_push: datetime | None = None
+    last_weather: datetime | None = None
+    while True:
+        try:
+            if last_weather is None or datetime.now() - last_weather >= WEATHER_INTERVAL:
+                last_weather = datetime.now()
+                days = await asyncio.to_thread(refresh_weather, db)
+                if days:
+                    log.info("Weather: %d days updated", days)
+                consumer_days = await asyncio.to_thread(refresh_consumer_sensors, db)
+                if consumer_days:
+                    log.info("Consumer sensors: %d days updated", consumer_days)
+        except Exception:  # noqa: BLE001 - keep the loop alive
+            log.exception("Weather refresh failed")
+        try:
+            due = last_push is None or datetime.now() - last_push >= PUSH_INTERVAL
+            summary = await asyncio.to_thread(run_once, db, due)
+            if summary["pushed"]:
+                last_push = datetime.now()
+            if summary["pulled"]:
+                log.info("Home Assistant: %d Werte abgerufen", len(summary["pulled"]))
+            if summary["errors"]:
+                log.warning("Home Assistant: %s", "; ".join(summary["errors"][:3]))
+        except Exception:  # noqa: BLE001 - keep the loop alive
+            log.exception("Home Assistant job failed")
+        await asyncio.sleep(CHECK_INTERVAL.total_seconds())

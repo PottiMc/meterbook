@@ -1,0 +1,19 @@
+{
+  "title": "Prüfliste",
+  "subtitle": "Auffällige Werte bestätigen oder verwerfen",
+  "explain": "Beim Abruf aus Home Assistant prüft Meterbook jeden Wert: Fällt der Zählerstand oder ist der Verbrauch pro Tag ungewöhnlich hoch, landet der Wert hier.",
+  "explain_strong": "Solche Werte zählen in keiner Auswertung, bis du sie bestätigst.",
+  "no_property": "Noch kein Objekt angelegt.",
+  "empty.title": "Alles geprüft",
+  "empty.text": "Gerade wartet kein Wert auf deine Bestätigung. Neue auffällige Werte erscheinen hier automatisch.",
+  "waiting": "{n, plural, one {# Wert wartet} other {# Werte warten}} auf deine Entscheidung",
+  "enter_number": "Bitte eine Zahl eingeben.",
+  "new_value": "Neuer Wert",
+  "before": "Davor",
+  "no_valid_reading": "keine gültige Ablesung",
+  "corrected_value": "Korrigierter Zählerstand ({unit})",
+  "save_accept": "Speichern & übernehmen",
+  "reject": "Verwerfen",
+  "correct": "Korrigieren",
+  "accept": "Übernehmen"
+}

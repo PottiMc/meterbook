@@ -1,0 +1,19 @@
+{
+  "title": "Kontrolliste",
+  "subtitle": "Bekreft eller forkast avvikende verdier",
+  "explain": "Ved henting fra Home Assistant kontrollerer Meterbook hver verdi: Faller målerstanden, eller er forbruket per dag uvanlig høyt, havner verdien her.",
+  "explain_strong": "Slike verdier telles ikke med i noen analyse før du bekrefter dem.",
+  "no_property": "Ingen bolig opprettet ennå.",
+  "empty.title": "Alt er kontrollert",
+  "empty.text": "Ingen verdier venter på bekreftelse akkurat nå. Nye avvikende verdier dukker opp her automatisk.",
+  "waiting": "{n, plural, one {# verdi venter} other {# verdier venter}} på din avgjørelse",
+  "enter_number": "Skriv inn et tall.",
+  "new_value": "Ny verdi",
+  "before": "Før",
+  "no_valid_reading": "ingen gyldig avlesning",
+  "corrected_value": "Korrigert målerstand ({unit})",
+  "save_accept": "Lagre og godta",
+  "reject": "Forkast",
+  "correct": "Korriger",
+  "accept": "Godta"
+}

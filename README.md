@@ -1,0 +1,201 @@
+**English** | [Deutsch](README.de.md)
+
+# Meterbook
+
+Self-hosted meter reading and utility cost tracker with first-class Home Assistant integration.
+
+Meterbook keeps your meter readings, supply contracts and advance payments in one place, works out
+consumption and costs for any period, and forecasts the rest of the year from a model of your
+household and the weather. It runs as a Home Assistant add-on or as a standalone Docker container.
+All data stays on your own machine.
+
+> **Status:** early development. Stages 1 to 4 of the plan are done (see [ROADMAP.md](ROADMAP.md)).
+> The data model can still change; keep backups.
+
+## Features
+
+- **Meters:** electricity, PV feed-in, heat pump, cold and hot water, gas (m³ converted to kWh with
+  calorific value and z-number), heat, oil and free meters with any unit. Rising meters, level
+  gauges that fall and get refilled, and meters with individual consumption values.
+- **Special meters:** submeters (e.g. a heat pump measured behind the main meter), two-rate meters
+  (day and night register), garden water meters deducted from waste water, virtual meters with a
+  formula over other meters (`[2] - [5]`, `[7] / [5]`). Replaced meters are chained, so statistics
+  run across the replacement.
+- **Readings:** enter all meters in one go, pull them daily from Home Assistant, or import them.
+  Suspicious values go to a review list first.
+- **Contracts:** base price, unit price (gross or net plus tax), meter costs, price changes within
+  a contract, night-rate price, fixed, percentage and first-year bonuses, price cap with relief
+  contingent, waste water price, advance payment schedule (e.g. 11 instalments), cancellation
+  reminder.
+- **Analysis:** day, week, month, year, contract period or custom range; month-by-month comparison
+  with previous years, consumption heatmap, cost breakdown, advance payment balance (refund or
+  back payment) and recommended advance, weather-adjusted comparison.
+- **Forecast:** a consumer-based household model (base load, heating, hot water, heat pump, pool,
+  EV, air conditioning, PV with battery, other consumers), calibrated on your readings and run over
+  the weather of all past years. Every forecast comes with a range and can be split by consumer.
+  Details: [docs/forecast-model.md](docs/forecast-model.md).
+- **Exception periods:** holidays, vacancy or a burst pipe can be excluded from model and comparison.
+- **Several properties**, each with its own Home Assistant connection if needed.
+- **Setup assistant** on first start; installable as a web app (PWA), light and dark theme,
+  built for phones first.
+- **Languages:** German and English; French, Italian, Spanish, Portuguese, Polish, Swedish, Danish
+  and Norwegian are machine translations (marked as such in the app).
+
+## Installation
+
+### Home Assistant add-on (recommended)
+
+The add-on runs inside Home Assistant, opens in the sidebar (ingress) and uses the Supervisor's
+access, so no token is needed. Its data is part of the Home Assistant backups.
+
+Installing straight from this repository in the add-on store is not possible yet (prebuilt images
+are on the [roadmap](ROADMAP.md)). Until then, install it as a local add-on:
+
+1. Build the add-on folder:
+
+   ```sh
+   python scripts/build_addon.py   # creates build/addon/meterbook
+   ```
+
+2. Copy `build/addon/meterbook` to the `addons` share of Home Assistant (Samba or SSH add-on).
+3. Open *Settings → Add-ons → Add-on Store → ⋮ → Check for updates* and install "Meterbook" from
+   the local add-ons, start it and open it from the sidebar.
+
+### Docker (standalone)
+
+```sh
+docker compose up -d
+```
+
+Open http://localhost:8099. Data is stored in the volume `meterbook-data` (mounted at `/data`).
+Set `TZ` in `docker-compose.yml` to your time zone. Without Docker Compose:
+
+```sh
+docker build -t meterbook .
+docker run -d -p 8099:8099 -v meterbook-data:/data -e TZ=Europe/Berlin meterbook
+```
+
+## Connecting Home Assistant
+
+As an add-on, Meterbook is connected automatically. As a standalone container, open
+*More → Home Assistant* and enter the URL of your Home Assistant and a long-lived access token
+(Home Assistant: your profile → *Security* → *Long-lived access tokens*). The token is stored
+write-only.
+
+Each property can use the installation-wide connection, its own Home Assistant instance (URL and
+token) or none. On a meter's settings page you pick the sensor that provides its reading.
+
+- **Daily pull** (on by default, 20:00): the value of each meter's sensor at that time is read from
+  the history and converted explicitly to the meter's unit. Suspicious values (unit mismatch,
+  falling reading, unusually high consumption, `unknown`/`unavailable`) go to the review list and
+  only count after you confirm them. Missed days are caught up, up to 9 days back (Home Assistant
+  keeps 10 days of history by default). A pull never changes meter settings.
+- **Sensors back to Home Assistant** (off by default): per meter the reading, consumption and costs
+  of the current year, the projection for the year, the advance payment balance and the recommended
+  advance as `sensor.meterbook_…`, plus `sensor.meterbook_<property>_review` with the number of
+  values waiting for review.
+- **Measured consumers:** a consumer in the household model (e.g. a wallbox or a sauna) can name an
+  energy sensor. Meterbook then reads its daily values from Home Assistant's long-term statistics
+  every six hours and uses them instead of the estimate.
+- **Outdoor temperature:** optionally your own outdoor sensor from the long-term statistics replaces
+  the weather service's temperature.
+
+## Import
+
+Under *More → Import*:
+
+- **EHW+ object export (JSON)**, with a preview of meters, readings, contracts and warnings before
+  anything is saved. Importing a newer export of the same object again only adds what is new.
+  The original file is archived.
+- **CSV.** The template ([docs/meterbook-template.csv](docs/meterbook-template.csv)) has the columns
+
+  ```text
+  meter;kind;unit;timestamp;value;comment
+  ```
+
+  `kind` is one of `electricity`, `electricity_feed_in`, `heat_pump`, `water_cold`, `water_hot`,
+  `gas`, `heat`, `oil`, `other`. Several meters can share one file; they are matched by name (or
+  by meter number in an optional `number` column), unknown names create new meters. Dates can be ISO (`2026-01-31 08:00`) or
+  German (`31.01.2026 08:00`); decimal point and decimal comma both work. A `consumption` column
+  instead of `value` adds up consumption values. A file with just two columns (time; reading) can
+  be imported into a meter you choose.
+
+  German headers (`zaehler;art;einheit;zeitpunkt;stand;kommentar`, `verbrauch`) and German kind
+  names (`Strom`, `Kaltwasser`, …) are accepted as well. A German template is in
+  [docs/meterbook-template.de.csv](docs/meterbook-template.de.csv); the app offers the template for
+  download (`GET /api/import/csv/template`, `?lang=de` for German headers).
+
+## How consumption and costs are calculated
+
+- Consumption between two readings is spread linearly over time and split into calendar days.
+  Every statistic (day, week, month, year, contract period, custom range) sums these daily values.
+- Replaced meters are chained (predecessor → successor), so statistics run across the replacement.
+- A small drop in a meter value is treated as a correction (no negative consumption), a large drop
+  as a reset, two readings with the same timestamp and a large drop as a meter swap.
+- Daily costs use the contract in force on that day: unit price (gross, or net plus tax), price cap
+  with a daily share of the relief contingent, base price and meter costs pro rata, first-year bonus
+  spread over the first 365 contract days. The newest contract keeps running after its end date
+  until a successor is entered.
+- Contracts can change prices from a date on, have a night-rate price for two-rate meters, fixed,
+  percentage and one-off bonuses, a waste water base price and months without advance payment.
+- Submeters can either have their own contracts (e.g. a separate heat pump tariff) or use the unit
+  price of the parent meter's contracts without base price. In the second case their costs are
+  already part of the parent's costs.
+- Virtual meters use a formula over other meters. Sums and differences get a daily series with
+  forecast and costs; ratios are evaluated on period totals.
+- Garden water meters are deducted from the main meter's waste water volume.
+- Advance payments: first due on the contract start (or a given date), then on the payment day
+  every n months. Balance = advances due in the period − projected costs (positive = refund); the
+  recommended advance covers the projected costs.
+
+### Forecast
+
+- **Household model (main forecast):** the household is described as consumers (base load,
+  heating, hot water incl. electric boiler or instant water heater, heat pump cooling, pool, EVs,
+  air conditioning, PV with battery, other consumers), each with validity dates. Every consumer
+  computes its daily consumption from weather (temperature, solar irradiation) and calendar. The
+  model is calibrated per meter on the periods between readings (ridge regression with your details
+  as prior; PV self-consumption fitted non-linearly). The forecast runs over the weather of all past
+  years (scenarios): the mean is the forecast, the spread gives the range. See
+  [docs/forecast-model.md](docs/forecast-model.md).
+- **Fallbacks** without a household setup, in this order:
+  1. **Weather model** for temperature-dependent meters (heat pump, gas heating, the main
+     electricity meter if the heat pump runs through it): daily consumption = base load + factor ×
+     heating degree days, fitted on the meter's own history (base temperature 12–18 °C by best fit,
+     at least 60 days, R² ≥ 0.3).
+  2. **Profile** of up to three previous years, each scaled by the ratio of the last 30 days to the
+     same days in that year (range = lowest/highest year); without a full year the average of the
+     last 14 days ± 20 %.
+  3. **Estimate from the household details** (persons, area, heating, hot water, EV, pool) while
+     there is almost no history.
+- **Weather data:** DWD observations and the ~10-day forecast via [Bright Sky](https://brightsky.dev);
+  only the property's location rounded to about 1 km is sent. Beyond the forecast the past years
+  (or the long-term daily normal) are used.
+- **Weather-adjusted comparison:** consumption − factor × (degree days − normal degree days).
+
+## Development
+
+Backend (Python 3.11+, [uv](https://docs.astral.sh/uv/)):
+
+```sh
+cd backend
+uv sync
+uv run pytest
+METERBOOK_DATA_DIR=../data uv run uvicorn --factory meterbook.main:create_app --reload --port 8000
+```
+
+Frontend (Node 22, [pnpm](https://pnpm.io/)): see [frontend/README.md](frontend/README.md).
+In production the backend serves the built frontend from `frontend/dist` (`METERBOOK_STATIC_DIR`).
+
+Data (SQLite database, archived import files) lives in `METERBOOK_DATA_DIR` (default `./data`).
+`METERBOOK_SCHEDULER=0` turns off the background jobs (daily pull, weather updates).
+The API is described at `/docs` (OpenAPI) while the backend runs.
+
+Contributions are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+Copyright (C) 2026 PottiMc. Licensed under the GNU Affero General Public License v3.0 or later –
+see [LICENSE](LICENSE).
+
+Meterbook is an independent project and not affiliated with EHW+.

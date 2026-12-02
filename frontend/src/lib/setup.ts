@@ -1,0 +1,50 @@
+import type { ForecastMethod, MeterModelOut, StatisticsOut } from "../api/types";
+import { t, tx } from "../i18n";
+import { fmtNumber } from "./format";
+
+const METHODS = ["model", "weather", "profile", "estimate"] as const;
+
+/** Display label of a forecast method (follows the active language). */
+export const methodLabel = (m: string): string => tx(`meter.method.${m}`, undefined, m);
+
+/** Labels per forecast method; getters, so each read follows the active language. */
+export const METHOD_LABELS: Record<string, string> = Object.defineProperties(
+  {} as Record<string, string>,
+  Object.fromEntries(METHODS.map((m) => [m, { get: () => methodLabel(m), enumerable: true }])),
+);
+
+const n = (v: number | null | undefined, digits = 2) => fmtNumber(v, Math.abs(v ?? 0) >= 10 ? 1 : digits);
+
+/** One line in plain language: how the forecast of a meter is computed. */
+export function methodText(
+  method: ForecastMethod | string | undefined,
+  model: { base_load: number | null; per_degree_day: number | null; base_temp: number | null; r2: number | null; days: number | null } | null,
+  unit: string,
+): string {
+  if (method === "weather" && model && model.base_load !== null && model.per_degree_day !== null) {
+    const u = unit ? ` ${unit}` : "";
+    const parts = [
+      t("meter.method_text.weather", {
+        base: `${n(model.base_load)}${u}`,
+        per_hdd: `${n(model.per_degree_day)}${u}`,
+        temp: fmtNumber(model.base_temp, 1),
+      }),
+    ];
+    if (model.r2 !== null) parts.push(t("meter.method_text.r2", { pct: Math.round(model.r2 * 100) }));
+    if (model.days) parts.push(t("meter.method_text.days", { n: model.days }));
+    return parts.join(" · ");
+  }
+  if (method === "model") return t("meter.method_text.model");
+  if (method === "estimate") return t("meter.method_text.estimate");
+  return t("meter.method_text.profile");
+}
+
+/** Model fields of the statistics answer in the shape of the forecast-model endpoint. */
+export function modelOf(stats: StatisticsOut): Pick<MeterModelOut, "base_load" | "per_degree_day" | "base_temp" | "r2" | "days"> | null {
+  const m = stats.weather_model;
+  return m ? { base_load: m.base_load, per_degree_day: m.per_degree_day, base_temp: m.base_temp, r2: m.r2, days: m.days } : null;
+}
+
+/** "+1,8 °C" */
+export const fmtDelta = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${fmtNumber(Math.abs(v), 1)} °C`;
+export const fmtTemp = (v: number | null | undefined) => (v === null || v === undefined ? "–" : `${fmtNumber(v, 1)} °C`);

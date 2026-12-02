@@ -1,0 +1,19 @@
+{
+  "title": "Lista de revisión",
+  "subtitle": "Confirmar o descartar valores llamativos",
+  "explain": "Al obtener datos de Home Assistant, Meterbook revisa cada valor: si la lectura baja o el consumo diario es inusualmente alto, el valor aparece aquí.",
+  "explain_strong": "Estos valores no cuentan en ningún análisis hasta que los confirmes.",
+  "no_property": "Aún no hay ningún inmueble.",
+  "empty.title": "Todo revisado",
+  "empty.text": "Ahora mismo ningún valor espera tu confirmación. Los nuevos valores llamativos aparecerán aquí automáticamente.",
+  "waiting": "{n, plural, one {# valor espera} other {# valores esperan}} tu decisión",
+  "enter_number": "Introduce un número.",
+  "new_value": "Valor nuevo",
+  "before": "Antes",
+  "no_valid_reading": "ninguna lectura válida",
+  "corrected_value": "Lectura corregida ({unit})",
+  "save_accept": "Guardar y aceptar",
+  "reject": "Descartar",
+  "correct": "Corregir",
+  "accept": "Aceptar"
+}

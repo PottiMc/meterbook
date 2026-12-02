@@ -1,0 +1,19 @@
+{
+  "title": "Lista kontrolna",
+  "subtitle": "Potwierdź lub odrzuć nietypowe wartości",
+  "explain": "Przy pobieraniu z Home Assistant Meterbook sprawdza każdą wartość: jeśli stan licznika spada lub dzienne zużycie jest nietypowo wysokie, wartość trafia tutaj.",
+  "explain_strong": "Takie wartości nie są uwzględniane w żadnej analizie, dopóki ich nie potwierdzisz.",
+  "no_property": "Nie dodano jeszcze żadnej nieruchomości.",
+  "empty.title": "Wszystko sprawdzone",
+  "empty.text": "Obecnie żadna wartość nie czeka na potwierdzenie. Nowe nietypowe wartości pojawią się tu automatycznie.",
+  "waiting": "{n, plural, one {# wartość czeka} few {# wartości czekają} many {# wartości czeka} other {# wartości czeka}} na twoją decyzję",
+  "enter_number": "Wpisz liczbę.",
+  "new_value": "Nowa wartość",
+  "before": "Wcześniej",
+  "no_valid_reading": "brak ważnego odczytu",
+  "corrected_value": "Poprawiony stan licznika ({unit})",
+  "save_accept": "Zapisz i przyjmij",
+  "reject": "Odrzuć",
+  "correct": "Popraw",
+  "accept": "Przyjmij"
+}

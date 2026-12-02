@@ -1,0 +1,19 @@
+{
+  "title": "Lista de verificação",
+  "subtitle": "Confirmar ou rejeitar valores invulgares",
+  "explain": "Ao obter dados do Home Assistant, o Meterbook verifica cada valor: se a leitura do contador descer ou o consumo diário for invulgarmente alto, o valor vem parar aqui.",
+  "explain_strong": "Estes valores não contam em nenhuma análise até os confirmar.",
+  "no_property": "Ainda não existe nenhum imóvel.",
+  "empty.title": "Tudo verificado",
+  "empty.text": "Neste momento nenhum valor aguarda a sua confirmação. Novos valores invulgares aparecem aqui automaticamente.",
+  "waiting": "{n, plural, one {# valor aguarda} other {# valores aguardam}} a sua decisão",
+  "enter_number": "Introduza um número.",
+  "new_value": "Novo valor",
+  "before": "Antes",
+  "no_valid_reading": "nenhuma leitura válida",
+  "corrected_value": "Leitura corrigida ({unit})",
+  "save_accept": "Guardar e aceitar",
+  "reject": "Rejeitar",
+  "correct": "Corrigir",
+  "accept": "Aceitar"
+}
