@@ -319,5 +319,25 @@
   "analysis.heatmap_sub": "Plus la couleur est intense, plus la valeur est élevée",
   "analysis.group.money": "Coûts et acomptes",
   "analysis.group.details": "Consommation en détail",
-  "analysis.group.manage": "Données et réglages"
+  "analysis.group.manage": "Données et réglages",
+
+  "reminder.title": "Rappel de relevé",
+  "reminder.sub": "Quand relever ce compteur",
+  "reminder.automatic": "Ce compteur vient de Home Assistant. Il n’est à relever que si la récupération échoue.",
+  "reminder.interval": "Intervalle",
+  "reminder.mode_default": "Par défaut : tous les {n, integer} jours",
+  "reminder.mode_default_off": "Par défaut : pas d’intervalle",
+  "reminder.mode_own": "Intervalle propre",
+  "reminder.mode_off": "Pas d’intervalle",
+  "reminder.days": "Jours sans relevé",
+  "reminder.dates": "Jours de relevé fixes",
+  "reminder.dates_hint": "Rappeler chaque année ces jours-là, p. ex. le 31 décembre pour le relevé annuel. Un relevé jusqu’à trois jours avant compte.",
+  "reminder.remove": "Retirer {day}",
+  "reminder.day": "Jour",
+  "reminder.month": "Mois",
+  "reminder.add": "Ajouter un jour",
+  "reminder.where": "Les rappels passent par Home Assistant ou un fichier calendrier :",
+  "reminder.where_link": "réglages du rappel",
+  "reminder.day_label": "{day} {month}",
+  "err.reminder_days": "Indiquez un intervalle entre 1 et 3660 jours."
 }

@@ -8,7 +8,7 @@ import logging
 from datetime import datetime, timedelta
 
 from ..db import Database
-from . import push, settings, sync
+from . import push, reminders, settings, statistics_import, sync
 from .client import HAError
 
 log = logging.getLogger("meterbook.ha")
@@ -52,7 +52,7 @@ def refresh_consumer_sensors(db: Database) -> int:
 
 def run_once(db: Database, push_due: bool = False, force_push: bool = False, now: datetime | None = None) -> dict:
     """One tick: pull whatever is due; push sensors when enabled and due (or after new values)."""
-    summary: dict = {"pulled": [], "pushed": 0, "errors": [], "connected": False}
+    summary: dict = {"pulled": [], "pushed": 0, "reminded": [], "statistics": 0, "errors": [], "connected": False}
     with db.sessionmaker() as session:
         # one round per Home Assistant instance: properties can use different ones
         for conn, props in settings.connection_groups(session):
@@ -71,6 +71,24 @@ def run_once(db: Database, push_due: bool = False, force_push: bool = False, now
                     count, errors = push.push_all(session, client, ids)
                     summary["pushed"] += count
                     summary["errors"].extend(errors)
+                if settings.flag(session, "statistics_enabled"):
+                    try:
+                        tz = sync.ha_timezone(session, client)
+                        now_local = (now or datetime.now(tz)).astimezone(tz).replace(tzinfo=None)
+                        for result in statistics_import.run(session, client, props, tz, now_local):
+                            summary["statistics"] += result.rows
+                            summary["errors"].extend(result.errors)
+                    except HAError as exc:
+                        summary["errors"].append(str(exc))
+                if settings.flag(session, "reminder_enabled"):
+                    try:
+                        tz = sync.ha_timezone(session, client)
+                        now_local = (now or datetime.now(tz)).astimezone(tz).replace(tzinfo=None)
+                        for result in reminders.run(session, client, props, now_local):
+                            summary["reminded"].append(result.__dict__)
+                            summary["errors"].extend(result.errors)
+                    except HAError as exc:
+                        summary["errors"].append(str(exc))
             summary["pulled"].extend(pulled)
     return summary
 
@@ -114,8 +132,13 @@ async def loop(db: Database) -> None:
                 last_push = datetime.now()
             if summary["pulled"]:
                 log.info("Home Assistant: %d Werte abgerufen", len(summary["pulled"]))
+            if summary["statistics"]:
+                log.info("Home Assistant: %d statistics rows written", summary["statistics"])
+            for reminded in summary["reminded"]:
+                log.info("Reading reminder for property %s: %d meters (%s)", reminded["property_id"],
+                         len(reminded["meter_ids"]), reminded["channel"] or "not delivered")
             if summary["errors"]:
-                log.warning("Home Assistant: %s", "; ".join(summary["errors"][:3]))
+                log.warning("Home Assistant: %s", "; ".join(str(e) for e in summary["errors"][:3]))
         except Exception:  # noqa: BLE001 - keep the loop alive
             log.exception("Home Assistant job failed")
         await asyncio.sleep(CHECK_INTERVAL.total_seconds())

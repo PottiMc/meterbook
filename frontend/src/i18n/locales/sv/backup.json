@@ -18,8 +18,8 @@
   "download": "Ladda ner",
   "delete": "Ta bort säkerhetskopia",
   "size_kb": "{n} kB",
-  "upload.title": "Ladda upp en databas",
-  "upload.text": "Ladda upp en Meterbook-databas (.sqlite), t.ex. från en tidigare installation utan Home Assistant. Den visas sedan i listan och kan återställas.",
+  "upload.title": "Ladda upp säkerhetskopia",
+  "upload.text": "Ladda upp en Meterbook-databas (.sqlite) eller en JSON-säkerhetskopia, t.ex. från en tidigare installation utan Home Assistant. Den visas sedan i listan och kan återställas.",
   "upload.button": "Välj fil",
   "uploaded": "Uppladdad som ”{name}”. Välj ”Återställ” i listan för att använda den.",
   "kind.daily": "Daglig",
@@ -34,5 +34,9 @@
   "notice.restored": "Meterbook har återställt säkerhetskopian från {date} ({problem}). Den skadade filen finns kvar som ”{file}” i datamappen.",
   "notice.no_backup": "Det fanns ingen säkerhetskopia, så Meterbook startade med en tom databas ({problem}). Den skadade filen finns kvar som ”{file}” i datamappen; återställ en Home Assistant-säkerhetskopia av tillägget.",
   "notice.open": "Öppna säkerhetskopior",
-  "notice.dismiss": "Uppfattat"
+  "notice.dismiss": "Uppfattat",
+
+  "json.title": "Säkerhetskopia som JSON",
+  "json.text": "All data i en läsbar fil, även för andra program. Den kan laddas upp nedan och återställas. En Home Assistant-token som angetts för hand ingår inte.",
+  "json.button": "Ladda ner JSON"
 }

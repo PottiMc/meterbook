@@ -18,8 +18,8 @@
   "download": "Herunterladen",
   "delete": "Sicherung löschen",
   "size_kb": "{n} KB",
-  "upload.title": "Datenbank hochladen",
-  "upload.text": "Eine Meterbook-Datenbank (.sqlite) hochladen, z. B. aus einer früheren Installation ohne Home Assistant. Sie erscheint danach in der Liste und kann zurückgespielt werden.",
+  "upload.title": "Sicherung hochladen",
+  "upload.text": "Eine Meterbook-Datenbank (.sqlite) oder eine JSON-Sicherung hochladen, z. B. aus einer früheren Installation ohne Home Assistant. Sie erscheint danach in der Liste und kann zurückgespielt werden.",
   "upload.button": "Datei wählen",
   "uploaded": "Hochgeladen als „{name}“. Zum Übernehmen in der Liste „Zurückspielen“ wählen.",
   "kind.daily": "Täglich",
@@ -34,5 +34,9 @@
   "notice.restored": "Meterbook hat den Stand der Sicherung vom {date} wiederhergestellt ({problem}). Die beschädigte Datei liegt als „{file}“ im Datenordner.",
   "notice.no_backup": "Es gab keine Sicherung, Meterbook hat mit einer leeren Datenbank begonnen ({problem}). Die beschädigte Datei liegt als „{file}“ im Datenordner; spiele eine Home-Assistant-Sicherung des Add-ons zurück.",
   "notice.open": "Zur Datensicherung",
-  "notice.dismiss": "Verstanden"
+  "notice.dismiss": "Verstanden",
+
+  "json.title": "Sicherung als JSON",
+  "json.text": "Alle Daten in einer lesbaren Datei, auch für andere Programme. Sie lässt sich unten wieder hochladen und zurückspielen. Ein von Hand eingegebenes Home-Assistant-Token ist nicht enthalten.",
+  "json.button": "JSON herunterladen"
 }

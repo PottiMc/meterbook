@@ -118,6 +118,30 @@ class HAClient:
         url = self.base_url.replace("https://", "wss://").replace("http://", "ws://")
         return url + ("/websocket" if url.endswith("/core") else "/api/websocket")
 
+    def ws_commands(self, commands: list[dict[str, Any]], timeout: float = 60) -> list[dict[str, Any]]:
+        """Send commands over one WebSocket connection (after the login); the replies in the same order."""
+        from websockets.exceptions import WebSocketException
+        from websockets.sync.client import connect
+
+        token = self._client.headers["Authorization"].removeprefix("Bearer ")
+        replies: list[dict[str, Any]] = []
+        try:
+            with connect(self._ws_url(), open_timeout=15, close_timeout=5, max_size=50_000_000) as ws:
+                json.loads(ws.recv(timeout))  # auth_required
+                ws.send(json.dumps({"type": "auth", "access_token": token}))
+                if json.loads(ws.recv(timeout)).get("type") != "auth_ok":
+                    raise _unauthorized()
+                for number, command in enumerate(commands, start=1):
+                    ws.send(json.dumps({"id": number, **command}))
+                    while True:  # skip events and pongs
+                        reply = json.loads(ws.recv(timeout))
+                        if reply.get("id") == number and reply.get("type") == "result":
+                            break
+                    replies.append(reply)
+        except (OSError, TimeoutError, WebSocketException) as exc:
+            raise _unreachable(exc) from exc
+        return replies
+
     def statistics_daily(self, statistic_id: str, start: datetime, end: datetime,
                          types: tuple[str, ...] = ("mean", "min", "max")) -> list[dict[str, Any]]:
         """Long-term statistics per day via the WebSocket API; kept forever by the recorder.
@@ -125,28 +149,24 @@ class HAClient:
         ``mean``/``min``/``max`` for measurements (temperature), ``change`` for
         cumulative sensors (state_class total/total_increasing): the consumption of each day.
         """
-        from websockets.sync.client import connect
-
-        token = self._client.headers["Authorization"].removeprefix("Bearer ")
-        try:
-            with connect(self._ws_url(), open_timeout=15, close_timeout=5, max_size=50_000_000) as ws:
-                json.loads(ws.recv())  # auth_required
-                ws.send(json.dumps({"type": "auth", "access_token": token}))
-                if json.loads(ws.recv()).get("type") != "auth_ok":
-                    raise _unauthorized()
-                ws.send(json.dumps({
-                    "id": 1, "type": "recorder/statistics_during_period",
-                    "start_time": start.astimezone(timezone.utc).isoformat(),
-                    "end_time": end.astimezone(timezone.utc).isoformat(),
-                    "statistic_ids": [statistic_id], "period": "day", "types": list(types),
-                }))
-                reply = json.loads(ws.recv())
-        except OSError as exc:
-            raise _unreachable(exc) from exc
+        reply = self.ws_commands([{
+            "type": "recorder/statistics_during_period",
+            "start_time": start.astimezone(timezone.utc).isoformat(),
+            "end_time": end.astimezone(timezone.utc).isoformat(),
+            "statistic_ids": [statistic_id], "period": "day", "types": list(types),
+        }])[0]
         if not reply.get("success"):
             error = reply.get("error", {}).get("message", "unknown")
             raise HAError(Msg("ha.statistics_unavailable", f"Statistics not available: {error}", error=error))
         return reply.get("result", {}).get(statistic_id, [])
+
+    def import_statistics(self, batches: list[tuple[dict[str, Any], list[dict[str, Any]]]]) -> list[dict[str, Any]]:
+        """Write long-term statistics (``recorder/import_statistics``): (metadata, rows) per command.
+
+        Rows with the start of an existing row replace it. Returns the replies (``success``, ``error``).
+        """
+        return self.ws_commands([{"type": "recorder/import_statistics", "metadata": meta, "stats": rows}
+                                 for meta, rows in batches], timeout=120)
 
     def services(self) -> list[dict[str, Any]]:
         """``[{"domain": "notify", "services": {"mobile_app_phone": {...}, ...}}, ...]``"""

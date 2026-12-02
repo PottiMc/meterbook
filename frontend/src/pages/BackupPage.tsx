@@ -124,6 +124,16 @@ export function BackupPage() {
         <ErrorBox error={create.error} />
       </section>
 
+      <section className="card pad">
+        <SectionHeader icon="fileJson" title={t("backup.json.title")} />
+        <p className="muted small">{t("backup.json.text")}</p>
+        <div className="form-actions">
+          <a className="btn btn-ghost" href={api.backupJsonUrl()} download>
+            <Icon name="download" size={18} /> {t("backup.json.button")}
+          </a>
+        </div>
+      </section>
+
       {message && (
         <div className="alert alert-info" role="status">
           <Icon name="check" size={18} />
@@ -153,7 +163,7 @@ export function BackupPage() {
             <button type="button" className="btn btn-ghost" disabled={upload.isPending} onClick={() => inputRef.current?.click()}>
               <Icon name="upload" size={18} /> {t("backup.upload.button")}
             </button>
-            <input ref={inputRef} type="file" accept=".sqlite,.db,.sqlite3,application/vnd.sqlite3,application/x-sqlite3" hidden onChange={onFile} />
+            <input ref={inputRef} type="file" accept=".sqlite,.db,.sqlite3,.json,application/vnd.sqlite3,application/x-sqlite3,application/json" hidden onChange={onFile} />
           </div>
           {upload.isPending && <Loading />}
           <ErrorBox error={upload.error} />

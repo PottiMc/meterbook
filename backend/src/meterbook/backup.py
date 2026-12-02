@@ -214,17 +214,31 @@ def daily_due(db_file: Path | None, now: datetime | None = None) -> bool:
 
 
 def add_upload(db_file: Path, data: bytes, now: datetime | None = None) -> BackupInfo:
-    """Store an uploaded database file as backup of kind ``upload`` (checked: a sound Meterbook database)."""
-    if not data.startswith(b"SQLite format 3\x00"):
-        raise BackupError("not an SQLite database")
-    content = bytearray(data)
-    if len(content) > 19 and content[18] == 2 and content[19] == 2:
-        # copied from a database in WAL mode: mark it as a plain file (bytes 18/19 = 1) so that it
-        # opens read-only without -wal/-shm companions (what was only in the -wal is not in the file)
-        content[18] = content[19] = 1
+    """Store an uploaded database file as backup of kind ``upload`` (checked: a sound Meterbook database).
+
+    A JSON backup (see backup_json) is turned into a database of the current version first.
+    """
+    from . import backup_json
+
+    is_json = backup_json.looks_like_json(data)
+    if not is_json and not data.startswith(b"SQLite format 3\x00"):
+        raise BackupError("neither an SQLite database nor a Meterbook JSON backup")
     target = _target(backup_dir(db_file), "upload", now or datetime.now())
     part = target.with_name(target.name + ".upload")
-    part.write_bytes(bytes(content))
+    part.unlink(missing_ok=True)
+    if is_json:
+        try:
+            backup_json.to_database(backup_json.parse(data), part)
+        except backup_json.JsonBackupError as exc:
+            part.unlink(missing_ok=True)
+            raise BackupError(str(exc)) from exc
+    else:
+        content = bytearray(data)
+        if len(content) > 19 and content[18] == 2 and content[19] == 2:
+            # copied from a database in WAL mode: mark it as a plain file (bytes 18/19 = 1) so that it
+            # opens read-only without -wal/-shm companions (what was only in the -wal is not in the file)
+            content[18] = content[19] = 1
+        part.write_bytes(bytes(content))
     try:
         problem = check_file(part)
         if problem is None:

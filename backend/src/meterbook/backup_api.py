@@ -7,11 +7,11 @@ import threading
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from . import __version__, backup, models
+from . import __version__, backup, backup_json, models
 from .api import MsgRoute, get_session
 from .db import Database, _bump_generation
 from .messages import Msg
@@ -108,9 +108,20 @@ def download_backup(name: str, request: Request):
                         headers={"Cache-Control": "no-store"})
 
 
+@router.get("/backups/export.json")
+def export_json(request: Request):
+    """Complete backup as JSON (all tables; without the access token of a Home Assistant entered by hand)."""
+    db = _db(request)
+    now = datetime.now()
+    body = backup_json.dumps(backup_json.export(db.engine, now))
+    name = f"meterbook-{now.strftime('%Y%m%d-%H%M%S')}.json"
+    return Response(body, media_type="application/json", headers={
+        "Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"})
+
+
 @router.post("/backups/upload", response_model=BackupOut, status_code=201)
 async def upload_backup(request: Request, file: UploadFile = File(...)):
-    """Upload a database file (e.g. from a standalone installation); it is offered for restore."""
+    """Upload a database file or a JSON backup (e.g. from a standalone installation); it is offered for restore."""
     db = _db(request)
     db_file = _require_file(db)
     data = await read_upload(file, MAX_UPLOAD_BYTES)

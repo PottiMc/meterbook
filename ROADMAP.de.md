@@ -20,23 +20,22 @@ der offenen Punkte kann sich noch ändern. Ideen und Wünsche gern als Issue.
   eigener Außenfühler, Heizgradtag-Modell, wetterbereinigter Vergleich, an den Ablesungen
   kalibriertes Verbraucher-Modell, Wetter-Szenarien, Aufteilung nach Verbrauchern, gemessene
   Verbraucher aus der Home-Assistant-Statistik, Einrichtungsassistent, mehrsprachige Oberfläche.
+- **Etappe 5 – Feinschliff (erster Teil):** Ableseerinnerungen für manuelle Zähler (Intervall und
+  feste Stichtage je Zähler, Kalenderdatei, Benachrichtigung über Home Assistant), komplette
+  Sicherung als JSON (Export und Wiederherstellung), Langzeitstatistik für das Energie-Dashboard von
+  Home Assistant, Add-on-Repository mit fertigen Images (amd64, aarch64), automatische
+  Datensicherung mit Integritätsprüfung, Web-App (PWA), OpenAPI-Beschreibung.
 
 ## Geplant
 
 ### Etappe 5 – Feinschliff
 
-- Export: Ablesungen und Tageswerte als CSV/Excel, PDF-Bericht, komplette Sicherung als JSON.
-- Ableseerinnerungen für manuelle Zähler (mehrere je Zähler, Kalenderdatei, über Home Assistant).
-- Add-on-Repository mit fertigen Images für eine einfache Installation.
+- Export: Ablesungen und Tageswerte als CSV/Excel, PDF-Bericht.
 - Foto der Ablesung (später mit Texterkennung).
 - API-Tokens für den Zugriff aus anderen Werkzeugen.
 - Fixkosten ohne Zähler (Müllabfuhr, Grundsteuer).
 - Direktlink oder NFC-Tag je Zähler zum schnellen Ablesen.
 - Belegablage und Logbuch je Zähler.
-
-### Home Assistant
-
-- Langzeitstatistik für das Energie-Dashboard von Home Assistant.
 
 ### Tarife und Kosten
 

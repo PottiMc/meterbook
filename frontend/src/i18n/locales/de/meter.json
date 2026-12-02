@@ -319,5 +319,25 @@
   "analysis.heatmap_sub": "Je kräftiger die Farbe, desto höher der Wert",
   "analysis.group.money": "Kosten & Abschläge",
   "analysis.group.details": "Verbrauch im Detail",
-  "analysis.group.manage": "Daten & Einstellungen"
+  "analysis.group.manage": "Daten & Einstellungen",
+
+  "reminder.title": "Ableseerinnerung",
+  "reminder.sub": "Wann dieser Zähler abgelesen werden soll",
+  "reminder.automatic": "Dieser Zähler kommt aus Home Assistant. Er ist nur fällig, wenn der Abruf ausfällt.",
+  "reminder.interval": "Intervall",
+  "reminder.mode_default": "Standard: alle {n, integer} Tage",
+  "reminder.mode_default_off": "Standard: kein Intervall",
+  "reminder.mode_own": "Eigenes Intervall",
+  "reminder.mode_off": "Kein Intervall",
+  "reminder.days": "Tage ohne Ablesung",
+  "reminder.dates": "Feste Stichtage",
+  "reminder.dates_hint": "Jedes Jahr an diesen Tagen erinnern, z. B. am 31. Dezember für die Jahresablesung. Eine Ablesung bis drei Tage vorher zählt.",
+  "reminder.remove": "{day} entfernen",
+  "reminder.day": "Tag",
+  "reminder.month": "Monat",
+  "reminder.add": "Stichtag hinzufügen",
+  "reminder.where": "Erinnert wird über Home Assistant oder per Kalenderdatei:",
+  "reminder.where_link": "Einstellungen der Erinnerung",
+  "reminder.day_label": "{day}. {month}",
+  "err.reminder_days": "Bitte ein Intervall zwischen 1 und 3660 Tagen angeben."
 }

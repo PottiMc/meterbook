@@ -39,7 +39,7 @@ export const keys = {
 };
 
 /** Query families that depend on readings, meters or contracts. */
-export const DERIVED = [["statistics"], ["heatmap"], ["overview"], ["forecastModel"], ["setupImpact"], ["setupPreview"], ["meterModel"]] as const;
+export const DERIVED = [["statistics"], ["heatmap"], ["overview"], ["forecastModel"], ["setupImpact"], ["setupPreview"], ["meterModel"], ["reading-plan"]] as const;
 
 export const useProperties = () => useQuery({ queryKey: keys.properties, queryFn: api.properties });
 
@@ -250,10 +250,18 @@ export const haKeys = {
   connection: (propertyId: number) => ["ha", "connection", propertyId] as const,
   log: (meterId?: number) => ["ha", "log", meterId ?? 0] as const,
   sensors: (propertyId: number) => ["ha", "sensors", propertyId] as const,
+  notifyTargets: ["ha", "notify-targets"] as const,
   review: (propertyId: number) => ["review", propertyId] as const,
 };
 
 export const useHaSettings = () => useQuery({ queryKey: haKeys.settings, queryFn: api.haSettings });
+
+export const useNotifyTargets = (enabled = true) =>
+  useQuery({ queryKey: haKeys.notifyTargets, queryFn: () => api.notifyTargets(), enabled, retry: false });
+
+/** Which meter is due when; changes with every reading and meter. */
+export const useReadingPlan = (propertyId: number | undefined) =>
+  useQuery({ queryKey: ["reading-plan", propertyId ?? 0], queryFn: () => api.readingPlan(propertyId!), enabled: !!propertyId });
 
 /** Sensors of the Home Assistant a property uses (without a property: the installation-wide one). */
 export const useHaEntities = (search: string, all: boolean, enabled = true, propertyId?: number) =>

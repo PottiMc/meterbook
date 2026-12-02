@@ -2,7 +2,8 @@
 #   docker build -t meterbook .
 #   docker run -p 8099:8099 -v meterbook-data:/data meterbook
 
-FROM node:22-alpine AS frontend
+# The frontend is the same on every platform: build it natively, not under emulation
+FROM --platform=$BUILDPLATFORM node:22-alpine AS frontend
 WORKDIR /src/frontend
 RUN corepack enable
 COPY frontend/package.json frontend/pnpm-lock.yaml ./
@@ -11,6 +12,16 @@ COPY frontend/ ./
 RUN pnpm build
 
 FROM python:3.12-slim AS runtime
+# set by the image workflow; Home Assistant reads the io.hass labels of an add-on image
+ARG BUILD_VERSION=dev
+ARG BUILD_ARCH=amd64
+LABEL io.hass.version="${BUILD_VERSION}" \
+      io.hass.type="addon" \
+      io.hass.arch="${BUILD_ARCH}" \
+      org.opencontainers.image.title="Meterbook" \
+      org.opencontainers.image.version="${BUILD_VERSION}" \
+      org.opencontainers.image.source="https://github.com/PottiMc/meterbook" \
+      org.opencontainers.image.licenses="AGPL-3.0-or-later"
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     METERBOOK_DATA_DIR=/data \

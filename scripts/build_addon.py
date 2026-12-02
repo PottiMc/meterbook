@@ -5,6 +5,9 @@ the folder must contain the sources. Copy the result to the `addons` share of
 your Home Assistant (Samba or SSH add-on): /addons/meterbook, then
 Settings → Add-ons → Add-on Store → ⋮ → Check for updates → "Meterbook" (local).
 
+The published add-on (repository in Home Assistant's add-on store) uses prebuilt images instead;
+this folder is for trying out changes before a release.
+
 Usage: python scripts/build_addon.py
 """
 
@@ -44,6 +47,13 @@ def main() -> None:
     for item in (ROOT / "homeassistant" / "meterbook").iterdir():
         dest = TARGET / item.name
         shutil.copytree(item, dest) if item.is_dir() else shutil.copy2(item, dest)
+    # a local add-on is built from these sources: without "image:" Home Assistant does not pull the
+    # published image but builds the Dockerfile in this folder
+    config = TARGET / "config.yaml"
+    text = config.read_text(encoding="utf-8")
+    text = re.sub(r"^# Prebuilt by .*\n(?:# .*\n)*", "", text, flags=re.M)
+    text = re.sub(r"^image: .*\n", "", text, flags=re.M)
+    config.write_text(text, encoding="utf-8")
     shutil.copy2(ROOT / "Dockerfile", TARGET / "Dockerfile")
     shutil.copy2(ROOT / ".dockerignore", TARGET / ".dockerignore")
     shutil.copytree(ROOT / "backend", TARGET / "backend", ignore=IGNORE)

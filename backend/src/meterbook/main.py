@@ -22,6 +22,7 @@ from .csv_api import router as csv_router
 from .ha_api import router as ha_router
 from .household_api import router as household_router
 from .onboarding_api import router as onboarding_router
+from .reminder_api import router as reminder_router
 from .weather_api import router as weather_router
 from .ha.scheduler import loop as ha_loop
 from .security import AccessGuard, allowed_clients, allowed_hosts
@@ -64,6 +65,7 @@ def create_app(database_url: str | None = None, run_scheduler: bool | None = Non
     app.include_router(household_router)
     app.include_router(onboarding_router)
     app.include_router(backup_router)
+    app.include_router(reminder_router)
 
     @app.get("/api/health")
     def health():

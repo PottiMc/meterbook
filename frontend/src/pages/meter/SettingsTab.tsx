@@ -21,6 +21,7 @@ import {
   RegisterHint,
   UnitField,
 } from "./MeterFields";
+import { reminderDays, ReminderSection, reminderValue } from "./ReminderFields";
 
 const numStr = (n: number | null | undefined) => fmtInput(n, 6);
 const nullable = (s: string) => (s.trim() ? s.trim() : null);
@@ -65,6 +66,7 @@ export function SettingsTab({ meter }: { meter: MeterOut }) {
     notes: meter.notes ?? "",
     portal_url: meter.portal_url ?? "",
     temperature_dependent: meter.temperature_dependent ?? "auto",
+    reminder: reminderValue(meter.reading_reminder_days, meter.reading_reminder_dates),
   });
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => {
     setSaved(false);
@@ -114,6 +116,8 @@ export function SettingsTab({ meter }: { meter: MeterOut }) {
     if (f.virtual && !f.formula.trim()) return setErr(t("meter.err.formula_missing"));
     if (f.virtual && formulaInfo.error) return setErr(t("meter.err.formula", { error: formulaInfo.error }));
     if (f.portal_url.trim() && !safeUrl(f.portal_url)) return setErr(t("meter.err.portal"));
+    const reminderInterval = reminderDays(f.reminder);
+    if (reminderInterval === undefined) return setErr(t("meter.err.reminder_days"));
     setErr(null);
     const garden = isWater(f.kind) && !!f.parent_id && f.waste_water_exempt;
     const body: MeterPatch = {
@@ -144,6 +148,8 @@ export function SettingsTab({ meter }: { meter: MeterOut }) {
       notes: nullable(f.notes),
       portal_url: nullable(f.portal_url),
       temperature_dependent: f.temperature_dependent,
+      reading_reminder_days: reminderInterval,
+      reading_reminder_dates: f.reminder.dates,
     };
     update.mutate({ id: meter.id, body }, { onSuccess: () => setSaved(true) });
   };
@@ -437,6 +443,10 @@ export function SettingsTab({ meter }: { meter: MeterOut }) {
           <PortalField value={f.portal_url} onChange={(v) => set("portal_url", v)} />
         </div>
       </section>
+
+      {!f.virtual && !f.retired && (
+        <ReminderSection value={f.reminder} onChange={(v) => set("reminder", v)} automatic={!!f.ha_entity_id} />
+      )}
 
       {!f.virtual && (
       <section className="card pad form-section" id="ha">

@@ -150,5 +150,9 @@
   "ha.token_required_for_new_url": "Please enter the token again for the new address",
   "security.client_denied": "Access only through Home Assistant (ingress)",
   "security.host_denied": "Unknown host name",
-  "security.cross_site": "Request from another website refused"
+  "security.cross_site": "Request from another website refused",
+
+  "ha.reminder_target_invalid": "“{target}” is no notify service (e.g. notify.mobile_app_phone)",
+  "ha.reminder_link_invalid": "The link must start with /, http:// or https://",
+  "ha.statistics_import_failed": "Statistics {statistic} could not be written: {error}"
 }

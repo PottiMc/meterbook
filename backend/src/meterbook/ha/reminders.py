@@ -22,6 +22,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .. import models
+from ..domain import reminder_dates
 from ..messages import Msg, of_exception
 from . import settings
 from .client import HAClient, HAError, supervisor_token
@@ -39,6 +40,7 @@ TEXTS = {
         "intro": "Bitte ablesen:",
         "last": "zuletzt {date}",
         "never": "noch nie abgelesen",
+        "fixed": "Stichtag {date}",
         "open": "Meterbook öffnen",
         "test_title": "Meterbook: Test der Erinnerung",
         "test_none": "Die Erinnerung kommt hier an. Zurzeit ist kein Zähler fällig.",
@@ -49,6 +51,7 @@ TEXTS = {
         "intro": "Please read:",
         "last": "last {date}",
         "never": "never read",
+        "fixed": "reading day {date}",
         "open": "Open Meterbook",
         "test_title": "Meterbook: reminder test",
         "test_none": "The reminder arrives here. No meter is due at the moment.",
@@ -57,12 +60,22 @@ TEXTS = {
 
 
 @dataclass(frozen=True)
-class DueMeter:
+class MeterSchedule:
+    """When a meter is to be read: its interval, its fixed days and what follows from its last reading."""
+
     meter_id: int
     name: str
     last_reading: datetime | None
-    interval_days: int
-    due_since: date  # never read: today
+    interval_days: int  # 0: no interval reminder
+    dates: list[str]  # fixed days of the year, "MM-DD"
+    automatic: bool  # read from Home Assistant
+    due_since: date | None  # due today: since when (never read: today); None: not due
+    reason: str | None  # interval | date | never (only when due)
+    next_due: date | None  # not due: the next day it will be
+
+
+# a reminder lists the due meters (kept as name for callers and tests)
+DueMeter = MeterSchedule
 
 
 @dataclass
@@ -77,8 +90,37 @@ def interval_days(meter: models.Meter, default: int) -> int:
     return default if meter.reading_reminder_days is None else max(0, meter.reading_reminder_days)
 
 
-def due_meters(session: Session, property_id: int, today: date) -> list[DueMeter]:
-    """Meters of the property whose last reading is at least their interval old (or that were never read)."""
+def schedule(meter: models.Meter, last: datetime | None, today: date, default: int) -> MeterSchedule:
+    days = interval_days(meter, default)
+    dates = reminder_dates.from_db(meter.reading_reminder_dates)
+    automatic = bool(meter.ha_entity_id)
+    candidates: list[tuple[date, str]] = []
+    upcoming: list[date] = []
+    if days > 0:
+        if last is None:
+            candidates.append((today, "never"))
+        else:
+            interval_due = last.date() + timedelta(days=days)
+            if interval_due <= today:
+                candidates.append((interval_due, "interval"))
+            else:
+                upcoming.append(interval_due)
+    if dates:
+        fixed = reminder_dates.due_since(dates, last, today)
+        if fixed is not None:
+            candidates.append((fixed, "date"))
+        nxt = reminder_dates.next_due(dates, last, today)
+        if nxt is not None and nxt > today:
+            upcoming.append(nxt)
+    if candidates:
+        since, reason = min(candidates)
+        return MeterSchedule(meter.id, meter.name, last, days, dates, automatic, since, reason, None)
+    return MeterSchedule(meter.id, meter.name, last, days, dates, automatic, None, None,
+                         min(upcoming) if upcoming else None)
+
+
+def schedules(session: Session, property_id: int, today: date) -> list[MeterSchedule]:
+    """The reading plan of every active, real meter of the property (also those without a reminder)."""
     default = settings.number(session, "reminder_days")
     meters = [
         m for m in session.scalars(
@@ -86,7 +128,7 @@ def due_meters(session: Session, property_id: int, today: date) -> list[DueMeter
             .where(models.Meter.property_id == property_id, models.Meter.retired.is_(False))
             .order_by(models.Meter.sort_order, models.Meter.id)
         )
-        if not m.formula and interval_days(m, default) > 0
+        if not m.formula
     ]
     if not meters:
         return []
@@ -95,14 +137,13 @@ def due_meters(session: Session, property_id: int, today: date) -> list[DueMeter
         .where(models.Reading.meter_id.in_([m.id for m in meters]), models.Reading.status != "rejected")
         .group_by(models.Reading.meter_id)
     ).all())
-    out = []
-    for m in meters:
-        days = interval_days(m, default)
-        at = last.get(m.id)
-        due_since = today if at is None else at.date() + timedelta(days=days)
-        if due_since <= today:
-            out.append(DueMeter(m.id, m.name, at, days, due_since))
-    return out
+    return [schedule(m, last.get(m.id), today, default) for m in meters]
+
+
+def due_meters(session: Session, property_id: int, today: date) -> list[MeterSchedule]:
+    """Meters of the property that are due: their interval has passed (or they were never read), or a
+    fixed reading day has come without a reading on or shortly before it."""
+    return [s for s in schedules(session, property_id, today) if s.due_since is not None]
 
 
 # --- message ------------------------------------------------------------------
@@ -124,10 +165,11 @@ def _date(day: date, lang: str) -> str:
 def compose(due: list[DueMeter], lang: str, property_title: str | None = None) -> tuple[str, str]:
     texts = TEXTS[lang]
     title = texts["title_property"].format(property=property_title) if property_title else texts["title"]
-    items = [
-        f"{d.name} ({texts['last'].format(date=_date(d.last_reading.date(), lang)) if d.last_reading else texts['never']})"
-        for d in due
-    ]
+    items = []
+    for d in due:
+        notes = [texts["fixed"].format(date=_date(d.due_since, lang))] if d.reason == "date" and d.due_since else []
+        notes.append(texts["last"].format(date=_date(d.last_reading.date(), lang)) if d.last_reading else texts["never"])
+        items.append(f"{d.name} ({', '.join(notes)})")
     return title, f"{texts['intro']} {', '.join(items)}"
 
 

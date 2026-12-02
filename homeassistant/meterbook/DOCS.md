@@ -24,6 +24,18 @@ Under **More → Home Assistant** you set:
   and recommended advance appear as `sensor.meterbook_…`, plus `sensor.meterbook_<property>_review`
   with the number of values waiting for review.
 
+- **Reading reminder**: once a day (default 18:00) Meterbook checks which manually read meters are
+  due, either after an interval (default 30 days, or the meter's own) or on fixed reading days set
+  in the meter's settings (e.g. 31 December). It sends one notification through a `notify` service
+  you choose (e.g. `notify.mobile_app_<phone>`) or, without one, as a persistent notification, and
+  repeats it every few days until the meters have been read. **Send a test message** shows
+  what would be sent. The reading plan can also be downloaded as a calendar file (ICS).
+- **Long-term statistics**: after the daily pull, daily consumption and costs of every meter are
+  written as external statistics (`meterbook:meter_<id>_consumption`, `…_costs`), including the
+  history from your readings. Choose them in the **energy dashboard** (*Settings → Dashboards →
+  Energy*), also for meters without a sensor. Switching it off keeps the statistics; remove them
+  under *Developer tools → Statistics* if you no longer need them.
+
 The sensor of a meter is chosen in the meter's settings.
 
 ## Data and backups
@@ -37,6 +49,9 @@ before a property is deleted and before every import. Under **More → Backups**
 download, restore and delete these backups. A restore keeps the state it replaces as a backup of
 its own. There you can also upload a database file, e.g. from a former installation without Home
 Assistant, and restore it.
+
+**Export as JSON** saves all data in one readable file (without a token entered by hand). Uploaded
+under **More → Backups**, it can be restored like a database backup.
 
 At every start the database is checked. If it is damaged, Meterbook moves it aside
 (`meterbook-damaged-<time>.sqlite`), restores the newest sound backup and shows a notice in the app.

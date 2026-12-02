@@ -18,8 +18,8 @@
   "download": "Download",
   "delete": "Slet sikkerhedskopi",
   "size_kb": "{n} kB",
-  "upload.title": "Upload en database",
-  "upload.text": "Upload en Meterbook-database (.sqlite), f.eks. fra en tidligere installation uden Home Assistant. Den vises derefter i listen og kan gendannes.",
+  "upload.title": "Upload sikkerhedskopi",
+  "upload.text": "Upload en Meterbook-database (.sqlite) eller en JSON-sikkerhedskopi, f.eks. fra en tidligere installation uden Home Assistant. Den vises derefter i listen og kan gendannes.",
   "upload.button": "Vælg fil",
   "uploaded": "Uploadet som “{name}”. Vælg “Gendan” i listen for at bruge den.",
   "kind.daily": "Daglig",
@@ -34,5 +34,9 @@
   "notice.restored": "Meterbook har gendannet sikkerhedskopien fra {date} ({problem}). Den beskadigede fil er gemt som “{file}” i datamappen.",
   "notice.no_backup": "Der fandtes ingen sikkerhedskopi, så Meterbook startede med en tom database ({problem}). Den beskadigede fil er gemt som “{file}” i datamappen; gendan en Home Assistant-sikkerhedskopi af tilføjelsen.",
   "notice.open": "Åbn sikkerhedskopier",
-  "notice.dismiss": "Forstået"
+  "notice.dismiss": "Forstået",
+
+  "json.title": "Sikkerhedskopi som JSON",
+  "json.text": "Alle data i én læsbar fil, også til andre programmer. Den kan uploades nedenfor og gendannes. Et Home Assistant-token indtastet manuelt er ikke med.",
+  "json.button": "Hent JSON"
 }

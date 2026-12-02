@@ -12,6 +12,10 @@ import type {
   HASettings,
   HASettingsIn,
   HATestOut,
+  NotifyTarget,
+  ReadingPlan,
+  ReminderTestOut,
+  StatisticsImportOut,
   ReviewReading,
   SyncLogEntry,
   ExceptionIn,
@@ -241,6 +245,15 @@ export const api = {
   haPush: () => request<HAPushOut>("POST", "/ha/push"),
   haSensors: (propertyId: number) => get<HASensorPreview[]>(`/ha/sensors/${propertyId}`),
   reviewList: (propertyId: number) => get<ReviewReading[]>(`/ha/review/${propertyId}`),
+  notifyTargets: (propertyId?: number) => get<NotifyTarget[]>(`/ha/notify-targets${query({ property_id: propertyId?.toString() })}`),
+  reminderTest: (propertyId: number) => request<ReminderTestOut>("POST", `/ha/reminder/test?property_id=${propertyId}`),
+  importStatistics: () => request<StatisticsImportOut>("POST", "/ha/statistics/import"),
+
+  // reading plan (reminders)
+  readingPlan: (propertyId: number) => get<ReadingPlan>(`/properties/${propertyId}/reading-plan`),
+  /** calendar file of the reading dates; "de" texts in German, else English */
+  readingPlanIcsUrl: (propertyId: number, lang: string) =>
+    apiUrl(`/properties/${propertyId}/reading-plan.ics?lang=${lang === "de" ? "de" : "en"}`),
 
   // household setup & weather
   setup: (propertyId: number) => get<PropertySetupOut>(`/properties/${propertyId}/setup`),
@@ -262,6 +275,8 @@ export const api = {
 
   // backups & system status
   backups: () => get<BackupList>("/backups"),
+  /** complete backup as JSON (download) */
+  backupJsonUrl: () => apiUrl("/backups/export.json"),
   createBackup: () => request<BackupOut>("POST", "/backups"),
   uploadBackup: (file: File) => {
     const form = new FormData();

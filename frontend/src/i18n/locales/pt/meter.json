@@ -319,5 +319,25 @@
   "analysis.heatmap_sub": "Quanto mais intensa a cor, maior o valor",
   "analysis.group.money": "Custos e pagamentos por conta",
   "analysis.group.details": "Consumo em detalhe",
-  "analysis.group.manage": "Dados e definições"
+  "analysis.group.manage": "Dados e definições",
+
+  "reminder.title": "Lembrete de leitura",
+  "reminder.sub": "Quando ler este contador",
+  "reminder.automatic": "Este contador vem do Home Assistant. Só fica pendente se a recolha falhar.",
+  "reminder.interval": "Intervalo",
+  "reminder.mode_default": "Predefinição: a cada {n, integer} dias",
+  "reminder.mode_default_off": "Predefinição: sem intervalo",
+  "reminder.mode_own": "Intervalo próprio",
+  "reminder.mode_off": "Sem intervalo",
+  "reminder.days": "Dias sem leitura",
+  "reminder.dates": "Dias de leitura fixos",
+  "reminder.dates_hint": "Lembrar todos os anos nestes dias, p. ex. a 31 de dezembro para a leitura anual. Conta uma leitura até três dias antes.",
+  "reminder.remove": "Remover {day}",
+  "reminder.day": "Dia",
+  "reminder.month": "Mês",
+  "reminder.add": "Adicionar dia",
+  "reminder.where": "Os lembretes chegam pelo Home Assistant ou como ficheiro de calendário:",
+  "reminder.where_link": "definições do lembrete",
+  "reminder.day_label": "{day} de {month}",
+  "err.reminder_days": "Indique um intervalo entre 1 e 3660 dias."
 }

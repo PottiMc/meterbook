@@ -18,8 +18,8 @@
   "download": "Pobierz",
   "delete": "Usuń kopię",
   "size_kb": "{n} KB",
-  "upload.title": "Prześlij bazę danych",
-  "upload.text": "Prześlij bazę danych Meterbook (.sqlite), np. z wcześniejszej instalacji bez Home Assistant. Pojawi się na liście i będzie można ją przywrócić.",
+  "upload.title": "Wgraj kopię",
+  "upload.text": "Wgraj bazę Meterbook (.sqlite) lub kopię JSON, np. z wcześniejszej instalacji bez Home Assistant. Pojawi się na liście i będzie można ją przywrócić.",
   "upload.button": "Wybierz plik",
   "uploaded": "Przesłano jako „{name}”. Aby jej użyć, wybierz „Przywróć” na liście.",
   "kind.daily": "Codzienna",
@@ -34,5 +34,9 @@
   "notice.restored": "Meterbook przywrócił kopię z {date} ({problem}). Uszkodzony plik zachowano jako „{file}” w folderze danych.",
   "notice.no_backup": "Nie było żadnej kopii, więc Meterbook zaczął z pustą bazą danych ({problem}). Uszkodzony plik zachowano jako „{file}” w folderze danych; przywróć kopię zapasową dodatku w Home Assistant.",
   "notice.open": "Otwórz kopie",
-  "notice.dismiss": "Rozumiem"
+  "notice.dismiss": "Rozumiem",
+
+  "json.title": "Kopia jako JSON",
+  "json.text": "Wszystkie dane w czytelnym pliku, także dla innych programów. Można go wgrać poniżej i przywrócić. Token Home Assistant wpisany ręcznie nie jest dołączony.",
+  "json.button": "Pobierz JSON"
 }

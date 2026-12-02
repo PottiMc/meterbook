@@ -18,8 +18,8 @@
   "download": "Transferir",
   "delete": "Eliminar cópia",
   "size_kb": "{n} KB",
-  "upload.title": "Carregar uma base de dados",
-  "upload.text": "Carregue uma base de dados do Meterbook (.sqlite), p. ex. de uma instalação anterior sem Home Assistant. Depois aparece na lista e pode ser restaurada.",
+  "upload.title": "Carregar uma cópia",
+  "upload.text": "Carregue uma base de dados do Meterbook (.sqlite) ou uma cópia JSON, p. ex. de uma instalação anterior sem Home Assistant. Depois aparece na lista e pode ser reposta.",
   "upload.button": "Escolher ficheiro",
   "uploaded": "Carregada como «{name}». Escolha «Restaurar» na lista para a usar.",
   "kind.daily": "Diária",
@@ -34,5 +34,9 @@
   "notice.restored": "O Meterbook restaurou a cópia de {date} ({problem}). O ficheiro danificado fica guardado como «{file}» na pasta de dados.",
   "notice.no_backup": "Não havia nenhuma cópia, por isso o Meterbook começou com uma base de dados vazia ({problem}). O ficheiro danificado fica guardado como «{file}» na pasta de dados; restaure uma cópia de segurança do Home Assistant do add-on.",
   "notice.open": "Abrir cópias",
-  "notice.dismiss": "Entendido"
+  "notice.dismiss": "Entendido",
+
+  "json.title": "Cópia em JSON",
+  "json.text": "Todos os dados num ficheiro legível, também para outros programas. Pode ser carregado abaixo e reposto. Um token do Home Assistant introduzido à mão não está incluído.",
+  "json.button": "Descarregar JSON"
 }

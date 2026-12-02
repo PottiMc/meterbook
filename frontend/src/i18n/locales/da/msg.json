@@ -150,5 +150,9 @@
   "ha.token_required_for_new_url": "Indtast tokenet igen for den nye adresse",
   "security.client_denied": "Adgang kun via Home Assistant (ingress)",
   "security.host_denied": "Ukendt værtsnavn",
-  "security.cross_site": "Forespørgsel fra et andet websted afvist"
+  "security.cross_site": "Forespørgsel fra et andet websted afvist",
+
+  "ha.reminder_target_invalid": "“{target}” er ingen notify-tjeneste (f.eks. notify.mobile_app_telefon)",
+  "ha.reminder_link_invalid": "Linket skal starte med /, http:// eller https://",
+  "ha.statistics_import_failed": "Statistikken {statistic} kunne ikke skrives: {error}"
 }

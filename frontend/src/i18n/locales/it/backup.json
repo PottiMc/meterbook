@@ -18,8 +18,8 @@
   "download": "Scarica",
   "delete": "Elimina backup",
   "size_kb": "{n} KB",
-  "upload.title": "Carica un database",
-  "upload.text": "Carica un database Meterbook (.sqlite), ad es. da un'installazione precedente senza Home Assistant. Compare poi nell'elenco e può essere ripristinato.",
+  "upload.title": "Carica un backup",
+  "upload.text": "Carica un database Meterbook (.sqlite) o un backup JSON, ad es. da un’installazione precedente senza Home Assistant. Compare poi nell’elenco e si può ripristinare.",
   "upload.button": "Scegli file",
   "uploaded": "Caricato come «{name}». Scegli «Ripristina» nell'elenco per usarlo.",
   "kind.daily": "Giornaliero",
@@ -34,5 +34,9 @@
   "notice.restored": "Meterbook ha ripristinato il backup del {date} ({problem}). Il file danneggiato è conservato come «{file}» nella cartella dati.",
   "notice.no_backup": "Non c'era alcun backup, Meterbook è partito con un database vuoto ({problem}). Il file danneggiato è conservato come «{file}» nella cartella dati; ripristina un backup di Home Assistant dell'add-on.",
   "notice.open": "Apri i backup",
-  "notice.dismiss": "Ho capito"
+  "notice.dismiss": "Ho capito",
+
+  "json.title": "Backup in JSON",
+  "json.text": "Tutti i dati in un file leggibile, anche da altri programmi. Si può ricaricare qui sotto e ripristinare. Un token di Home Assistant inserito a mano non è incluso.",
+  "json.button": "Scarica JSON"
 }

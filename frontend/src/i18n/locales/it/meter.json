@@ -319,5 +319,25 @@
   "analysis.heatmap_sub": "Più intenso il colore, più alto il valore",
   "analysis.group.money": "Costi e acconti",
   "analysis.group.details": "Consumi nel dettaglio",
-  "analysis.group.manage": "Dati e impostazioni"
+  "analysis.group.manage": "Dati e impostazioni",
+
+  "reminder.title": "Promemoria di lettura",
+  "reminder.sub": "Quando leggere questo contatore",
+  "reminder.automatic": "Questo contatore arriva da Home Assistant. È da leggere solo se il recupero non funziona.",
+  "reminder.interval": "Intervallo",
+  "reminder.mode_default": "Predefinito: ogni {n, integer} giorni",
+  "reminder.mode_default_off": "Predefinito: nessun intervallo",
+  "reminder.mode_own": "Intervallo proprio",
+  "reminder.mode_off": "Nessun intervallo",
+  "reminder.days": "Giorni senza lettura",
+  "reminder.dates": "Giorni di lettura fissi",
+  "reminder.dates_hint": "Ricorda ogni anno in questi giorni, ad es. il 31 dicembre per la lettura annuale. Conta una lettura fino a tre giorni prima.",
+  "reminder.remove": "Rimuovi {day}",
+  "reminder.day": "Giorno",
+  "reminder.month": "Mese",
+  "reminder.add": "Aggiungi giorno",
+  "reminder.where": "I promemoria arrivano tramite Home Assistant o file calendario:",
+  "reminder.where_link": "impostazioni del promemoria",
+  "reminder.day_label": "{day} {month}",
+  "err.reminder_days": "Inserisci un intervallo tra 1 e 3660 giorni."
 }

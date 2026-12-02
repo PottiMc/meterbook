@@ -1,8 +1,11 @@
 name: Meterbook
-version: "0.4.0"
+version: "0.5.0"
 slug: meterbook
 description: Meter readings, contracts, costs and forecasts – with a daily pull from Home Assistant
 url: https://github.com/PottiMc/meterbook
+# Prebuilt by .github/workflows/images.yml for every release tag (v<version>). scripts/build_addon.py
+# removes this line for a local add-on, which Home Assistant then builds from the sources.
+image: ghcr.io/pottimc/meterbook-{arch}
 arch:
   - amd64
   - aarch64

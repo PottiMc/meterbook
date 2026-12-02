@@ -71,6 +71,10 @@ export interface MeterBase {
   market_location_id: string | null;
   decimals: number | null;
   ha_entity_id: string | null;
+  /** reading reminder: null = installation default, 0 = off, else days without a reading until due */
+  reading_reminder_days?: number | null;
+  /** further reminders on fixed days of the year, "MM-DD" (e.g. "12-31" for the yearly reading) */
+  reading_reminder_dates?: string[];
   /** Submeter of this meter: its consumption is already included in the parent's. */
   parent_id: number | null;
   /** own = contracts of the meter's kind; parent = unit price of the parent's contracts, no base price */
@@ -494,6 +498,20 @@ export interface HASettings {
   push_enabled: boolean;
   /** empty: Home Assistant's time zone */
   timezone: string;
+  /** daily consumption and costs as long-term statistics (energy dashboard) */
+  statistics_enabled: boolean;
+  reminder_enabled: boolean;
+  /** default interval of a meter in days (0: only meters with their own) */
+  reminder_days: number;
+  /** "HH:MM" */
+  reminder_time: string;
+  /** remind again after so many days (0: once) */
+  reminder_repeat_days: number;
+  /** notify service, e.g. notify.mobile_app_phone; empty: Home Assistant notification */
+  reminder_target: string;
+  /** opened when the notification is tapped; empty: reminder_default_link */
+  reminder_link: string;
+  reminder_default_link: string;
 }
 
 export interface HASettingsIn {
@@ -504,6 +522,58 @@ export interface HASettingsIn {
   pull_time?: string;
   push_enabled?: boolean;
   timezone?: string | null;
+  statistics_enabled?: boolean;
+  reminder_enabled?: boolean;
+  reminder_days?: number;
+  reminder_time?: string;
+  reminder_repeat_days?: number;
+  reminder_target?: string;
+  reminder_link?: string;
+}
+
+export interface NotifyTarget {
+  /** e.g. notify.mobile_app_phone */
+  target: string;
+  /** a phone with the Home Assistant app */
+  mobile_app: boolean;
+}
+
+export interface ReminderTestOut {
+  delivered: boolean;
+  /** notify | persistent | null */
+  channel: string | null;
+  due_meter_ids: number[];
+  errors: string[];
+  error_codes: MessageCode[];
+}
+
+export interface MeterSchedule {
+  meter_id: number;
+  name: string;
+  last_reading: ISODateTime | null;
+  /** 0: no interval reminder */
+  interval_days: number;
+  /** fixed reading days, "MM-DD" */
+  dates: string[];
+  /** read from Home Assistant: due only when the pull stops */
+  automatic: boolean;
+  /** due: since when; null: not due */
+  due_since: ISODate | null;
+  reason: "interval" | "date" | "never" | null;
+  next_due: ISODate | null;
+}
+
+export interface ReadingPlan {
+  reminder_enabled: boolean;
+  default_days: number;
+  meters: MeterSchedule[];
+}
+
+export interface StatisticsImportOut {
+  statistics: string[];
+  rows: number;
+  errors: string[];
+  error_codes: MessageCode[];
 }
 
 export interface HATestOut {

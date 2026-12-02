@@ -319,5 +319,25 @@
   "analysis.heatmap_sub": "Im mocniejszy kolor, tym wyższa wartość",
   "analysis.group.money": "Koszty i zaliczki",
   "analysis.group.details": "Zużycie szczegółowo",
-  "analysis.group.manage": "Dane i ustawienia"
+  "analysis.group.manage": "Dane i ustawienia",
+
+  "reminder.title": "Przypomnienie o odczycie",
+  "reminder.sub": "Kiedy odczytywać ten licznik",
+  "reminder.automatic": "Ten licznik pochodzi z Home Assistant. Jest do odczytu tylko, gdy pobieranie zawiedzie.",
+  "reminder.interval": "Odstęp",
+  "reminder.mode_default": "Domyślnie: co {n, integer} dni",
+  "reminder.mode_default_off": "Domyślnie: bez odstępu",
+  "reminder.mode_own": "Własny odstęp",
+  "reminder.mode_off": "Bez odstępu",
+  "reminder.days": "Dni bez odczytu",
+  "reminder.dates": "Stałe dni odczytu",
+  "reminder.dates_hint": "Przypominaj co roku w te dni, np. 31 grudnia o odczycie rocznym. Liczy się odczyt do trzech dni wcześniej.",
+  "reminder.remove": "Usuń {day}",
+  "reminder.day": "Dzień",
+  "reminder.month": "Miesiąc",
+  "reminder.add": "Dodaj dzień",
+  "reminder.where": "Przypomnienia przychodzą przez Home Assistant lub jako plik kalendarza:",
+  "reminder.where_link": "ustawienia przypomnienia",
+  "reminder.day_label": "{day} {month}",
+  "err.reminder_days": "Podaj odstęp od 1 do 3660 dni."
 }

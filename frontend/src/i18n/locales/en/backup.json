@@ -18,8 +18,8 @@
   "download": "Download",
   "delete": "Delete backup",
   "size_kb": "{n} KB",
-  "upload.title": "Upload a database",
-  "upload.text": "Upload a Meterbook database (.sqlite), e.g. from an earlier installation without Home Assistant. It then appears in the list and can be restored.",
+  "upload.title": "Upload a backup",
+  "upload.text": "Upload a Meterbook database (.sqlite) or a JSON backup, e.g. from an earlier installation without Home Assistant. It then appears in the list and can be restored.",
   "upload.button": "Choose file",
   "uploaded": "Uploaded as “{name}”. Choose “Restore” in the list to use it.",
   "kind.daily": "Daily",
@@ -34,5 +34,9 @@
   "notice.restored": "Meterbook restored the backup of {date} ({problem}). The damaged file is kept as “{file}” in the data folder.",
   "notice.no_backup": "There was no backup, so Meterbook started with an empty database ({problem}). The damaged file is kept as “{file}” in the data folder; restore a Home Assistant backup of the add-on.",
   "notice.open": "Open backups",
-  "notice.dismiss": "Got it"
+  "notice.dismiss": "Got it",
+
+  "json.title": "Backup as JSON",
+  "json.text": "All data in one readable file, also for other programs. It can be uploaded below and restored. A Home Assistant token entered by hand is not included.",
+  "json.button": "Download JSON"
 }

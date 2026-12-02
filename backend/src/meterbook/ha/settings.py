@@ -18,6 +18,9 @@ DEFAULTS = {
     "pull_time": "20:00",
     "push_enabled": "0",
     "timezone": "",  # empty: use Home Assistant's time zone
+    # daily consumption and costs as long-term statistics (see statistics_import.py)
+    "statistics_enabled": "0",
+    "statistics_state": "{}",  # internal: day of the last import, per property
     # reading reminder (see reminders.py)
     "reminder_enabled": "0",
     "reminder_days": "30",  # default interval of a meter; 0 = no reminder unless a meter sets its own

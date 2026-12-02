@@ -319,5 +319,25 @@
   "analysis.heatmap_sub": "Jo sterkere farge, desto høyere verdi",
   "analysis.group.money": "Kostnader og a konto",
   "analysis.group.details": "Forbruk i detalj",
-  "analysis.group.manage": "Data og innstillinger"
+  "analysis.group.manage": "Data og innstillinger",
+
+  "reminder.title": "Avlesningspåminnelse",
+  "reminder.sub": "Når måleren skal leses av",
+  "reminder.automatic": "Måleren kommer fra Home Assistant. Den er bare aktuell når hentingen svikter.",
+  "reminder.interval": "Intervall",
+  "reminder.mode_default": "Standard: hver {n, integer}. dag",
+  "reminder.mode_default_off": "Standard: ingen intervall",
+  "reminder.mode_own": "Eget intervall",
+  "reminder.mode_off": "Ingen intervall",
+  "reminder.days": "Dager uten avlesning",
+  "reminder.dates": "Faste avlesningsdager",
+  "reminder.dates_hint": "Minn hvert år på disse dagene, f.eks. 31. desember for årsavlesningen. En avlesning inntil tre dager før teller.",
+  "reminder.remove": "Fjern {day}",
+  "reminder.day": "Dag",
+  "reminder.month": "Måned",
+  "reminder.add": "Legg til dag",
+  "reminder.where": "Påminnelser kommer via Home Assistant eller som kalenderfil:",
+  "reminder.where_link": "innstillinger for påminnelse",
+  "reminder.day_label": "{day}. {month}",
+  "err.reminder_days": "Oppgi et intervall mellom 1 og 3660 dager."
 }

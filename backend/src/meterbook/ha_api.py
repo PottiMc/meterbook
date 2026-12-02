@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from . import models
 from .api import MsgRoute, get_session
-from .ha import push, settings, sync
+from .ha import push, reminders, settings, statistics_import, sync
 from .ha.client import HAError
 from .messages import Msg, codes, fields, from_stored, of_exception
 from .schemas import MessageCode
@@ -32,15 +32,33 @@ class HASettingsOut(BaseModel):
     pull_time: str
     push_enabled: bool
     timezone: str
+    statistics_enabled: bool = Field(description="Import the daily consumption and costs as long-term statistics")
+    reminder_enabled: bool
+    reminder_days: int = Field(description="Default interval of a meter in days (0: only meters with their own)")
+    reminder_time: str
+    reminder_repeat_days: int = Field(description="Remind again after so many days (0: once)")
+    reminder_target: str = Field(description="notify service, e.g. notify.mobile_app_phone; empty: HA notification")
+    reminder_link: str = Field(description="Opened when the notification is tapped; empty: the add-on panel")
+    reminder_default_link: str = Field(description="What is opened without an own link (empty: nothing)")
+
+
+TIME = r"^([01]\d|2[0-3]):[0-5]\d$"
 
 
 class HASettingsIn(BaseModel):
     url: str | None = None
     token: str | None = Field(None, description="Long-lived access token; empty string removes it")
     pull_enabled: bool | None = None
-    pull_time: str | None = Field(None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    pull_time: str | None = Field(None, pattern=TIME)
     push_enabled: bool | None = None
     timezone: str | None = None
+    statistics_enabled: bool | None = None
+    reminder_enabled: bool | None = None
+    reminder_days: int | None = Field(None, ge=0, le=3660)
+    reminder_time: str | None = Field(None, pattern=TIME)
+    reminder_repeat_days: int | None = Field(None, ge=0, le=365)
+    reminder_target: str | None = Field(None, max_length=200)
+    reminder_link: str | None = Field(None, max_length=500)
 
 
 class PropertyConnectionOut(BaseModel):
@@ -142,6 +160,14 @@ def _settings_out(session: Session) -> HASettingsOut:
         pull_time=settings.get(session, "pull_time"),
         push_enabled=settings.flag(session, "push_enabled"),
         timezone=settings.get(session, "timezone"),
+        statistics_enabled=settings.flag(session, "statistics_enabled"),
+        reminder_enabled=settings.flag(session, "reminder_enabled"),
+        reminder_days=settings.number(session, "reminder_days"),
+        reminder_time=settings.reminder_time(session).strftime("%H:%M"),
+        reminder_repeat_days=settings.number(session, "reminder_repeat_days"),
+        reminder_target=settings.get(session, "reminder_target"),
+        reminder_link=settings.get(session, "reminder_link"),
+        reminder_default_link=reminders.default_link(),
     )
 
 
@@ -202,11 +228,28 @@ def update_settings(body: HASettingsIn, session: Session = Depends(get_session))
         url, token = _new_url_and_token(data, settings.get(session, "ha_url"), settings.get(session, "ha_token"))
         settings.put(session, "ha_url", url)
         settings.put(session, "ha_token", token)
-    for key in ("pull_enabled", "push_enabled"):
+    for key in ("pull_enabled", "push_enabled", "statistics_enabled", "reminder_enabled"):
         if key in data and data[key] is not None:
             settings.put(session, key, "1" if data[key] else "0")
-    if data.get("pull_time"):
-        settings.put(session, "pull_time", data["pull_time"])
+    for key in ("pull_time", "reminder_time"):
+        if data.get(key):
+            settings.put(session, key, data[key])
+    for key in ("reminder_days", "reminder_repeat_days"):
+        if data.get(key) is not None:
+            settings.put(session, key, str(data[key]))
+    if "reminder_target" in data:
+        target = (data["reminder_target"] or "").strip()
+        if target and not reminders.TARGET.match(target):
+            raise HTTPException(422, Msg("ha.reminder_target_invalid",
+                                         f"“{target}” is no notify service (e.g. notify.mobile_app_phone)",
+                                         target=target))
+        settings.put(session, "reminder_target", target)
+    if "reminder_link" in data:
+        link = (data["reminder_link"] or "").strip()
+        if link and not link.startswith(("/", "http://", "https://")):
+            raise HTTPException(422, Msg("ha.reminder_link_invalid",
+                                         "The link must start with /, http:// or https://"))
+        settings.put(session, "reminder_link", link)
     if "timezone" in data:
         name = (data["timezone"] or "").strip()
         if name:
@@ -406,3 +449,77 @@ def review_list(property_id: int, session: Session = Depends(get_session)):
         ))
     return out
 
+
+
+# --- reading reminder ----------------------------------------------------------------------------
+
+
+class NotifyTargetOut(BaseModel):
+    target: str = Field(description="e.g. notify.mobile_app_phone")
+    mobile_app: bool = Field(description="a phone with the Home Assistant app (supports tapping and withdrawing)")
+
+
+class ReminderTestOut(BaseModel):
+    delivered: bool
+    channel: str | None = Field(description="notify | persistent | None (not delivered)")
+    due_meter_ids: list[int]
+    errors: list[str]
+    error_codes: list[MessageCode] = Field(default_factory=list, description="Parallel to errors")
+
+
+@router.get("/notify-targets", response_model=list[NotifyTargetOut])
+def notify_targets(property_id: int | None = None, session: Session = Depends(get_session)):
+    """The notify services of Home Assistant, phones first (for the reminder target)."""
+    with _client(session, property_id) as client:
+        try:
+            services = client.services()
+        except HAError as exc:
+            raise HTTPException(502, of_exception(exc)) from exc
+    names = sorted(
+        name for entry in services if entry.get("domain") == "notify"
+        for name in (entry.get("services") or {}) if name not in ("send_message", "persistent_notification")
+    )
+    return sorted((NotifyTargetOut(target=f"notify.{n}", mobile_app=n.startswith("mobile_app_")) for n in names),
+                  key=lambda t: (not t.mobile_app, t.target))
+
+
+@router.post("/reminder/test", response_model=ReminderTestOut)
+def reminder_test(property_id: int, session: Session = Depends(get_session)):
+    """Send a test reminder now (with the meters due at the moment); the schedule stays as it is."""
+    prop = _property(session, property_id)
+    with _client(session, property_id) as client:
+        tz = sync.ha_timezone(session, client)
+        channel, errors, due = reminders.send_test(session, client, prop, datetime.now(tz).date())
+    return ReminderTestOut(delivered=channel is not None, channel=channel, due_meter_ids=[d.meter_id for d in due],
+                           errors=errors, error_codes=codes(errors))
+
+
+# --- long-term statistics ----------------------------------------------------------------------------
+
+
+class StatisticsImportOut(BaseModel):
+    statistics: list[str] = Field(description="statistic ids written (meterbook:meter_<id>_consumption | _costs)")
+    rows: int
+    errors: list[str]
+    error_codes: list[MessageCode] = Field(default_factory=list, description="Parallel to errors")
+
+
+@router.post("/statistics/import", response_model=StatisticsImportOut)
+def import_statistics_now(session: Session = Depends(get_session)):
+    """Write the daily consumption and costs of every property into its Home Assistant now
+    (also when the daily import is off)."""
+    groups = settings.connection_groups(session)
+    if not groups:
+        raise HTTPException(409, NOT_CONNECTED)
+    names: list[str] = []
+    rows = 0
+    errors: list = []
+    for conn, props in groups:
+        with conn.client() as client:
+            tz = sync.ha_timezone(session, client)
+            now_local = datetime.now(tz).replace(tzinfo=None)
+            for result in statistics_import.run(session, client, props, tz, now_local, force=True):
+                names.extend(result.statistics)
+                rows += result.rows
+                errors.extend(result.errors)
+    return StatisticsImportOut(statistics=names, rows=rows, errors=errors, error_codes=codes(errors))

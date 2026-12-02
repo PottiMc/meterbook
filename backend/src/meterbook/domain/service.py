@@ -498,6 +498,17 @@ class MeterStatistics:
             self.current.register, self._waste_water(daily),
         )
 
+    def daily_costs(self) -> dict[date, float]:
+        """Costs of every measured day (empty for a ratio or a meter without contracts)."""
+        if self.is_ratio or not self.contracts or self.first is None or self.last is None:
+            return {}
+        out: dict[date, float] = {}
+        day = self.first
+        while day <= self.last:
+            out[day] = self._costs(self.series.values, day, day).total
+            day += timedelta(days=1)
+        return out
+
     def _ratio_bucket(self, start: date, end: date, label: str, name: str | None, period: Period | None) -> Bucket | None:
         assert self.formula is not None
         parts = {ref: st.bucket(start, end, label, name, period) for ref, st in self.ratio_parts.items()}

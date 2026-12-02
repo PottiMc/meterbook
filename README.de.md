@@ -9,8 +9,8 @@ Kosten für jeden Zeitraum und rechnet das restliche Jahr mit einem Modell aus H
 hoch. Es läuft als Home-Assistant-Add-on oder als eigenständiger Docker-Container. Alle Daten
 bleiben auf dem eigenen Rechner.
 
-> **Stand:** frühe Entwicklung. Die Etappen 1 bis 4 des Plans sind umgesetzt (siehe
-> [ROADMAP.de.md](ROADMAP.de.md)). Das Datenmodell kann sich noch ändern; bitte Sicherungen anlegen.
+> **Stand:** frühe Entwicklung. Die Etappen 1 bis 4 und der erste Teil von Etappe 5 sind umgesetzt
+> (siehe [ROADMAP.de.md](ROADMAP.de.md)). Das Datenmodell kann sich noch ändern; bitte Sicherungen anlegen.
 
 ![Übersicht: Kosten des Jahres, Abschlagssaldo und letzter Stand jedes Zählers](docs/screenshots/overview.png)
 
@@ -61,7 +61,12 @@ Vertragsdaten sind ersetzt. Die Oberfläche gibt es auch auf Deutsch.</sub>
   [docs/forecast-model.de.md](docs/forecast-model.de.md).
 - **Ausnahmezeiträume:** Urlaub, Leerstand oder ein Rohrbruch bleiben aus Modell und Vergleich
   heraus.
+- **Ableseerinnerungen** für Zähler, die von Hand abgelesen werden: alle n Tage und/oder zu festen
+  Stichtagen (z. B. 31. Dezember), als Benachrichtigung über Home Assistant oder als Kalenderdatei
+  (ICS) für jede Kalender-App.
 - **Mehrere Objekte**, bei Bedarf jedes mit eigener Home-Assistant-Verbindung.
+- **Datensicherung:** automatische Sicherungen der Datenbank mit Integritätsprüfung bei jedem Start,
+  dazu ein kompletter Export als JSON, der sich wieder einspielen lässt.
 - **Einrichtungsassistent** beim ersten Start; als Web-App (PWA) installierbar, helles und dunkles
   Design, fürs Handy gebaut.
 - **Sprachen:** Deutsch und Englisch; Französisch, Italienisch, Spanisch, Portugiesisch, Polnisch,
@@ -77,19 +82,18 @@ ist; das Add-on öffnet keinen eigenen Port. Die Daten sind Teil der Home-Assist
 Meterbook sichert seine Datenbank zusätzlich selbst (täglich, vor Updates und Importen;
 *Mehr → Datensicherung*).
 
-Direkt aus diesem Repository im Add-on-Store installieren geht noch nicht (fertige Images stehen
-auf der [Roadmap](ROADMAP.de.md)). Bis dahin als lokales Add-on installieren:
+1. In Home Assistant *Einstellungen → Add-ons → Add-on-Store → ⋮ → Repositories* öffnen und
+   `https://github.com/PottiMc/meterbook` hinzufügen.
+2. „Meterbook“ installieren (fertig gebaut für amd64 und aarch64, z. B. Raspberry Pi 4/5), starten
+   und über die Seitenleiste öffnen.
 
-1. Den Add-on-Ordner bauen:
+Updates erscheinen in Home Assistant wie bei jedem anderen Add-on; Meterbook sichert seine Datenbank,
+bevor eine neue Version sie ändert.
 
-   ```sh
-   python scripts/build_addon.py   # erzeugt build/addon/meterbook
-   ```
-
-2. `build/addon/meterbook` in die Freigabe `addons` von Home Assistant kopieren (Samba- oder
-   SSH-Add-on).
-3. *Einstellungen → Add-ons → Add-on-Store → ⋮ → Nach Updates suchen*, „Meterbook“ bei den
-   lokalen Add-ons installieren, starten und über die Seitenleiste öffnen.
+**Lokales Add-on** (um Änderungen aus den Quellen auszuprobieren): `python scripts/build_addon.py`
+erzeugt `build/addon/meterbook`; diesen Ordner in die Freigabe `addons` von Home Assistant kopieren
+(Samba- oder SSH-Add-on), dann *Add-on-Store → ⋮ → Nach Updates suchen* und „Meterbook“ bei den
+lokalen Add-ons installieren. Home Assistant baut es dann auf dem Gerät, das dauert einige Minuten.
 
 ### Docker (eigenständig)
 
@@ -98,12 +102,14 @@ docker compose up -d
 ```
 
 Dann http://localhost:8099 öffnen. Die Daten liegen im Volume `meterbook-data` (eingehängt unter
-`/data`). `TZ` in `docker-compose.yml` auf die eigene Zeitzone setzen. Ohne Docker Compose:
+`/data`). `TZ` in `docker-compose.yml` auf die eigene Zeitzone setzen. Ohne Docker Compose, mit dem
+fertigen Image (amd64 und arm64):
 
 ```sh
-docker build -t meterbook .
-docker run -d -p 127.0.0.1:8099:8099 -v meterbook-data:/data -e TZ=Europe/Berlin meterbook
+docker run -d -p 127.0.0.1:8099:8099 -v meterbook-data:/data -e TZ=Europe/Berlin ghcr.io/pottimc/meterbook:latest
 ```
+
+`docker build -t meterbook .` baut das Image stattdessen aus den Quellen.
 
 Meterbook hat keine eigene Anmeldung, deshalb ist es in beiden Beispielen nur von diesem Rechner aus
 erreichbar. Für andere Geräte einen Reverse Proxy mit Anmeldung davorschalten.
@@ -133,6 +139,17 @@ Token) oder keine. In den Einstellungen eines Zählers wählst du den Sensor, de
   Langzeitstatistik von Home Assistant und nutzt sie statt der Schätzung.
 - **Außentemperatur:** Optional ersetzt der eigene Außenfühler aus der Langzeitstatistik die
   Temperatur des Wetterdienstes.
+- **Ableseerinnerung** (standardmäßig aus): Einmal am Tag zur gewählten Uhrzeit prüft Meterbook,
+  welche manuellen Zähler fällig sind (Standard-Intervall für alle Zähler, eigenes Intervall oder
+  feste Stichtage je Zähler), und schickt eine Benachrichtigung über einen `notify`-Dienst deiner
+  Wahl (z. B. die Companion-App) oder als dauerhafte Benachrichtigung. Solange ein Zähler fällig
+  bleibt, wird nach einigen Tagen erneut erinnert; sind alle abgelesen, verschwindet die Meldung.
+  Den Ableseplan gibt es auch als Kalenderdatei (ICS).
+- **Langzeitstatistik** (standardmäßig aus): Nach dem täglichen Abruf schreibt Meterbook Verbrauch
+  und Kosten jedes Zählers je Tag als externe Statistik (`meterbook:meter_<id>_consumption`,
+  `…_costs`) in Home Assistant, samt der ganzen Vorgeschichte aus den Ablesungen. Sie lassen sich im
+  Energie-Dashboard auswählen, auch für Zähler ohne Sensor. Dafür braucht die Verbindung
+  Administratorrechte (als Add-on hat sie die).
 
 ## Import
 

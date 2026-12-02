@@ -7,6 +7,8 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from .domain import reminder_dates
+
 
 class ORM(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -85,6 +87,10 @@ class MeterBase(BaseModel):
         None, ge=0, le=3660,
         description="Reading reminder: null = installation default, 0 = off, else days without a reading until due",
     )
+    reading_reminder_dates: list[str] = Field(
+        default_factory=list,
+        description="Further reminders on fixed days of the year, \"MM-DD\" (e.g. \"12-31\" for the yearly reading)",
+    )
     parent_id: int | None = Field(None, description="Submeter: consumption is included in this meter")
     tariff: str = Field(
         "own",
@@ -99,6 +105,12 @@ class MeterBase(BaseModel):
     portal_url: str | None = None
     room_id: int | None = None
     temperature_dependent: str = Field("auto", description="auto (from the household setup) | yes | no")
+
+    @field_validator("reading_reminder_dates", mode="before")
+    @classmethod
+    def _reminder_dates(cls, value: Any) -> list[str]:
+        # stored as "MM-DD,MM-DD" in the database
+        return reminder_dates.normalize(value)
 
 
 class MeterIn(MeterBase):
@@ -123,6 +135,7 @@ class MeterPatch(BaseModel):
     decimals: int | None = None
     ha_entity_id: str | None = None
     reading_reminder_days: int | None = Field(None, ge=0, le=3660)
+    reading_reminder_dates: list[str] | None = None
     parent_id: int | None = None
     tariff: str | None = None
     excluded_contract_ids: list[int] | None = None
@@ -135,6 +148,11 @@ class MeterPatch(BaseModel):
     portal_url: str | None = None
     room_id: int | None = None
     temperature_dependent: str | None = None
+
+    @field_validator("reading_reminder_dates", mode="before")
+    @classmethod
+    def _reminder_dates(cls, value: Any) -> list[str] | None:
+        return None if value is None else reminder_dates.normalize(value)
 
 
 class MeterOut(MeterBase, ORM):

@@ -319,5 +319,25 @@
   "analysis.heatmap_sub": "The stronger the colour, the higher the value",
   "analysis.group.money": "Costs & advance payments",
   "analysis.group.details": "Consumption in detail",
-  "analysis.group.manage": "Data & settings"
+  "analysis.group.manage": "Data & settings",
+
+  "reminder.title": "Reading reminder",
+  "reminder.sub": "When this meter is to be read",
+  "reminder.automatic": "This meter comes from Home Assistant. It is only due when the pull fails.",
+  "reminder.interval": "Interval",
+  "reminder.mode_default": "Default: every {n, integer} days",
+  "reminder.mode_default_off": "Default: no interval",
+  "reminder.mode_own": "Own interval",
+  "reminder.mode_off": "No interval",
+  "reminder.days": "Days without a reading",
+  "reminder.dates": "Fixed reading days",
+  "reminder.dates_hint": "Remind on these days every year, e.g. on 31 December for the yearly reading. A reading up to three days before counts.",
+  "reminder.remove": "Remove {day}",
+  "reminder.day": "Day",
+  "reminder.month": "Month",
+  "reminder.add": "Add reading day",
+  "reminder.where": "Reminders come through Home Assistant or as calendar file:",
+  "reminder.where_link": "reminder settings",
+  "reminder.day_label": "{day} {month}",
+  "err.reminder_days": "Please enter an interval between 1 and 3660 days."
 }

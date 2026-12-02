@@ -9,7 +9,8 @@ consumption and costs for any period, and forecasts the rest of the year from a 
 household and the weather. It runs as a Home Assistant add-on or as a standalone Docker container.
 All data stays on your own machine.
 
-> **Status:** early development. Stages 1 to 4 of the plan are done (see [ROADMAP.md](ROADMAP.md)).
+> **Status:** early development. Stages 1 to 4 and the first part of stage 5 are done (see
+> [ROADMAP.md](ROADMAP.md)).
 > The data model can still change; keep backups.
 
 ![Overview: costs of the year, advance payment balance and the latest reading of every meter](docs/screenshots/overview.png)
@@ -47,6 +48,8 @@ replaced.</sub>
   run across the replacement.
 - **Readings:** enter all meters in one go, pull them daily from Home Assistant, or import them.
   Suspicious values go to a review list first.
+- **Reading reminders** for meters read by hand: every n days and/or on fixed reading days (e.g.
+  31 December), as a Home Assistant notification or as a calendar file (ICS) for any calendar app.
 - **Contracts:** base price, unit price (gross or net plus tax), meter costs, price changes within
   a contract, night-rate price, fixed, percentage and first-year bonuses, price cap with relief
   contingent, waste water price, advance payment schedule (e.g. 11 instalments), cancellation
@@ -60,6 +63,8 @@ replaced.</sub>
   Details: [docs/forecast-model.md](docs/forecast-model.md).
 - **Exception periods:** holidays, vacancy or a burst pipe can be excluded from model and comparison.
 - **Several properties**, each with its own Home Assistant connection if needed.
+- **Backups:** automatic database backups with an integrity check at every start, plus a full
+  export as JSON that can be restored again.
 - **Setup assistant** on first start; installable as a web app (PWA), light and dark theme,
   built for phones first.
 - **Languages:** German and English; French, Italian, Spanish, Portuguese, Polish, Swedish, Danish
@@ -74,18 +79,18 @@ access, so no token is needed. Only users logged in to Home Assistant get in; th
 port of its own. Its data is part of the Home Assistant backups, and Meterbook also backs up its
 database by itself (daily, before updates and imports; *More → Backups*).
 
-Installing straight from this repository in the add-on store is not possible yet (prebuilt images
-are on the [roadmap](ROADMAP.md)). Until then, install it as a local add-on:
+1. In Home Assistant open *Settings → Add-ons → Add-on Store → ⋮ → Repositories* and add
+   `https://github.com/PottiMc/meterbook`.
+2. Install "Meterbook" (prebuilt for amd64 and aarch64, e.g. Raspberry Pi 4/5), start it and open
+   it from the sidebar.
 
-1. Build the add-on folder:
+Updates appear in Home Assistant like those of any other add-on; Meterbook backs up its database
+before a new version changes it.
 
-   ```sh
-   python scripts/build_addon.py   # creates build/addon/meterbook
-   ```
-
-2. Copy `build/addon/meterbook` to the `addons` share of Home Assistant (Samba or SSH add-on).
-3. Open *Settings → Add-ons → Add-on Store → ⋮ → Check for updates* and install "Meterbook" from
-   the local add-ons, start it and open it from the sidebar.
+**Local add-on** (to try out changes from the sources): `python scripts/build_addon.py` creates
+`build/addon/meterbook`; copy it to the `addons` share of Home Assistant (Samba or SSH add-on),
+then *Add-on Store → ⋮ → Check for updates* and install "Meterbook" from the local add-ons. Home
+Assistant builds it on the device, which takes a few minutes.
 
 ### Docker (standalone)
 
@@ -94,12 +99,14 @@ docker compose up -d
 ```
 
 Open http://localhost:8099. Data is stored in the volume `meterbook-data` (mounted at `/data`).
-Set `TZ` in `docker-compose.yml` to your time zone. Without Docker Compose:
+Set `TZ` in `docker-compose.yml` to your time zone. Without Docker Compose, with the prebuilt image
+(amd64 and arm64):
 
 ```sh
-docker build -t meterbook .
-docker run -d -p 127.0.0.1:8099:8099 -v meterbook-data:/data -e TZ=Europe/Berlin meterbook
+docker run -d -p 127.0.0.1:8099:8099 -v meterbook-data:/data -e TZ=Europe/Berlin ghcr.io/pottimc/meterbook:latest
 ```
+
+`docker build -t meterbook .` builds the image from the sources instead.
 
 Meterbook has no login of its own, so both examples make it reachable from this machine only. To use
 it from other devices, put a reverse proxy with authentication in front of it.
@@ -128,6 +135,16 @@ token) or none. On a meter's settings page you pick the sensor that provides its
   every six hours and uses them instead of the estimate.
 - **Outdoor temperature:** optionally your own outdoor sensor from the long-term statistics replaces
   the weather service's temperature.
+- **Reading reminders** (off by default): once a day at the chosen time Meterbook checks which
+  manual meters are due (default interval for all meters, own interval or fixed reading days per
+  meter) and sends one notification through a `notify` service of your choice (e.g. the companion
+  app) or as a persistent notification. It repeats after a few days while a meter stays due and is
+  withdrawn once all are read. The reading plan is also available as a calendar file (ICS).
+- **Long-term statistics** (off by default): after the daily pull Meterbook writes daily
+  consumption and costs of every meter as external statistics (`meterbook:meter_<id>_consumption`,
+  `…_costs`) into Home Assistant, including the whole history from the readings. They can be
+  chosen in the energy dashboard, also for meters without a sensor. This needs a connection with
+  administrator rights (as an add-on it has them).
 
 ## Import
 

@@ -25,6 +25,7 @@ from .domain.costs import DayCost
 from .domain.formula import FormulaError
 from .domain.formula import parse as parse_formula
 from .domain.model import Direction, MeterKind
+from .domain import reminder_dates
 from .domain.periods import Period
 from .domain.service import Bucket, MeterStatistics
 from .importers import ehwplus
@@ -585,6 +586,7 @@ def create_meter(property_id: int, body: MeterIn, session: Session = Depends(get
     _check_links(session, property_id, None, data)
     if data.get("formula") == "":
         data["formula"] = None
+    data["reading_reminder_dates"] = reminder_dates.to_db(data.get("reading_reminder_dates"))
     meter = models.Meter(property_id=property_id, **data)
     session.add(meter)
     session.commit()
@@ -615,6 +617,8 @@ def update_meter(meter_id: int, body: MeterPatch, session: Session = Depends(get
         data["formula"] = None
     if data.get("parent_id", meter.parent_id) is None and data.get("tariff", meter.tariff) == "parent":
         data["tariff"] = "own"  # without a parent there is nothing to bill through
+    if "reading_reminder_dates" in data:
+        data["reading_reminder_dates"] = reminder_dates.to_db(data["reading_reminder_dates"])
     for key, value in data.items():
         setattr(meter, key, value)
     session.commit()

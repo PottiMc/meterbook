@@ -19,23 +19,22 @@ open items can still change. Ideas and requests are welcome as issues.
   outdoor sensor, heating degree day model, weather-adjusted comparison, consumer-based household
   model calibrated on the readings, weather scenarios, breakdown by consumer, measured consumers
   from Home Assistant statistics, setup assistant, interface in several languages.
+- **Stage 5 – polish (first part):** reading reminders for manual meters (interval and fixed
+  reading days per meter, calendar file, notification via Home Assistant), full backup as JSON
+  (export and restore), long-term statistics for the Home Assistant energy dashboard, add-on
+  repository with prebuilt images (amd64, aarch64), automatic backups with integrity check, web app
+  (PWA), OpenAPI description.
 
 ## Planned
 
 ### Stage 5 – polish
 
-- Export: readings and daily values as CSV/Excel, PDF report, full backup as JSON.
-- Reading reminders for manual meters (several per meter, calendar file, via Home Assistant).
-- Add-on repository with prebuilt images for easy installation.
+- Export: readings and daily values as CSV/Excel, PDF report.
 - Photo of a reading (later with text recognition).
 - API tokens for access from other tools.
 - Fixed costs without a meter (waste collection, property tax).
 - Direct link or NFC tag per meter for quick reading.
 - Document storage and logbook per meter.
-
-### Home Assistant
-
-- Long-term statistics for the Home Assistant energy dashboard.
 
 ### Tariffs and costs
 

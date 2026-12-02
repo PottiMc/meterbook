@@ -251,6 +251,12 @@ const PATHS: Record<string, ReactNode> = {
     </>
   ),
   send: <path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5-7.5-4Z" />,
+  bell: (
+    <>
+      <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z" />
+      <path d="M10 21a2.2 2.2 0 0 0 4 0" />
+    </>
+  ),
   refresh: (
     <>
       <path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 3.5V8h4.5" />

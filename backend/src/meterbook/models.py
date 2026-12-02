@@ -83,6 +83,8 @@ class Meter(Base):
     ha_entity_id: Mapped[str | None] = mapped_column(String(200))
     # reading reminder: None = installation default, 0 = off, else days without a reading until it is due
     reading_reminder_days: Mapped[int | None]
+    # further reminders on fixed days of the year ("MM-DD", comma separated), e.g. the yearly reading on 12-31
+    reading_reminder_dates: Mapped[str | None] = mapped_column(String(200))
     parent_id: Mapped[int | None] = mapped_column(ForeignKey("meter.id", ondelete="SET NULL"))
     tariff: Mapped[str] = mapped_column(String(20), default="own")  # own | parent
     tariff_register: Mapped[str] = mapped_column(String(10), default="single")  # single | ht | nt
