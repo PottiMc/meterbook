@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useHeatmap, useMeterModel, useMeters, useSetup, useStatistics, useWeather } from "../../api/hooks";
-import { PERIODS, type BucketOut, type HeatmapOut, type MeterOut, type Period, type StatisticsOut, type WeatherPoint } from "../../api/types";
+import { PERIODS, type BucketException, type BucketOut, type HeatmapOut, type MeterOut, type Period, type StatisticsOut, type WeatherPoint } from "../../api/types";
 import { ConsumerBreakdown } from "../../components/ConsumerBreakdown";
 import { Heatmap } from "../../components/Heatmap";
 import { Icon } from "../../components/Icon";
@@ -29,7 +29,7 @@ import { factorSentence, qualityText, SECTION_OF_GROUP } from "../../lib/househo
 import { advanceInterval, isFeedIn, meterLook, MONTHS_SHORT, PERIOD_LABELS } from "../../lib/kinds";
 import { fmtTemp, methodText, modelOf } from "../../lib/setup";
 import { useStoredFlag } from "../../lib/useMedia";
-import { rich } from "./rich";
+import { B, rich } from "./rich";
 
 const MAIN_PERIODS: { p: Period; labelKey: TKey }[] = [
   { p: "week", labelKey: "meter.analysis.tab.week" },
@@ -106,16 +106,60 @@ function monthData(year: number, heat: HeatmapOut | undefined, buckets: BucketOu
 
 /* ---------- small pieces ---------- */
 
-function ExceptionBadges({ labels }: { labels: string[] }) {
-  if (labels.length === 0) return null;
+const exceptionTitle = (e: BucketException) => t("meter.analysis.exception", { from: fmtDate(e.start), to: fmtDate(e.end) });
+
+/** "05.08.–19.08.2026"; across a year boundary both dates in full */
+const exceptionSpan = (e: BucketException) =>
+  `${e.start.slice(0, 4) === e.end.slice(0, 4) ? fmtDayMonth(e.start) : fmtDate(e.start)}–${fmtDate(e.end)}`;
+
+/** at most `max` periods are named; more than that: the first max-1 and a "+n more" */
+function splitExceptions(items: BucketException[], max: number) {
+  const shown = items.length <= max ? items : items.slice(0, max - 1);
+  const rest = items.slice(shown.length);
+  return { shown, rest, restTitle: rest.map((e) => `${e.label}: ${exceptionSpan(e)}`).join("\n") };
+}
+
+/** compact markers in list rows: label with day and month, the full dates in the tooltip */
+function ExceptionBadges({ items }: { items: BucketException[] }) {
+  if (items.length === 0) return null;
+  const { shown, rest, restTitle } = splitExceptions(items, 2);
   return (
     <span className="exception-badges">
-      {labels.map((l, i) => (
-        <span key={`${l}-${i}`} className="exception-badge" title={t("meter.analysis.exception")}>
-          <Icon name="flag" size={12} /> {l}
+      {shown.map((e, i) => (
+        <span key={`${e.label}-${i}`} className="exception-badge" title={exceptionTitle(e)}>
+          <Icon name="flag" size={12} /> {e.label} · {fmtDayMonth(e.start)}–{fmtDayMonth(e.end)}
         </span>
       ))}
+      {rest.length > 0 && (
+        <span className="exception-badge" title={restTitle}>
+          {t("meter.analysis.exception_more", { n: rest.length })}
+        </span>
+      )}
     </span>
+  );
+}
+
+/** inside a card: one line naming the marked periods and what they do */
+function ExceptionNote({ items }: { items: BucketException[] }) {
+  if (items.length === 0) return null;
+  const { shown, rest, restTitle } = splitExceptions(items, 3);
+  const list = shown.map((e) => `<b>${e.label}</b> ${exceptionSpan(e)}`);
+  if (rest.length > 0) list.push(`<more>${t("meter.analysis.exception_more", { n: rest.length })}</more>`);
+  return (
+    <p className="note note-exception">
+      <Icon name="flag" size={16} />
+      <span>
+        {rich(t("meter.analysis.exception_note", { n: items.length, list: list.join(", ") }), {
+          b: B,
+          more: (c) => (
+            <span className="note-more" title={restTitle}>
+              {c}
+            </span>
+          ),
+        })}{" "}
+        <Link to="/exceptions">{t("meter.analysis.exception_edit")}</Link>
+      </span>
+    </p>
   );
 }
 
@@ -490,7 +534,6 @@ function Breakdown({ b, unit, currency, feedIn, noCosts, billedViaParent }: { b:
             </p>
           </div>
         </div>
-        <ExceptionBadges labels={b.exceptions} />
       </header>
       {!noCosts && billedViaParent && (
         <p className="note">
@@ -498,6 +541,7 @@ function Breakdown({ b, unit, currency, feedIn, noCosts, billedViaParent }: { b:
           <span>{rich(t("meter.analysis.bd.via_parent", { name: billedViaParent }))}</span>
         </p>
       )}
+      <ExceptionNote items={b.exceptions} />
       <ul className="bd-lines">
         <li className="bd-usage">
           <span className="bd-label">
@@ -588,8 +632,8 @@ function RatioCard({ b, unit }: { b: BucketOut; unit: string }) {
             </p>
           </div>
         </div>
-        <ExceptionBadges labels={b.exceptions} />
       </header>
+      <ExceptionNote items={b.exceptions} />
       <ul className="bd-lines">
         <li className="bd-usage">
           <span className="bd-label">{forecast ? t("meter.analysis.ratio.so_far") : t("common.value")}</span>
@@ -650,7 +694,7 @@ function BucketRow({
         <span className="prow-label">
           <span>{bucketTitle(b, period)}</span>
           {sub && <span className="muted small">{sub}</span>}
-          <ExceptionBadges labels={b.exceptions} />
+          <ExceptionBadges items={b.exceptions} />
         </span>
         <span className="prow-values">
           <span className="prow-value">
@@ -836,7 +880,7 @@ function MonthGrid({
                   <span className="mtile-head">
                     <span className="mtile-month">{MONTHS_SHORT[i]}</span>
                     {b.exceptions.length > 0 && (
-                      <span className="mtile-flag" title={b.exceptions.join(", ")}>
+                      <span className="mtile-flag" title={b.exceptions.map((e) => `${e.label}: ${exceptionTitle(e)}`).join("\n")}>
                         <Icon name="flag" size={12} />
                       </span>
                     )}
@@ -882,7 +926,7 @@ function MonthGrid({
                     <span className="prow-label">
                       <span>{bucketTitle(sel, "month")}</span>
                       {bucketSub(sel, isForecastBucket(sel, ratio)) && <span className="muted small">{bucketSub(sel, isForecastBucket(sel, ratio))}</span>}
-                      <ExceptionBadges labels={sel.exceptions} />
+                      <ExceptionBadges items={sel.exceptions} />
                     </span>
                     <button type="button" className="icon-btn icon-btn-sm" onClick={() => setOpen(false)} aria-label={t("meter.analysis.close_details")}>
                       <Icon name="close" size={18} />

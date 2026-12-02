@@ -35,6 +35,7 @@ from .schemas import (
     ReadingBatchIn,
     ReadingBatchResult,
     WeatherModelOut,
+    BucketException,
     BucketOut,
     ExceptionIn,
     ExceptionOut,
@@ -915,8 +916,12 @@ def _cost_range(b: Bucket) -> tuple[float | None, float | None]:
     return round(scaled(b.forecast_low), 2), round(scaled(b.forecast_high), 2)
 
 
-def _exception_labels(exceptions: list[models.ExceptionPeriod], start: date, end: date) -> list[str]:
-    return [e.label for e in exceptions if e.start <= end and e.end >= start]
+def _exception_labels(exceptions: list[models.ExceptionPeriod], start: date, end: date) -> list[BucketException]:
+    return [
+        BucketException(label=e.label, kind=e.kind, start=e.start, end=e.end)
+        for e in sorted(exceptions, key=lambda e: e.start)
+        if e.start <= end and e.end >= start
+    ]
 
 
 def _bucket_out(b: Bucket, exceptions: list[models.ExceptionPeriod] | None = None) -> BucketOut:

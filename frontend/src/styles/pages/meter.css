@@ -550,6 +550,21 @@
   align-items: center;
   gap: 4px 6px;
 }
+.note-exception svg {
+  color: var(--warn);
+}
+.note-exception a,
+.note-more {
+  white-space: nowrap;
+}
+.note-more {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+.note + .bd-lines {
+  margin-top: var(--sp-1);
+}
 .exception-badge {
   --tone: var(--warn);
   --tone-soft: var(--warn-soft);

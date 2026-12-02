@@ -239,6 +239,14 @@ export interface CostsOut {
   total: number;
 }
 
+/** an exception period as listed on a bucket */
+export interface BucketException {
+  label: string;
+  kind: ExceptionKind | string;
+  start: ISODate;
+  end: ISODate;
+}
+
 export interface BucketOut {
   label: string;
   label_code?: string | null;
@@ -277,8 +285,8 @@ export interface BucketOut {
   /** range of projected_costs from the forecast range (null without forecast) */
   projected_costs_low: number | null;
   projected_costs_high: number | null;
-  /** labels of exception periods overlapping the bucket */
-  exceptions: string[];
+  /** exception periods overlapping the bucket (their days are not learned from) */
+  exceptions: BucketException[];
   /** mean outdoor temperature of the measured days (°C) */
   t_mean?: number | null;
   /** heating degree days of the measured days */

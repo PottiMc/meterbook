@@ -237,7 +237,8 @@ def test_exception_periods_show_in_buckets(client, imported):
                     json={"start": "2024-01-05", "end": "2024-01-08", "label": "Urlaub", "kind": "holiday"})
     assert e.status_code == 201
     stats = client.get(f"/api/meters/{new['id']}/statistics", params={"period": "month"}).json()
-    assert stats["buckets"][0]["exceptions"] == ["Urlaub"]
+    assert stats["buckets"][0]["exceptions"] == [
+        {"label": "Urlaub", "kind": "holiday", "start": "2024-01-05", "end": "2024-01-08"}]
     assert client.post(f"/api/properties/{imported}/exceptions",
                        json={"start": "2024-02-05", "end": "2024-01-08", "label": "x"}).status_code == 422
     assert client.delete(f"/api/exceptions/{e.json()['id']}").status_code == 204

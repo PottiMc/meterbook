@@ -272,6 +272,15 @@ class CostsOut(BaseModel):
     total: float
 
 
+class BucketException(BaseModel):
+    """A marked period (holiday, burst pipe …) that overlaps a bucket; its days are not learned from."""
+
+    label: str
+    kind: str = Field(description="holiday | damage | other")
+    start: date
+    end: date
+
+
 class BucketOut(BaseModel):
     label: str
     label_code: str | None = None
@@ -307,7 +316,8 @@ class BucketOut(BaseModel):
     previous_costs_full: float | None = Field(None, description="Costs of the whole previous period")
     projected_costs_low: float | None = None
     projected_costs_high: float | None = None
-    exceptions: list[str] = Field(default_factory=list, description="Labels of marked periods overlapping the bucket")
+    exceptions: list[BucketException] = Field(default_factory=list,
+                                              description="Marked periods overlapping the bucket")
     t_mean: float | None = Field(None, description="Mean outdoor temperature of the measured days (°C)")
     t_normal: float | None = Field(None, description="Long-term mean temperature of the same days (°C)")
     hdd: float | None = Field(None, description="Heating degree days of the measured days")
