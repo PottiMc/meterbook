@@ -34,7 +34,9 @@ Under **More → Home Assistant** you set:
   written as external statistics (`meterbook:meter_<id>_consumption`, `…_costs`), including the
   history from your readings. Choose them in the **energy dashboard** (*Settings → Dashboards →
   Energy*), also for meters without a sensor. Switching it off keeps the statistics; remove them
-  under *Developer tools → Statistics* if you no longer need them.
+  under *Developer tools → Statistics* if you no longer need them. Do the same when a meter's
+  history gets shorter (first readings deleted, meter replaced): days no longer sent stay in Home
+  Assistant until the statistic is removed; the next run writes it anew.
 
 The sensor of a meter is chosen in the meter's settings.
 

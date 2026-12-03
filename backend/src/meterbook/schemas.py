@@ -109,8 +109,8 @@ class MeterBase(BaseModel):
     @field_validator("reading_reminder_dates", mode="before")
     @classmethod
     def _reminder_dates(cls, value: Any) -> list[str]:
-        # stored as "MM-DD,MM-DD" in the database
-        return reminder_dates.normalize(value)
+        # stored as "MM-DD,MM-DD" in the database: read tolerantly, a list from the API strictly
+        return reminder_dates.from_db(value) if isinstance(value, str) else reminder_dates.normalize(value)
 
 
 class MeterIn(MeterBase):

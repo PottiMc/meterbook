@@ -54,7 +54,9 @@ def main() -> None:
     text = re.sub(r"^# Prebuilt by .*\n(?:# .*\n)*", "", text, flags=re.M)
     text = re.sub(r"^image: .*\n", "", text, flags=re.M)
     config.write_text(text, encoding="utf-8")
-    shutil.copy2(ROOT / "Dockerfile", TARGET / "Dockerfile")
+    # built on the device for its own platform; a builder without BuildKit knows no $BUILDPLATFORM
+    dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    (TARGET / "Dockerfile").write_text(dockerfile.replace("FROM --platform=$BUILDPLATFORM ", "FROM "), encoding="utf-8")
     shutil.copy2(ROOT / ".dockerignore", TARGET / ".dockerignore")
     shutil.copytree(ROOT / "backend", TARGET / "backend", ignore=IGNORE)
     shutil.copytree(ROOT / "frontend", TARGET / "frontend", ignore=IGNORE)

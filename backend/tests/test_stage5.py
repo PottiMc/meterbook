@@ -193,6 +193,34 @@ def test_scheduler_sends_reminder_once_and_withdraws_it(client, ha):
                             {"message": "clear_notification", "data": {"tag": f"meterbook_reminder_{prop}"}})
 
 
+def test_a_failing_reminder_does_not_stop_the_scheduler(client, ha, monkeypatch):
+    prop = _property(client)
+    _meter(client, prop)
+    _connect(client, ha)
+    client.put("/api/ha/settings", json={"reminder_enabled": True, "pull_enabled": False})
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(scheduler.reminders, "run", broken)
+    summary = scheduler.run_once(client.app.state.db, now=datetime(2026, 11, 15, 18, 5, tzinfo=BERLIN))
+    assert summary["errors"] == ["reading reminder: boom"]
+
+
+def test_stored_reading_days_are_read_tolerantly(client):
+    prop = _property(client)
+    meter = _meter(client, prop)
+    with client.app.state.db.sessionmaker() as session:
+        from meterbook import models
+
+        session.get(models.Meter, meter["id"]).reading_reminder_dates = "13-45,12-31"
+        session.commit()
+    assert client.get(f"/api/properties/{prop}/meters").json()[0]["reading_reminder_dates"] == []
+    # input through the API stays strict
+    r = client.patch(f"/api/meters/{meter['id']}", json={"reading_reminder_dates": ["13-45"]})
+    assert r.status_code == 422
+
+
 def test_reminder_falls_back_to_a_home_assistant_notification(client, ha):
     prop = _property(client)
     meter = _meter(client, prop, reading_reminder_dates=["11-10"])
@@ -260,6 +288,11 @@ def test_json_backup_from_an_older_version_and_broken_files(client):
     assert r.status_code == 201, r.text
     assert client.post(f"/api/backups/{r.json()['name']}/restore").status_code == 200
     assert client.get(f"/api/properties/{prop}/meters").json()[0]["costs_enabled"] is True
+
+    # saved by an editor with a byte order mark
+    r = client.post("/api/backups/upload", files={"file": ("b.json", b"\xef\xbb\xbf" + json.dumps(data).encode(),
+                                                           "application/json")})
+    assert r.status_code == 201, r.text
 
     for raw in (b"{not json", json.dumps({"format": "other"}).encode(),
                 json.dumps(data | {"format_version": 99}).encode()):

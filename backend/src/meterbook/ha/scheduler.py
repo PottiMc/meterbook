@@ -80,6 +80,10 @@ def run_once(db: Database, push_due: bool = False, force_push: bool = False, now
                             summary["errors"].extend(result.errors)
                     except HAError as exc:
                         summary["errors"].append(str(exc))
+                    except Exception as exc:  # a bug here must not stop the other connections
+                        session.rollback()
+                        log.exception("statistics import failed")
+                        summary["errors"].append(f"statistics import: {exc}")
                 if settings.flag(session, "reminder_enabled"):
                     try:
                         tz = sync.ha_timezone(session, client)
@@ -89,6 +93,10 @@ def run_once(db: Database, push_due: bool = False, force_push: bool = False, now
                             summary["errors"].extend(result.errors)
                     except HAError as exc:
                         summary["errors"].append(str(exc))
+                    except Exception as exc:  # a bug here must not stop the other connections
+                        session.rollback()
+                        log.exception("reading reminder failed")
+                        summary["errors"].append(f"reading reminder: {exc}")
             summary["pulled"].extend(pulled)
     return summary
 

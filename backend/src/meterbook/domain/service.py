@@ -502,10 +502,15 @@ class MeterStatistics:
         """Costs of every measured day (empty for a ratio or a meter without contracts)."""
         if self.is_ratio or not self.contracts or self.first is None or self.last is None:
             return {}
+        daily = self.series.values
+        waste_water = self._waste_water(daily)  # once: it runs over the whole history
         out: dict[date, float] = {}
         day = self.first
         while day <= self.last:
-            out[day] = self._costs(self.series.values, day, day).total
+            out[day] = costs_for_range(
+                daily, self.contracts, day, day, self.current.energy_factor, self.energy_only,
+                self.current.register, waste_water,
+            ).total
             day += timedelta(days=1)
         return out
 

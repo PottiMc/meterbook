@@ -100,8 +100,8 @@ def metadata(series: StatisticSeries, legacy: bool = False) -> dict:
         meta["has_mean"] = False
     else:
         meta["mean_type"] = 0  # no mean
-        if series.unit_class:
-            meta["unit_class"] = series.unit_class
+        # always given (None for costs and unknown units): Home Assistant warns when it is missing
+        meta["unit_class"] = series.unit_class
     return meta
 
 

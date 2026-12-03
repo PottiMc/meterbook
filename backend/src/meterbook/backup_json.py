@@ -79,7 +79,7 @@ def dumps(data: dict[str, Any]) -> bytes:
 
 
 def looks_like_json(data: bytes) -> bool:
-    return data.lstrip()[:1] == b"{"
+    return data.removeprefix(b"\xef\xbb\xbf").lstrip()[:1] == b"{"  # also with a byte order mark
 
 
 def _in(column, value: Any) -> Any:
