@@ -286,6 +286,7 @@ def _fit_with_pv(hh: Household, scenarios: WeatherScenarios, excluded: set[date]
     if quality.days >= MIN_DAYS:
         # the quality of the grid draw (stage 2), not of the estimated load
         calibration.r2, calibration.mae, calibration.sigma = quality.r2, quality.mae, quality.sigma
+        calibration.mean_actual = quality.mean_actual
         calibration.persistence, calibration.persistence_long = quality.persistence, quality.persistence_long
     calibration.days = max(calibration.days, quality.days)
     return calibration, pv_fit

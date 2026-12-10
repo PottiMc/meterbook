@@ -327,10 +327,7 @@ function ModelCard({ meter, unit, projected }: { meter: MeterOut; unit: string; 
       <p className="model-quality small">
         <Icon name="checkCircle" size={16} />
         <span>
-          {qualityText(m)}
-          {m.mae !== null && m.days >= 14
-            ? ` · ${t("meter.analysis.model_mae", { value: `${fmtNumber(m.mae, m.mae >= 10 ? 0 : 2)} ${unit}`.trim() })}`
-            : ""}
+          {qualityText(m, unit)}
         </span>
       </p>
       {sentences.length > 0 && (

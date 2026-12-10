@@ -236,7 +236,6 @@
   "analysis.model_sub": "Prévision {year} par poste",
   "analysis.model_vs_projection": "La répartition montre ce que le modèle attend pour toute l'année ({model}). La projection d'après vos relevés et la prévision est de {projected}.",
   "analysis.model_no_breakdown": "Pas encore de répartition pour ce compteur.",
-  "analysis.model_mae": "écart moyen de {value} par jour",
   "analysis.model_factors": "Ce que les mesures disent de vos informations",
   "analysis.model_adjust": "Ajuster les informations",
   "analysis.forecast.by_weather": "Selon la température extérieure",

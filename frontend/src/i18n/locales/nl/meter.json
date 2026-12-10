@@ -236,7 +236,6 @@
   "analysis.model_sub": "Prognose {year} per verbruiker",
   "analysis.model_vs_projection": "De verdeling toont wat het model voor het hele jaar verwacht ({model}). De extrapolatie uit je meterstanden en de prognose komt uit op {projected}.",
   "analysis.model_no_breakdown": "Voor deze meter is er nog geen verdeling.",
-  "analysis.model_mae": "gemiddeld {value} per dag ernaast",
   "analysis.model_factors": "Wat de meetwaarden over je gegevens zeggen",
   "analysis.model_adjust": "Gegevens aanpassen",
   "analysis.forecast.by_weather": "Op basis van de buitentemperatuur",

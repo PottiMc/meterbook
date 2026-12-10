@@ -236,7 +236,6 @@
   "analysis.model_sub": "Prognoza {year} wg odbiorników",
   "analysis.model_vs_projection": "Podział pokazuje, czego model oczekuje na cały rok ({model}). Prognoza roczna z twoich odczytów i prognozy wynosi {projected}.",
   "analysis.model_no_breakdown": "Dla tego licznika nie ma jeszcze podziału.",
-  "analysis.model_mae": "średnio {value} dziennie odchylenia",
   "analysis.model_factors": "Co pomiary mówią o twoich danych",
   "analysis.model_adjust": "Dostosuj dane",
   "analysis.forecast.by_weather": "Wg temperatury zewnętrznej",

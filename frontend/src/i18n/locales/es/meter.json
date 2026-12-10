@@ -236,7 +236,6 @@
   "analysis.model_sub": "Previsión {year} por consumidores",
   "analysis.model_vs_projection": "El reparto muestra lo que el modelo espera para todo el año ({model}). La proyección a partir de tus lecturas y la previsión es de {projected}.",
   "analysis.model_no_breakdown": "Aún no hay reparto para este contador.",
-  "analysis.model_mae": "desviación media de {value} al día",
   "analysis.model_factors": "Lo que dicen las mediciones sobre tus datos",
   "analysis.model_adjust": "Ajustar datos",
   "analysis.forecast.by_weather": "Según la temperatura exterior",

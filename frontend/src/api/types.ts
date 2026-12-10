@@ -991,6 +991,8 @@ export interface MeterModelDetail {
   r2: number | null;
   /** mean absolute error per day */
   mae: number | null;
+  /** measured mean per day of the fitted periods (the scale of mae) */
+  mean_per_day?: number | null;
   rest_per_day: number | null;
   factors: { key: string; label: string; label_code?: string | null; label_params?: Record<string, unknown> | null; factor: number }[];
   breakdown_year: BreakdownItem[];

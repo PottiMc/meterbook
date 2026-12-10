@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0-beta.4
+
+- Household model on the meter page: instead of "the model explains 90 % of the variation" it now
+  says "Forecast accuracy 80 % · about 1.8 kWh difference per day". The accuracy is 100 % minus the
+  mean deviation per day relative to the mean day.
+  With a PV system it is measured against the grid draw, not the household load.
+
 ## 0.7.0-beta.3
 
 - Moving to another installation, e.g. from the stable to the beta add-on: the setup assistant and

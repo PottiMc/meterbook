@@ -236,7 +236,6 @@
   "analysis.model_sub": "Prognose {year} etter forbruker",
   "analysis.model_vs_projection": "Fordelingen viser hva modellen forventer for hele året ({model}). Fremskrivningen ut fra avlesningene dine og prognosen ligger på {projected}.",
   "analysis.model_no_breakdown": "Det finnes ingen fordeling for denne måleren ennå.",
-  "analysis.model_mae": "i snitt {value} per dag feil",
   "analysis.model_factors": "Hva måleverdiene sier om opplysningene dine",
   "analysis.model_adjust": "Juster opplysninger",
   "analysis.forecast.by_weather": "Etter utetemperatur",

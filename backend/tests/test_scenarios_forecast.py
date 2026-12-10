@@ -394,3 +394,23 @@ def test_model_pages_of_a_broken_virtual_meter_answer_422(client, tmp_path):
         con.execute("update meter set formula = ? where id = ?", (f"[{virtual['id']}] + 1", virtual["id"]))
     for url in (f"/api/meters/{virtual['id']}/model", f"/api/meters/{virtual['id']}/forecast-model"):
         assert client.get(url).status_code == 422, url
+
+
+def test_main_meter_with_pv_reports_the_mean_grid_draw_as_scale_of_its_error():
+    """With PV the quality (r², error per day) is that of the grid draw; the mean day it is compared
+    with must be the grid draw as well, not the estimated load including self-consumption."""
+    hh = parse_setup({"version": 2, "household": {}, "pv": {"kwp": 8, "since": "2020-01-01"}}, 2, 120)
+    start = date(2026, 5, 1)
+    days = [start + timedelta(days=i) for i in range(150)]
+    scen = WeatherScenarios(measured={d: wx_for(d) for d in days}, years=past_years()).with_damping()
+    rng = np.random.default_rng(5)
+    value, readings = 1000.0, []
+    for d in days:
+        readings.append(Reading(datetime.combine(d, datetime.min.time()), value))
+        value += max(0.5, 6 + rng.normal(0, 1.5) - 2 * math.cos(2 * math.pi * (d.timetuple().tm_yday - 172) / 365))
+    meter = Meter("1", MeterKind.ELECTRICITY, "Strom", "kWh", readings=readings)
+    stats = MeterStatistics([meter], [], "1", today=days[-1], household=hh, scenarios=scen)
+    assert stats.forecast_method == "model" and stats.pv_fit is not None
+    grid = stats.series.total(days[0], days[-2]) / (len(days) - 1)
+    assert stats.calibration.mean_actual == pytest.approx(grid, rel=0.05)
+    assert stats.calibration.mae < stats.calibration.mean_actual

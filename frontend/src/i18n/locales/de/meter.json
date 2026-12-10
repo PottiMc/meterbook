@@ -236,7 +236,6 @@
   "analysis.model_sub": "Prognose {year} nach Verbrauchern",
   "analysis.model_vs_projection": "Die Aufteilung zeigt, was das Modell für das ganze Jahr erwartet ({model}). Die Hochrechnung aus deinen Ablesungen und der Prognose liegt bei {projected}.",
   "analysis.model_no_breakdown": "Für diesen Zähler gibt es noch keine Aufteilung.",
-  "analysis.model_mae": "im Mittel {value} pro Tag daneben",
   "analysis.model_factors": "Was die Messwerte über deine Angaben sagen",
   "analysis.model_adjust": "Angaben anpassen",
   "analysis.forecast.by_weather": "Nach Außentemperatur",

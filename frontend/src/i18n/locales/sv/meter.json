@@ -236,7 +236,6 @@
   "analysis.model_sub": "Prognos {year} per förbrukare",
   "analysis.model_vs_projection": "Fördelningen visar vad modellen förväntar sig för hela året ({model}). Framskrivningen utifrån dina avläsningar och prognosen ligger på {projected}.",
   "analysis.model_no_breakdown": "Det finns ingen fördelning för denna mätare än.",
-  "analysis.model_mae": "i snitt {value} fel per dag",
   "analysis.model_factors": "Vad mätvärdena säger om dina uppgifter",
   "analysis.model_adjust": "Justera uppgifter",
   "analysis.forecast.by_weather": "Efter utetemperatur",
