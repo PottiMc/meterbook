@@ -4,6 +4,7 @@ import { useMeters, useOnboarding, useOnboardingMutation, useOverview } from "..
 import type { HeatmapYear, MeterOut, OverviewMeterOut, YearEstimateOut } from "../api/types";
 import { Icon, KindBadge } from "../components/Icon";
 import { ReadingSheet } from "../components/ReadingSheet";
+import { RestoreFromFile } from "../components/RestoreFromFile";
 import { MiniBars, Sparkline } from "../components/Sparkline";
 import { EmptyState, ErrorBox, Skeleton, TrendChip } from "../components/ui";
 import { useReviewCount } from "../components/Layout";
@@ -599,6 +600,7 @@ export function Overview() {
           <Link to="/import" className="btn btn-ghost">
             <Icon name="upload" size={18} /> {t("overview.welcome.import")}
           </Link>
+          <RestoreFromFile replaces={false} />
         </div>
       </EmptyState>
     );

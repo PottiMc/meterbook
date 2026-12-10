@@ -18,8 +18,10 @@ Repository.
 1. In Home Assistant *Einstellungen → Add-ons → Add-on-Store → ⋮ → Repositories* öffnen und
    `https://github.com/PottiMc/meterbook#beta` hinzufügen.
 2. „Meterbook Beta“ installieren. Es läuft neben dem stabilen Add-on und hat eigene Daten.
-3. Zum Testen mit den echten Daten: im stabilen Add-on unter *Mehr → Datensicherung* die
-   JSON-Sicherung exportieren und im Beta-Add-on einspielen.
+3. Zum Testen mit den echten Daten: im stabilen Add-on unter *Mehr → Datensicherung* „JSON
+   herunterladen“. Im Beta-Add-on bietet die erste Seite des Einrichtungsassistenten „Aus Sicherung
+   übernehmen“: Datei wählen, und Zähler, Ablesungen, Verträge und Haushalt sind da. (Später geht
+   das unter *Mehr → Datensicherung*: Datei hochladen und zurückspielen.)
 4. Beta-Versionen erscheinen wie bei jedem Add-on als Update, mit Changelog.
 
 Gut zu wissen:

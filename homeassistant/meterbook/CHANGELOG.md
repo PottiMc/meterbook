@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0-beta.3
+
+- Moving to another installation, e.g. from the stable to the beta add-on: the setup assistant and
+  the welcome page offer "Take over from a backup". Export the JSON backup in the old installation
+  (More → Backups → Download JSON), pick the file here, and meters, readings, contracts and
+  household are all there. Before, the file had to be uploaded and then restored from the backup
+  list, which the setup assistant did not lead to.
+
 ## 0.7.0-beta.2
 
 - New meters without older readings: "≈ … a year" on the overview is now an estimate for a whole

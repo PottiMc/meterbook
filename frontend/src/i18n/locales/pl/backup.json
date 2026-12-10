@@ -12,6 +12,8 @@
   "list.empty": "Brak kopii.",
   "restore": "Przywróć",
   "restore_confirm": "Zastąp wszystkie dane",
+  "restore_file.button": "Przejmij z kopii",
+  "restore_file.confirm": "Przejąć „{name}”? To zastąpi wszystkie dane w tej instalacji. Obecny stan zostanie najpierw zapisany.",
   "restore_hint": "Przywrócenie zastępuje wszystkie dane stanem z kopii. Bieżący stan jest najpierw zapisywany.",
   "restoring": "Przywracanie kopii …",
   "restored": "Przywrócono stan z {date}. Poprzedni stan zachowano jako kopię „{name}”.",

@@ -12,6 +12,8 @@
   "list.empty": "Noch keine Sicherung vorhanden.",
   "restore": "Zurückspielen",
   "restore_confirm": "Alle Daten ersetzen",
+  "restore_file.button": "Aus Sicherung übernehmen",
+  "restore_file.confirm": "„{name}“ übernehmen? Das ersetzt alle Daten in dieser Installation. Der jetzige Stand wird vorher gesichert.",
   "restore_hint": "Zurückspielen ersetzt alle Daten durch den Stand der Sicherung. Der aktuelle Stand wird vorher selbst gesichert.",
   "restoring": "Sicherung wird zurückgespielt …",
   "restored": "Stand vom {date} zurückgespielt. Der vorherige Stand liegt als Sicherung „{name}“ bereit.",

@@ -59,7 +59,9 @@ its own. There you can also upload a database file, e.g. from a former installat
 Assistant, and restore it.
 
 **Export as JSON** saves all data in one readable file (without a token entered by hand). Uploaded
-under **More → Backups**, it can be restored like a database backup.
+under **More → Backups**, it can be restored like a database backup. In a new installation the
+first page of the setup assistant takes such a file over in one step (**Take over from a
+backup**), e.g. when moving from the stable to the beta add-on.
 
 At every start the database is checked. If it is damaged, Meterbook moves it aside
 (`meterbook-damaged-<time>.sqlite`), restores the newest sound backup and shows a notice in the app.

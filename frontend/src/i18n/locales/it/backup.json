@@ -12,6 +12,8 @@
   "list.empty": "Ancora nessun backup.",
   "restore": "Ripristina",
   "restore_confirm": "Sostituisci tutti i dati",
+  "restore_file.button": "Riprendi da un backup",
+  "restore_file.confirm": "Riprendere «{name}»? Sostituisce tutti i dati di questa installazione. Lo stato attuale viene salvato prima.",
   "restore_hint": "Il ripristino sostituisce tutti i dati con lo stato del backup. Lo stato attuale viene prima salvato.",
   "restoring": "Ripristino in corso …",
   "restored": "Stato del {date} ripristinato. Lo stato precedente è conservato come backup «{name}».",

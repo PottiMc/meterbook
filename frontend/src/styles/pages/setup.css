@@ -300,3 +300,7 @@
     padding: 0 10px;
   }
 }
+
+.wiz-step .card.pad.wiz-restore {
+  gap: 8px;
+}

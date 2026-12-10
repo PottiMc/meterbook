@@ -17,8 +17,10 @@ Meterbook has two channels for the Home Assistant add-on. Both come from the sam
 1. In Home Assistant open *Settings → Add-ons → Add-on Store → ⋮ → Repositories* and add
    `https://github.com/PottiMc/meterbook#beta`.
 2. Install "Meterbook Beta". It runs next to the stable add-on and has its own data.
-3. To test with your real data: in the stable add-on export *More → Backups → JSON backup*, and
-   restore that file in the beta add-on.
+3. To test with your real data: in the stable add-on choose *More → Backups → Download JSON*. In
+   the beta add-on, the first page of the setup assistant offers *Take over from a backup*: pick
+   the file, and meters, readings, contracts and household are all there. (Later, the same works
+   under *More → Backups* by uploading the file and restoring it.)
 4. Beta versions appear as updates like any other add-on, with their changelog.
 
 Things to know:

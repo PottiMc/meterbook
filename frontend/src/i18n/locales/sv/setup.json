@@ -50,6 +50,8 @@
   "welcome.target_new": "Lägg till en ny bostad",
   "welcome.target_new_hint": "Till exempel en andra lägenhet eller ett fritidshus.",
   "welcome.import": "Har du redan data från appen EHW+ eller ett kalkylblad? <link>Importera dem först</link> – resten kan du fylla i här efteråt.",
+  "welcome.restore_title": "Använt Meterbook någon annanstans?",
+  "welcome.restore_text": "Hämta allt från en säkerhetskopia, t.ex. från det vanliga till beta-tillägget: där under <b>Mer → Säkerhetskopior</b> ”Ladda ner JSON”, välj sedan filen här. Mätare, avläsningar, avtal och hushåll är tillbaka efteråt.",
   "welcome.start": "Kör igång",
   "property.title_edit": "Din bostad",
   "property.title_new": "Vad konfigurerar du?",

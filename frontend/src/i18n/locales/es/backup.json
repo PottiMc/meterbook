@@ -12,6 +12,8 @@
   "list.empty": "Todavía no hay copias.",
   "restore": "Restaurar",
   "restore_confirm": "Reemplazar todos los datos",
+  "restore_file.button": "Recuperar de una copia",
+  "restore_file.confirm": "¿Recuperar «{name}»? Sustituye todos los datos de esta instalación. Antes se guarda una copia del estado actual.",
   "restore_hint": "Restaurar reemplaza todos los datos por el estado de la copia. Antes se guarda una copia del estado actual.",
   "restoring": "Restaurando copia …",
   "restored": "Estado del {date} restaurado. El estado anterior se conserva como copia «{name}».",
