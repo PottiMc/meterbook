@@ -120,6 +120,7 @@
   "ha.service_failed": "Tjänsten {service} kunde inte anropas ({status})",
   "household.unknown_value": "{path}: okänt värde ”{value}”",
   "household.until_before_since": "”Till” ligger före ”Sedan”",
+  "household.sensor_twice": "Sensorn {entity_id} är kopplad till två förbrukare och skulle räknas dubbelt",
   "location.lat_lon_together": "Ange latitud och longitud tillsammans",
   "import.already_committed": "Den här förhandsvisningen har redan importerats",
   "import.expired": "Förhandsvisningen har gått ut, ladda upp filen igen",

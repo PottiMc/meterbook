@@ -74,6 +74,7 @@
   "household.pool_hint": "Pumpe und ggf. Heizung in der Saison",
   "household.cooling_hint": "Kühlt im Sommer",
   "household.err_pv": "Bitte die Leistung der PV-Anlage angeben – oder den Schalter ausschalten.",
+  "household.err_pv_orientation": "Bitte die Ausrichtung der PV-Anlage wählen.",
   "meters.title": "Welche Zähler gibt es?",
   "meters.lead": "Vorausgewählt ist, was zu deinen Angaben passt. Den Stand von heute kannst du gleich mit eintragen – Stände aus früheren Abrechnungen fragt der nächste Schritt ab.",
   "meters.hint.electricity": "Hauptzähler für den Haushaltsstrom",

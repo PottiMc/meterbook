@@ -120,6 +120,7 @@
   "ha.service_failed": "Não foi possível chamar o serviço {service} ({status})",
   "household.unknown_value": "{path}: valor desconhecido «{value}»",
   "household.until_before_since": "«Até» é anterior a «Desde»",
+  "household.sensor_twice": "O sensor {entity_id} está ligado a dois consumidores e contaria duas vezes",
   "location.lat_lon_together": "Indique a latitude e a longitude em conjunto",
   "import.already_committed": "Esta pré-visualização já foi importada",
   "import.expired": "A pré-visualização expirou, carregue o ficheiro novamente",

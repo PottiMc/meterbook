@@ -298,6 +298,7 @@ export const newEv = (n: number): EvIO => ({
   home_share: 0.8,
   losses: 0.1,
   charging_days: "daily",
+  ha_entity: null,
   pv_surplus: false,
 });
 
@@ -416,7 +417,11 @@ export function summaries(s: SetupV2, today: string): Record<string, string> {
       : t("household.sum.no_pool"),
     ev: s.ev.length
       ? s.ev.length === 1
-        ? join([s.ev[0]!.name || t("household.ev.name"), t("household.sum.km_year", { value: n0(evKmYear(s.ev[0]!)) }), validityText(s.ev[0]!)])
+        ? join([
+            s.ev[0]!.name || t("household.ev.name"),
+            s.ev[0]!.ha_entity ? t("household.ev.wallbox_short") : t("household.sum.km_year", { value: n0(evKmYear(s.ev[0]!)) }),
+            validityText(s.ev[0]!),
+          ])
         : t("household.sum.vehicles", { n: s.ev.length, km: n0(s.ev.reduce((a, e) => a + evKmYear(e), 0)) })
       : t("household.sum.no_ev"),
     cooling: cool.enabled

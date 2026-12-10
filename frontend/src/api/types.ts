@@ -920,6 +920,8 @@ export interface EvIO extends Validity {
   losses: number;
   charging_days: string;
   pv_surplus: boolean;
+  /** Home Assistant energy sensor of the wallbox (kWh charged at home) */
+  ha_entity?: string | null;
 }
 
 export interface CoolingIO extends Validity {

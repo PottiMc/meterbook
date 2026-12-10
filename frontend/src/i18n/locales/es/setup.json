@@ -74,6 +74,7 @@
   "household.pool_hint": "Bomba y quizá calefacción en temporada",
   "household.cooling_hint": "Refresca en verano",
   "household.err_pv": "Indica la potencia de la instalación fotovoltaica o desactiva la opción.",
+  "household.err_pv_orientation": "Elige la orientación de la instalación fotovoltaica.",
   "meters.title": "¿Qué contadores hay?",
   "meters.lead": "Está preseleccionado lo que encaja con tus respuestas. Puedes introducir ya la lectura de hoy; las lecturas de facturas anteriores se piden en el siguiente paso.",
   "meters.hint.electricity": "Contador principal de la electricidad del hogar",

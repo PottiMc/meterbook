@@ -74,6 +74,7 @@
   "household.pool_hint": "Pumpe og ev. oppvarming i sesongen",
   "household.cooling_hint": "Kjøler om sommeren",
   "household.err_pv": "Oppgi effekten til solcelleanlegget – eller slå av bryteren.",
+  "household.err_pv_orientation": "Velg retningen til solcelleanlegget.",
   "meters.title": "Hvilke målere finnes?",
   "meters.lead": "Det som passer til svarene dine, er forhåndsvalgt. Dagens målerstand kan du legge inn med en gang – stander fra tidligere oppgjør kommer i neste steg.",
   "meters.hint.electricity": "Hovedmåler for husholdningsstrømmen",

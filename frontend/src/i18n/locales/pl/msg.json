@@ -120,6 +120,7 @@
   "ha.service_failed": "Nie można wywołać usługi {service} ({status})",
   "household.unknown_value": "{path}: nieznana wartość „{value}”",
   "household.until_before_since": "„Do” jest wcześniej niż „Od”",
+  "household.sensor_twice": "Czujnik {entity_id} jest przypisany do dwóch odbiorników i liczyłby się podwójnie",
   "location.lat_lon_together": "Podaj szerokość i długość geograficzną razem",
   "import.already_committed": "Ten podgląd został już zaimportowany",
   "import.expired": "Podgląd wygasł, prześlij plik ponownie",

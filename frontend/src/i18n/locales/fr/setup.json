@@ -74,6 +74,7 @@
   "household.pool_hint": "Pompe et éventuellement chauffage en saison",
   "household.cooling_hint": "Rafraîchit en été",
   "household.err_pv": "Indique la puissance de l'installation photovoltaïque – ou désactive l'option.",
+  "household.err_pv_orientation": "Choisis l'orientation de l'installation photovoltaïque.",
   "meters.title": "Quels compteurs y a-t-il ?",
   "meters.lead": "Ce qui correspond à tes réponses est présélectionné. Tu peux saisir l'index d'aujourd'hui tout de suite – les index des anciennes factures viennent à l'étape suivante.",
   "meters.hint.electricity": "Compteur principal de l'électricité du foyer",

@@ -74,6 +74,7 @@
   "household.pool_hint": "Pompa ed eventuale riscaldamento in stagione",
   "household.cooling_hint": "Raffresca d'estate",
   "household.err_pv": "Inserisci la potenza dell'impianto fotovoltaico – oppure disattiva l'opzione.",
+  "household.err_pv_orientation": "Scegli l'orientamento dell'impianto fotovoltaico.",
   "meters.title": "Quali contatori ci sono?",
   "meters.lead": "È preselezionato ciò che corrisponde alle tue risposte. Puoi inserire subito la lettura di oggi – le letture delle bollette precedenti arrivano al passo successivo.",
   "meters.hint.electricity": "Contatore principale dell'elettricità di casa",

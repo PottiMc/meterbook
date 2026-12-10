@@ -74,6 +74,7 @@
   "household.pool_hint": "Pump and possibly heating during the season",
   "household.cooling_hint": "Cools in summer",
   "household.err_pv": "Please enter the power of the PV system – or switch it off.",
+  "household.err_pv_orientation": "Please choose the orientation of the PV system.",
   "meters.title": "Which meters are there?",
   "meters.lead": "What fits your answers is preselected. You can enter today's reading right away – readings from earlier bills come in the next step.",
   "meters.hint.electricity": "Main meter for the household electricity",

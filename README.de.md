@@ -148,7 +148,7 @@ Token) oder keine. In den Einstellungen eines Zählers wählst du den Sensor, de
   des laufenden Jahres, Hochrechnung fürs Jahr, Abschlagssaldo und empfohlener Abschlag als
   `sensor.meterbook_…`, dazu `sensor.meterbook_<objekt>_review` mit der Zahl der Werte in der
   Prüfliste.
-- **Gemessene Verbraucher:** Ein Verbraucher im Haushaltsmodell (z. B. Wallbox oder Sauna) kann
+- **Gemessene Verbraucher:** Ein Verbraucher im Haushaltsmodell (z. B. die Wallbox beim E-Auto oder die Sauna) kann
   einen Energiesensor nennen. Meterbook liest dann alle sechs Stunden dessen Tageswerte aus der
   Langzeitstatistik von Home Assistant und nutzt sie statt der Schätzung.
 - **Außentemperatur:** Optional ersetzt der eigene Außenfühler aus der Langzeitstatistik die

@@ -122,6 +122,9 @@ class EvIn(Validity):
     losses: float = Field(0.1, ge=0, le=0.5)
     charging_days: str = Field("daily", description="daily | weekdays | weekends")
     pv_surplus: bool = False
+    ha_entity: str | None = Field(None, max_length=200,
+                                  description="Home Assistant sensor of the wallbox (cumulative kWh): the energy "
+                                              "charged at home; its daily values replace the estimate")
 
 
 class CoolingIn(Validity):
@@ -221,6 +224,13 @@ def _validate(setup: SetupV2) -> None:
         for item in group:
             if item.since and item.until and item.until < item.since:
                 raise HTTPException(422, Msg("household.until_before_since", "“until” is before “since”"))
+    seen: set[str] = set()
+    for item in [*setup.ev, *setup.other]:  # one sensor counted for two consumers would count twice
+        entity = (item.ha_entity or "").strip()
+        if entity and entity in seen:
+            raise HTTPException(422, Msg("household.sensor_twice", f"Sensor {entity} is linked to two consumers",
+                                         entity_id=entity))
+        seen.add(entity)
 
 
 class MeterImpact(BaseModel):
