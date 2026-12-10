@@ -1,5 +1,5 @@
 name: Meterbook
-version: "0.7.0"
+version: "0.8.0"
 slug: meterbook
 description: Meter readings, contracts and costs in one place – with forecasts, sensors and energy statistics for Home Assistant
 url: https://github.com/PottiMc/meterbook

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.8.0
+
+- Overview of new meters: when every meter with a tariff was set up this year, the cost card shows
+  the estimate for a whole year ("Energy costs per year ≈ 1,011 €"), split between the meters.
+  Before, a meter set up on 10 December showed "0 € energy costs so far in 2026" next to a year bar
+  at 94 %. The greeting says since when the meters are recorded. With new meters among older ones,
+  "so far" is now "recorded", and new meters count from their first reading.
+- Meters without a tariff are named under the cost card ("No tariff, not included: …") with a
+  link to add one, instead of being left out silently.
+- E-car: the energy counter of the wallbox in Home Assistant (kWh) can be linked under
+  Household → E-mobility. Its daily values replace the mileage estimate. A sensor can only be
+  linked to one consumer, so it never counts twice.
+- Setup assistant: with a PV system, its orientation has to be chosen.
+- Faster start: Home Assistant shows the app as running about 3 seconds after a start instead of
+  after a minute.
+
 ## 0.7.0
 
 Home Assistant now calls add-ons "apps"; Meterbook does so too.
