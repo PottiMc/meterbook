@@ -1,8 +1,9 @@
 # Tests on every push and pull request; for a release tag (v<version>) also the images:
 #   ghcr.io/<owner>/meterbook-amd64:<version>, …-aarch64:<version>   Home Assistant add-on
 #   ghcr.io/<owner>/meterbook:<version> and :latest                    standalone (both platforms)
-# Release: set the same version in homeassistant/meterbook/config.yaml and
-# backend/src/meterbook/__init__.py, push, then tag: git tag v0.5.0 && git push origin v0.5.0
+# Release: add the version to homeassistant/meterbook/CHANGELOG.md, set the same version in
+# homeassistant/meterbook/config.yaml and backend/src/meterbook/__init__.py, push, then tag:
+# git tag v0.5.0 && git push origin v0.5.0
 name: Tests and images
 
 on:

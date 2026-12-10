@@ -1,0 +1,28 @@
+# Changelog
+
+## 0.6.0
+
+- Country of a property: sets tax rate defaults, units, number and date formats, °C or °F and the
+  name of the supply point ID (market location, EAN, MPAN, POD, CUPS …). Profiles for DE, AT, CH,
+  FR, BE, NL, LU, GB, IE, IT, ES, PT, PL, CZ, DK, SE, NO, FI, US, CA and AU.
+- Contract form shows the fields that are usual in the country; "show all fields" reveals the rest.
+- New in contracts: price units (MWh, MJ, therm, per meter unit, gallons, ccf), standing charge per
+  day, power charge per kW, recurring yearly credit, tiered prices, up to six time-of-use rates,
+  waste water by share, as a fixed amount or included, net metering for feed-in.
+- Reading reminders in all interface languages.
+- New interface language: Dutch.
+- Fix: new gas meters start with a sensible energy factor instead of 1.
+- The first start of this version backs up the database and adds new columns.
+
+## 0.5.1
+
+- Water contracts can have a separate waste water advance with its own schedule.
+- Consumption per person in the meter analysis.
+- Water contract form regrouped into drinking water, waste water and advances.
+
+## 0.5.0
+
+- Reading reminders per meter, as Home Assistant notification or calendar file (ICS).
+- Full backup as JSON (export and restore).
+- Daily consumption and costs as long-term statistics for the Home Assistant energy dashboard.
+- Prebuilt add-on images (amd64, aarch64).
