@@ -19,6 +19,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .. import context, models
+from ..instance import display_name, ha_prefix
 from ..domain.formula import FormulaError
 from ..domain.model import Direction
 from ..domain.periods import Period
@@ -62,8 +63,8 @@ def sensors_for_property(session: Session, property_id: int, today: date | None 
             stats = ctx.statistics(m.key)
         except FormulaError:
             continue
-        base = f"sensor.meterbook_{slug(m.name)}_{m.key}"
-        common = {"meterbook_meter_id": int(m.key), "attribution": "Meterbook"}
+        base = f"sensor.{ha_prefix()}_{slug(m.name)}_{m.key}"
+        common = {"meterbook_meter_id": int(m.key), "attribution": display_name()}
         if not m.formula and m.readings:
             last = max(m.readings, key=lambda r: r.at)
             attrs = common | {
@@ -114,9 +115,9 @@ def sensors_for_property(session: Session, property_id: int, today: date | None 
         .join(models.Meter)
         .where(models.Meter.property_id == property_id, models.Reading.status == "review")
     )
-    out.append((f"sensor.meterbook_{slug(prop.title if prop else '', 'property')}_review", review or 0,
-                {"friendly_name": "Meterbook review", "unit_of_measurement": "values",
-                 "icon": "mdi:clipboard-check-outline", "attribution": "Meterbook"}))
+    out.append((f"sensor.{ha_prefix()}_{slug(prop.title if prop else '', 'property')}_review", review or 0,
+                {"friendly_name": f"{display_name()} review", "unit_of_measurement": "values",
+                 "icon": "mdi:clipboard-check-outline", "attribution": display_name()}))
     return out
 
 

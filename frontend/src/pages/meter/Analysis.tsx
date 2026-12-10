@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useHeatmap, useMeterModel, useMeters, useSetup, useStatistics, useWeather } from "../../api/hooks";
-import { PERIODS, type BucketException, type BucketOut, type HeatmapOut, type MeterOut, type Period, type StatisticsOut, type WeatherPoint } from "../../api/types";
+import { PERIODS, type BucketException, type BucketOut, type HeatmapOut, type MeterOut, type Period, type StatisticsOut, type WeatherPoint, type YearEstimateOut } from "../../api/types";
 import { ConsumerBreakdown } from "../../components/ConsumerBreakdown";
 import { Heatmap } from "../../components/Heatmap";
 import { Icon } from "../../components/Icon";
@@ -62,6 +62,15 @@ const measuredDays = (b: BucketOut) => (b.data_start && b.data_end ? daysInclusi
 const bucketLabel = (b: BucketOut) => tField(b.label, b.label_code, b.label_params);
 /** Contract name (contract periods) or the label. */
 const bucketName = (b: BucketOut) => b.name ?? bucketLabel(b);
+
+/** First day the bucket's numbers cover: later than its start if the readings begin inside it. */
+const coveredFrom = (b: BucketOut | undefined): string | null =>
+  b?.covered_from && b.covered_from > b.start ? b.covered_from : null;
+/** " · from 10.12." for a bucket whose readings begin inside it (the rest is not counted). */
+function sinceSuffix(b: BucketOut | undefined): string {
+  const from = coveredFrom(b);
+  return from ? ` · ${t("meter.analysis.since", { date: fmtDayMonth(from) })}` : "";
+}
 
 /** Readable bucket name: "November 2026" for months, the contract name, else the backend label. */
 function bucketTitle(b: BucketOut, period: Period): string {
@@ -318,10 +327,7 @@ function ModelCard({ meter, unit, projected }: { meter: MeterOut; unit: string; 
       <p className="model-quality small">
         <Icon name="checkCircle" size={16} />
         <span>
-          {qualityText(m)}
-          {m.mae !== null && m.days >= 14
-            ? ` · ${t("meter.analysis.model_mae", { value: `${fmtNumber(m.mae, m.mae >= 10 ? 0 : 2)} ${unit}`.trim() })}`
-            : ""}
+          {qualityText(m, unit)}
         </span>
       </p>
       {sentences.length > 0 && (
@@ -556,7 +562,10 @@ function Tiles({ b, currency, feedIn, hideAdvances, today }: { b: BucketOut; cur
           {hasForecast(b) ? "≈ " : ""}
           {fmtMoney0(b.projected_costs, currency)}
         </span>
-        <span className="tile2-sub">{bucketName(b)}</span>
+        <span className="tile2-sub">
+          {bucketName(b)}
+          {sinceSuffix(b)}
+        </span>
       </div>
     </div>
   );
@@ -607,8 +616,29 @@ function averageBasis(b: BucketOut): { consumption: number; costs: number; days:
   return { consumption: b.consumption, costs: b.costs.total, days: daysInclusive(b.data_start, b.data_end) };
 }
 
-function Breakdown({ b, unit, currency, feedIn, noCosts, billedViaParent }: { b: BucketOut; unit: string; currency: string; feedIn: boolean; noCosts: boolean; billedViaParent: string | null }) {
+function Breakdown({
+  b,
+  unit,
+  currency,
+  feedIn,
+  noCosts,
+  billedViaParent,
+  yearEstimate,
+  today,
+}: {
+  b: BucketOut;
+  unit: string;
+  currency: string;
+  feedIn: boolean;
+  noCosts: boolean;
+  billedViaParent: string | null;
+  yearEstimate: YearEstimateOut | null;
+  today: string;
+}) {
   const forecast = hasForecast(b);
+  const from = coveredFrom(b);
+  // the running bucket covers only the time since the first reading: add the estimate for a whole year
+  const est = from && yearEstimate && b.end >= today ? yearEstimate : null;
   const lines = noCosts ? [] : costLines(b, feedIn);
   const max = Math.max(0.01, ...lines.map((l) => Math.abs(l.value)));
   const basis = averageBasis(b);
@@ -628,7 +658,7 @@ function Breakdown({ b, unit, currency, feedIn, noCosts, billedViaParent }: { b:
               {t("meter.analysis.bd.title", { what: noCosts ? "consumption" : feedIn ? "feed_in" : "costs", name: bucketName(b) })}
             </h2>
             <p className="muted small">
-              {fmtDate(b.start)} – {fmtDate(b.end)}
+              {fmtDate(from ?? b.start)} – {fmtDate(b.end)}
               {forecast ? ` · ${t("meter.analysis.bd.projected")}` : ""}
             </p>
           </div>
@@ -641,6 +671,23 @@ function Breakdown({ b, unit, currency, feedIn, noCosts, billedViaParent }: { b:
         </p>
       )}
       <ExceptionNote items={b.exceptions} />
+      {est && from && (
+        <p className="note">
+          <Icon name="forecast" size={16} />
+          <span>
+            {rich(
+              t("meter.analysis.bd.year_estimate", {
+                amount: `${fmtAmount(est.consumption)} ${unit}`.trim(),
+                hasCosts: !noCosts && est.costs !== null ? "yes" : "no",
+                costs: fmtMoney0(est.costs ?? 0, currency),
+                low: fmtAmount(est.low),
+                high: fmtAmount(est.high),
+                from: fmtDate(from),
+              }),
+            )}
+          </span>
+        </p>
+      )}
       <ul className="bd-lines">
         <li className="bd-usage">
           <span className="bd-label">
@@ -1197,7 +1244,7 @@ export function Analysis({ meter, currency }: { meter: MeterOut; currency: strin
     const pTotal = monthTotal(p);
     detail = (
       <DetailRow
-        title={fmtMonthYear(`${selYear}-${pad2(selMonth + 1)}`)}
+        title={`${fmtMonthYear(`${selYear}-${pad2(selMonth + 1)}`)}${sinceSuffix(buckets.find((b) => b.start === `${selYear}-${pad2(selMonth + 1)}-01`))}`}
         value={cTotal === null ? t("common.no_data") : `${c && c.forecast > 0 ? "≈ " : ""}${fmtV(cTotal)} ${unit}`}
         costs={c && c.costs !== null && !noCosts ? fmtMoney0(c.costs, currency) : null}
         compareLabel={t("meter.analysis.prev_year")}
@@ -1226,7 +1273,7 @@ export function Analysis({ meter, currency }: { meter: MeterOut; currency: strin
     const v = fc ? selBucket.projected_consumption : selBucket.consumption;
     detail = (
       <DetailRow
-        title={bucketTitle(selBucket, period)}
+        title={`${bucketTitle(selBucket, period)}${sinceSuffix(selBucket)}`}
         value={`${fc ? "≈ " : ""}${fmtV(v)} ${unit}`}
         costs={noCosts ? null : fmtMoney0(selBucket.projected_costs, currency)}
         compareLabel={period === "year" ? t("meter.analysis.prev_year") : t("meter.analysis.before")}
@@ -1385,7 +1432,7 @@ export function Analysis({ meter, currency }: { meter: MeterOut; currency: strin
 
         {focus && !noCosts && <h2 className="group-title">{t("meter.analysis.group.money")}</h2>}
         {focus && !noCosts && <Tiles b={focus} currency={currency} feedIn={feedIn} hideAdvances={!!meter.formula} today={today} />}
-        {focus && (ratio ? <RatioCard b={focus} unit={unit} /> : <Breakdown b={focus} unit={unit} currency={currency} feedIn={feedIn} noCosts={noCosts} billedViaParent={billedViaParent} />)}
+        {focus && (ratio ? <RatioCard b={focus} unit={unit} /> : <Breakdown b={focus} unit={unit} currency={currency} feedIn={feedIn} noCosts={noCosts} billedViaParent={billedViaParent} yearEstimate={yearStats.data?.year_estimate ?? null} today={today} />)}
         {/* hold the place of tiles and breakdown while they load (no jump of what follows) */}
         {!focus && (yearStats.isLoading || stats.isLoading) && (
           <div className="card pad analysis-placeholder">

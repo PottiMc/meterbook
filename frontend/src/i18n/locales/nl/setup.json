@@ -50,6 +50,8 @@
   "welcome.target_new": "Nieuw object aanmaken",
   "welcome.target_new_hint": "Bijvoorbeeld een tweede appartement of een vakantiehuis.",
   "welcome.import": "Heb je al gegevens uit de app EHW+ of een spreadsheet? <link>Importeer die eerst</link> – de rest kun je daarna hier aanvullen.",
+  "welcome.restore_title": "Meterbook al ergens anders gebruikt?",
+  "welcome.restore_text": "Neem alles over uit een back-up, bijv. van de gewone naar de bèta-add-on: daar onder <b>Meer → Back-up</b> „JSON downloaden”, dan hier het bestand kiezen. Meters, meterstanden, contracten en huishouden zijn daarna terug.",
   "welcome.start": "Aan de slag",
   "property.title_edit": "Jouw object",
   "property.title_new": "Wat stel je in?",

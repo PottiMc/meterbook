@@ -50,6 +50,8 @@
   "welcome.target_new": "Opprett en ny bolig",
   "welcome.target_new_hint": "For eksempel en ekstra leilighet eller en hytte.",
   "welcome.import": "Har du allerede data fra appen EHW+ eller et regneark? <link>Importer dem først</link> – resten kan du fylle ut her etterpå.",
+  "welcome.restore_title": "Brukt Meterbook et annet sted?",
+  "welcome.restore_text": "Hent alt fra en sikkerhetskopi, f.eks. fra det vanlige til beta-tillegget: der under <b>Mer → Sikkerhetskopier</b> «Last ned JSON», og velg filen her. Målere, avlesninger, avtaler og husholdning er tilbake etterpå.",
   "welcome.start": "Sett i gang",
   "property.title_edit": "Din bolig",
   "property.title_new": "Hva setter du opp?",

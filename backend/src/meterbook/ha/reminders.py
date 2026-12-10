@@ -22,6 +22,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .. import models
+from ..instance import ha_prefix
 from ..domain import reminder_dates
 from .. import reminder_texts
 from ..messages import Msg, of_exception
@@ -177,7 +178,7 @@ def parse_target(target: str) -> tuple[str, str] | None:
 
 
 def tag(property_id: int) -> str:
-    return f"meterbook_reminder_{property_id}"
+    return f"{ha_prefix()}_reminder_{property_id}"
 
 
 def _is_mobile_app(parsed: tuple[str, str] | None) -> bool:
@@ -291,6 +292,6 @@ def send_test(session: Session, client: HAClient, prop: models.Property, today: 
         title = f"{TEXTS[lang]['test_title']} · {title}"
     else:
         title, text = TEXTS[lang]["test_title"], TEXTS[lang]["test_none"]
-    channel, errors = send(client, settings.get(session, "reminder_target"), f"meterbook_test_{prop.id}",
+    channel, errors = send(client, settings.get(session, "reminder_target"), f"{ha_prefix()}_test_{prop.id}",
                            title, text, link(session), lang)
     return channel, errors, due

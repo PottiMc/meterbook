@@ -12,6 +12,8 @@
   "list.empty": "Ingen säkerhetskopia ännu.",
   "restore": "Återställ",
   "restore_confirm": "Ersätt alla data",
+  "restore_file.button": "Hämta från säkerhetskopia",
+  "restore_file.confirm": "Hämta ”{name}”? Det ersätter all data i den här installationen. Nuvarande läge säkerhetskopieras först.",
   "restore_hint": "Återställning ersätter alla data med säkerhetskopians tillstånd. Det aktuella tillståndet säkerhetskopieras först.",
   "restoring": "Återställer säkerhetskopia …",
   "restored": "Tillståndet från {date} har återställts. Det tidigare tillståndet finns kvar som säkerhetskopian ”{name}”.",

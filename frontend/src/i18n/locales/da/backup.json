@@ -12,6 +12,8 @@
   "list.empty": "Ingen sikkerhedskopi endnu.",
   "restore": "Gendan",
   "restore_confirm": "Erstat alle data",
+  "restore_file.button": "Overtag fra sikkerhedskopi",
+  "restore_file.confirm": "Overtag „{name}“? Det erstatter alle data i denne installation. Den nuværende tilstand sikkerhedskopieres først.",
   "restore_hint": "Gendannelse erstatter alle data med sikkerhedskopiens tilstand. Den aktuelle tilstand sikkerhedskopieres først.",
   "restoring": "Gendanner sikkerhedskopi …",
   "restored": "Tilstanden fra {date} er gendannet. Den tidligere tilstand er gemt som sikkerhedskopien “{name}”.",

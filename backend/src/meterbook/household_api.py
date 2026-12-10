@@ -503,6 +503,7 @@ class MeterModelDetail(BaseModel):
     days: int
     r2: float | None
     mae: float | None
+    mean_per_day: float | None = None  # measured mean per day of the fitted periods (scale of mae)
     rest_per_day: float | None
     factors: list[ConsumerFactor]
     breakdown_year: list[dict]
@@ -533,6 +534,7 @@ def meter_model(meter_id: int, session: Session = Depends(get_session)):
         meter_id=meter_id, method=stats.forecast_method, role=stats.model_role,
         days=cal.days if cal else 0, r2=round(cal.r2, 3) if cal and cal.r2 is not None else None,
         mae=round(cal.mae, 3) if cal and cal.mae is not None else None,
+        mean_per_day=round(cal.mean_actual, 3) if cal and cal.mean_actual is not None else None,
         rest_per_day=round(cal.rest, 3) if cal else None,
         factors=[ConsumerFactor(key=k, label=(label := _label(names, k, stats.model_role)), **fields("label", label),
                                 factor=round(v, 3))

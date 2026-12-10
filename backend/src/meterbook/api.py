@@ -39,6 +39,7 @@ from .schemas import (
     ReadingBatchIn,
     ReadingBatchResult,
     WeatherModelOut,
+    YearEstimateOut,
     BucketException,
     BucketOut,
     ExceptionIn,
@@ -292,6 +293,9 @@ def property_overview(property_id: int, session: Session = Depends(get_session))
                 covered_from=b.covered_from,
                 previous_consumption_full=_r(b.previous_consumption_full, 4),
                 previous_costs_full=_r(b.previous_costs_full, 2),
+                # readings begin this year: the year's projection covers only the time since then
+                year_estimate=_year_estimate_out(stats)
+                if b.covered_from is not None and b.covered_from > b.start else None,
             )
         )
     return out
@@ -1038,6 +1042,20 @@ def _bucket_out(b: Bucket, exceptions: list[models.ExceptionPeriod] | None = Non
     )
 
 
+def _year_estimate_out(stats: MeterStatistics) -> YearEstimateOut | None:
+    est = stats.year_estimate()
+    if est is None:
+        return None
+    return YearEstimateOut(
+        start=est.start,
+        end=est.end,
+        consumption=round(est.consumption, 4),
+        low=round(est.low, 4),
+        high=round(est.high, 4),
+        costs=round(est.costs.total, 2) if stats.contracts else None,
+    )
+
+
 def _model_out(model) -> WeatherModelOut | None:
     if model is None:
         return None
@@ -1096,6 +1114,7 @@ def meter_statistics(
         temperature_reason=stats.sensitive_reason,
         **fields("temperature_reason", stats.sensitive_reason),
         weather_model=_model_out(stats.weather_model),
+        year_estimate=_year_estimate_out(stats),
         buckets=[_bucket_out(b, exceptions) for b in stats.buckets(period, start, end)],
     )
 

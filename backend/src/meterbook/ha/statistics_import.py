@@ -20,6 +20,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy.orm import Session
 
 from .. import context, models
+from ..instance import display_name, ha_prefix
 from ..domain.formula import FormulaError
 from ..messages import Msg, of_exception
 from . import settings
@@ -28,7 +29,7 @@ from .units import _normalize
 
 log = logging.getLogger("meterbook.ha")
 
-SOURCE = "meterbook"
+# statistics source: "meterbook", or "meterbook_beta" for the beta instance (see meterbook.instance)
 CHUNK = 2000  # rows per command (years of daily rows in a few messages)
 
 # Home Assistant's spelling and unit class of the meter units (others go without unit class)
@@ -59,7 +60,7 @@ class ImportResult:
 
 
 def statistic_id(meter_id: int, what: str) -> str:
-    return f"{SOURCE}:meter_{meter_id}_{what}"
+    return f"{ha_prefix()}:meter_{meter_id}_{what}"
 
 
 def series_for_property(session: Session, property_id: int, today: date) -> list[StatisticSeries]:
@@ -83,18 +84,18 @@ def series_for_property(session: Session, property_id: int, today: date) -> list
             days[day] = stats.series.values.get(day, 0.0)
             day += timedelta(days=1)
         meter_id = int(m.key)
-        out.append(StatisticSeries(statistic_id(meter_id, "consumption"), f"{m.name} (Meterbook)", unit, unit_class,
+        out.append(StatisticSeries(statistic_id(meter_id, "consumption"), f"{m.name} ({display_name()})", unit, unit_class,
                                    days, meter_id))
         if m.costs_enabled:
             costs = {d: v for d, v in stats.daily_costs().items() if d <= last}
             if costs:
-                out.append(StatisticSeries(statistic_id(meter_id, "costs"), f"{m.name} costs (Meterbook)", currency,
+                out.append(StatisticSeries(statistic_id(meter_id, "costs"), f"{m.name} costs ({display_name()})", currency,
                                            None, costs, meter_id))
     return out
 
 
 def metadata(series: StatisticSeries, legacy: bool = False) -> dict:
-    meta = {"source": SOURCE, "statistic_id": series.statistic_id, "name": series.name,
+    meta = {"source": ha_prefix(), "statistic_id": series.statistic_id, "name": series.name,
             "unit_of_measurement": series.unit, "has_sum": True}
     if legacy:  # Home Assistant before 2025.4
         meta["has_mean"] = False

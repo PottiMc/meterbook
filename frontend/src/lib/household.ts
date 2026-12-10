@@ -664,10 +664,17 @@ export function factorSentence(f: LabelledItem & { factor: number }, setup: Setu
   }
 }
 
-/** "The model explains 92 % of the variation · from 731 days" */
-export function qualityText(m: { r2: number | null; days: number }): string {
-  if (m.days < 14 || m.r2 === null) return t("household.quality.too_few");
-  const share = Math.max(0, Math.round(m.r2 * 100));
-  const params = { pct: fmtPercent(share, 0), days: m.days };
-  return share >= 50 ? t("household.quality.good", params) : t("household.quality.poor", params);
+/** Accuracy of the daily forecast in % (100 − mean deviation per day relative to the mean day), or null. */
+export function forecastAccuracy(m: { mae: number | null; mean_per_day?: number | null }): number | null {
+  if (m.mae === null || !m.mean_per_day || m.mean_per_day <= 0) return null;
+  return Math.max(0, Math.min(100, Math.round((1 - m.mae / m.mean_per_day) * 100)));
+}
+
+/** "Forecast accuracy 80 % · about 1.8 kWh difference per day" */
+export function qualityText(m: { mae: number | null; mean_per_day?: number | null; days: number }, unit: string): string {
+  if (m.days < 14 || m.mae === null) return t("household.quality.too_few");
+  const value = `${fmtNumber(m.mae, m.mae >= 10 ? 0 : 1)} ${unit}`.trim();
+  const pct = forecastAccuracy(m);
+  if (pct === null) return t("household.quality.difference", { value });
+  return t(pct >= 60 ? "household.quality.accuracy" : "household.quality.accuracy_low", { pct: fmtPercent(pct, 0), value });
 }

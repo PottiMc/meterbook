@@ -23,6 +23,7 @@ import {
   type Choice,
 } from "../../lib/household";
 import { CountryCurrencyFields } from "../../components/CountryCurrencyFields";
+import { RestoreFromFile } from "../../components/RestoreFromFile";
 import { fromForm, OBJECT_TYPES, objectTypeLabel, toForm, type PropertyForm } from "../../lib/propertyForm";
 import { FormContext, Group, NumField, OptionCards, SelectField } from "../household/form";
 import { rich } from "../meter/rich";
@@ -90,6 +91,13 @@ export function StartStep({
           <span>{rich(t("setup.welcome.import"), { link: (c) => <Link to="/import">{c}</Link> })}</span>
         </p>
       )}
+
+      {/* moving from another installation (e.g. stable → beta add-on): take everything over at once */}
+      <section className="card pad wiz-restore">
+        <strong>{t("setup.welcome.restore_title")}</strong>
+        <p className="muted small">{rich(t("setup.welcome.restore_text"))}</p>
+        <RestoreFromFile replaces={current !== undefined} />
+      </section>
 
       <StepActions onSkip={onLater} skipLabel={t("setup.later")} submitLabel={t("setup.welcome.start")} />
     </form>

@@ -1420,3 +1420,17 @@ dialog.sheet::backdrop {
 .nav-row-text > span {
   overflow-wrap: anywhere;
 }
+
+/* take over a backup in one step (setup assistant, welcome screen) */
+.restore-file {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+.restore-file .alert .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}

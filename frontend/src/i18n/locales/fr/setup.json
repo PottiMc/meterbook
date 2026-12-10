@@ -50,6 +50,8 @@
   "welcome.target_new": "Créer un nouveau logement",
   "welcome.target_new_hint": "Par exemple un deuxième appartement ou une maison de vacances.",
   "welcome.import": "Tu as déjà des données de l'app EHW+ ou d'un tableur ? <link>Importe-les d'abord</link> – tu pourras compléter le reste ici ensuite.",
+  "welcome.restore_title": "Vous utilisez déjà Meterbook ailleurs ?",
+  "welcome.restore_text": "Reprenez tout d’une sauvegarde, p. ex. du module normal au module bêta : là-bas sous <b>Plus → Sauvegardes</b>, « Télécharger le JSON », puis choisissez le fichier ici. Compteurs, relevés, contrats et foyer sont ensuite de retour.",
   "welcome.start": "C'est parti",
   "property.title_edit": "Ton logement",
   "property.title_new": "Que configures-tu ?",

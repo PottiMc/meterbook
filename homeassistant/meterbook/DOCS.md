@@ -5,6 +5,12 @@ It opens in the Home Assistant sidebar.
 
 German documentation: [README.de.md](https://github.com/PottiMc/meterbook/blob/main/README.de.md).
 
+## Beta channel
+
+This is the add-on of the beta channel when it is called "Meterbook Beta": a test version with its
+own data, whose sensors and statistics are named `meterbook_beta_…`. It can run next to the stable
+add-on. Details: [release channels](https://github.com/PottiMc/meterbook/blob/beta/docs/release-channels.md).
+
 ## Getting started
 
 Start the add-on and open **Meterbook** in the sidebar. A setup assistant asks for the property,
@@ -53,7 +59,9 @@ its own. There you can also upload a database file, e.g. from a former installat
 Assistant, and restore it.
 
 **Export as JSON** saves all data in one readable file (without a token entered by hand). Uploaded
-under **More → Backups**, it can be restored like a database backup.
+under **More → Backups**, it can be restored like a database backup. In a new installation the
+first page of the setup assistant takes such a file over in one step (**Take over from a
+backup**), e.g. when moving from the stable to the beta add-on.
 
 At every start the database is checked. If it is damaged, Meterbook moves it aside
 (`meterbook-damaged-<time>.sqlite`), restores the newest sound backup and shows a notice in the app.

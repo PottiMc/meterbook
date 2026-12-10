@@ -166,6 +166,26 @@ class Bucket:
                                  self.waste_water_advance_period_months)
 
 
+YEAR_ESTIMATE_DAYS = 365
+
+
+@dataclass
+class YearEstimate:
+    """Forecast for the 365 days after the last reading: what a whole year will roughly cost.
+
+    Only for meters with less than a year of readings. Their calendar-year projection covers only
+    the time since the first reading (from 10.12. it is just the rest of December), which is no
+    answer to "how much does this meter use in a year?".
+    """
+
+    start: date
+    end: date
+    consumption: float
+    low: float
+    high: float
+    costs: DayCost
+
+
 class EstimateForecaster:
     """First estimate from the household setup while there is (almost) no history."""
 
@@ -266,6 +286,7 @@ def _fit_with_pv(hh: Household, scenarios: WeatherScenarios, excluded: set[date]
     if quality.days >= MIN_DAYS:
         # the quality of the grid draw (stage 2), not of the estimated load
         calibration.r2, calibration.mae, calibration.sigma = quality.r2, quality.mae, quality.sigma
+        calibration.mean_actual = quality.mean_actual
         calibration.persistence, calibration.persistence_long = quality.persistence, quality.persistence_long
     calibration.days = max(calibration.days, quality.days)
     return calibration, pv_fit
@@ -688,6 +709,29 @@ class MeterStatistics:
                 b.previous_weather_adjusted = prev_adj
                 if prev_adj:
                     b.weather_adjusted_change_pct = (b.weather_adjusted / prev_adj - 1) * 100
+
+    def year_estimate(self) -> YearEstimate | None:
+        """Forecast for the next 365 days, while the readings span less than a year (else None).
+
+        Kept like the buckets, since the statistics object is cached across requests.
+        """
+        memo = self.__dict__.setdefault("_year_estimate_memo", {})
+        if "value" not in memo:
+            memo["value"] = self._year_estimate()
+        return memo["value"]
+
+    def _year_estimate(self) -> YearEstimate | None:
+        if self.is_ratio or not self.forecast_enabled or self.first is None or self.last is None:
+            return None
+        if self.first <= self.today - timedelta(days=YEAR_ESTIMATE_DAYS):
+            return None
+        start = self.last + timedelta(days=1)
+        end = self.last + timedelta(days=YEAR_ESTIMATE_DAYS)
+        expected, low, high = self.forecaster.range(start, end)
+        if not expected:
+            return None
+        return YearEstimate(start=start, end=end, consumption=sum(expected.values()), low=low, high=high,
+                            costs=self._costs(expected, start, end))
 
     def buckets(self, period: Period, start: date | None = None, end: date | None = None) -> list[Bucket]:
         """Buckets of the period; kept, since the statistics object is cached across requests

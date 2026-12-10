@@ -220,6 +220,17 @@ def test_push_publishes_sensors(client, ha):
     assert ha.pushed["sensor.meterbook_haus_review"]["state"] == 0
 
 
+def test_beta_instance_pushes_its_own_sensors(client, ha, monkeypatch):
+    """The beta add-on (METERBOOK_INSTANCE=beta) does not overwrite the stable add-on's sensors."""
+    monkeypatch.setenv("METERBOOK_INSTANCE", "beta")
+    prop, meter = setup_water(client, ha, [(at(21, 19), "104050")])
+    out = client.post("/api/ha/push").json()
+    assert out["errors"] == []
+    assert f"sensor.meterbook_beta_wasser_{meter}_reading" in ha.pushed
+    assert ha.pushed["sensor.meterbook_beta_haus_review"]["attributes"]["attribution"] == "Meterbook Beta"
+    assert not any(e.startswith("sensor.meterbook_wasser") for e in ha.pushed)
+
+
 def test_temperature_sensors_can_be_listed(client, ha):
     ha.add("sensor.aussen", "-0.4", "°C", device_class="temperature", state_class="measurement")
     ha.add("sensor.wasser", "1", "m³", device_class="water")

@@ -12,6 +12,8 @@
   "list.empty": "Ingen sikkerhetskopi ennå.",
   "restore": "Gjenopprett",
   "restore_confirm": "Erstatt alle data",
+  "restore_file.button": "Hent fra sikkerhetskopi",
+  "restore_file.confirm": "Hente «{name}»? Det erstatter alle data i denne installasjonen. Nåværende tilstand sikkerhetskopieres først.",
   "restore_hint": "Gjenoppretting erstatter alle data med tilstanden i sikkerhetskopien. Den nåværende tilstanden sikkerhetskopieres først.",
   "restoring": "Gjenoppretter sikkerhetskopi …",
   "restored": "Tilstanden fra {date} er gjenopprettet. Den forrige tilstanden er lagret som sikkerhetskopien «{name}».",

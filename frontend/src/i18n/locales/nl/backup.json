@@ -12,6 +12,8 @@
   "list.empty": "Nog geen back-up aanwezig.",
   "restore": "Terugzetten",
   "restore_confirm": "Alle gegevens vervangen",
+  "restore_file.button": "Overnemen uit back-up",
+  "restore_file.confirm": "„{name}” overnemen? Dit vervangt alle gegevens in deze installatie. De huidige stand wordt eerst geback-upt.",
   "restore_hint": "Terugzetten vervangt alle gegevens door de stand van de back-up. Van de huidige stand wordt eerst zelf een back-up gemaakt.",
   "restoring": "Back-up wordt teruggezet …",
   "restored": "Stand van {date} teruggezet. De vorige stand staat klaar als back-up “{name}”.",

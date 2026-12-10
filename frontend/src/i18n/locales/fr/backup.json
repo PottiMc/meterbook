@@ -12,6 +12,8 @@
   "list.empty": "Aucune sauvegarde pour l'instant.",
   "restore": "Restaurer",
   "restore_confirm": "Remplacer toutes les données",
+  "restore_file.button": "Reprendre d’une sauvegarde",
+  "restore_file.confirm": "Reprendre « {name} » ? Toutes les données de cette installation seront remplacées. L’état actuel est sauvegardé avant.",
   "restore_hint": "La restauration remplace toutes les données par l'état de la sauvegarde. L'état actuel est d'abord sauvegardé.",
   "restoring": "Restauration en cours …",
   "restored": "État du {date} restauré. L'état précédent est conservé comme sauvegarde « {name} ».",

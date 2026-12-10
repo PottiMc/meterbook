@@ -12,6 +12,8 @@
   "list.empty": "No backup yet.",
   "restore": "Restore",
   "restore_confirm": "Replace all data",
+  "restore_file.button": "Take over from a backup",
+  "restore_file.confirm": "Take over “{name}”? This replaces all data in this installation. The current state is backed up first.",
   "restore_hint": "Restoring replaces all data with the state of the backup. The current state is backed up first.",
   "restoring": "Restoring backup …",
   "restored": "State of {date} restored. The previous state is kept as backup “{name}”.",
