@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0-beta.2
+
+- New meters without older readings: "≈ … a year" on the overview is now an estimate for a whole
+  year (the next 12 months). Before, it was only the time from the first reading to 31 December, so
+  a meter set up on 10 December showed just the rest of December as its yearly consumption. That
+  part is now named as such: "≈ 769 kWh from 10.12. to year end".
+- Detail page: periods that begin with the first reading show their real span ("2026 · from
+  10.12.", "December 2026 · from 10.12.", "10.12.2026 – 31.12.2026"), and the costs card names the
+  estimate for a whole year with its range.
+
 ## 0.7.0-beta.1
 
 Beta channel: test version for beta testers, installed next to the stable add-on.

@@ -408,6 +408,17 @@ class WeatherModelOut(BaseModel):
     fitted_to: date
 
 
+class YearEstimateOut(BaseModel):
+    """Forecast for the 365 days after the last reading, for meters with less than a year of readings."""
+
+    start: date
+    end: date
+    consumption: float
+    low: float
+    high: float
+    costs: float | None = Field(None, description="Costs of the year; None without contract")
+
+
 class StatisticsOut(BaseModel):
     meter_id: int
     chain: list[int]
@@ -423,6 +434,8 @@ class StatisticsOut(BaseModel):
     temperature_reason_code: str | None = None
     temperature_reason_params: dict[str, Any] | None = None
     weather_model: WeatherModelOut | None = None
+    year_estimate: YearEstimateOut | None = Field(
+        None, description="Next 365 days while the readings span less than a year")
     buckets: list[BucketOut]
 
 
@@ -479,6 +492,8 @@ class OverviewMeterOut(BaseModel):
     covered_from: date | None = Field(None, description="First day with costs (see BucketOut.covered_from)")
     previous_consumption_full: float | None = Field(None, description="Consumption of the whole previous year")
     previous_costs_full: float | None = Field(None, description="Costs of the whole previous year")
+    year_estimate: YearEstimateOut | None = Field(
+        None, description="Next 365 days; only if the readings begin after 1 January of this year")
 
 
 class RoomIn(BaseModel):

@@ -380,6 +380,8 @@ export interface BucketOut {
   /** range of projected_costs from the forecast range (null without forecast) */
   projected_costs_low: number | null;
   projected_costs_high: number | null;
+  /** first day with costs (measured or forecast); after start if the readings begin inside the bucket */
+  covered_from?: ISODate | null;
   /** exception periods overlapping the bucket (their days are not learned from) */
   exceptions: BucketException[];
   /** mean outdoor temperature of the measured days (°C) */
@@ -427,6 +429,8 @@ export interface StatisticsOut {
   temperature_reason_code?: string | null;
   temperature_reason_params?: Record<string, unknown> | null;
   weather_model?: WeatherModelOut | null;
+  /** next 365 days while the readings span less than a year */
+  year_estimate?: YearEstimateOut | null;
   buckets: BucketOut[];
 }
 
@@ -488,6 +492,21 @@ export interface OverviewMeterOut {
   month_states?: (HeatmapState | string)[];
   /** 12 monthly values last year */
   months_previous?: (number | null)[];
+  /** first day with costs: after 1 January if the readings begin this year */
+  covered_from?: ISODate | null;
+  /** next 365 days; only if the readings begin this year (then the year's projection is only a part) */
+  year_estimate?: YearEstimateOut | null;
+}
+
+/** Forecast for the 365 days after the last reading, while the readings span less than a year. */
+export interface YearEstimateOut {
+  start: ISODate;
+  end: ISODate;
+  consumption: number;
+  low: number;
+  high: number;
+  /** null without contract */
+  costs: number | null;
 }
 
 export const EXCEPTION_KINDS = ["holiday", "damage", "other"] as const;

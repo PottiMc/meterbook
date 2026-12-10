@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useMeters, useOnboarding, useOnboardingMutation, useOverview } from "../api/hooks";
-import type { HeatmapYear, MeterOut, OverviewMeterOut } from "../api/types";
+import type { HeatmapYear, MeterOut, OverviewMeterOut, YearEstimateOut } from "../api/types";
 import { Icon, KindBadge } from "../components/Icon";
 import { ReadingSheet } from "../components/ReadingSheet";
 import { MiniBars, Sparkline } from "../components/Sparkline";
@@ -9,7 +9,7 @@ import { EmptyState, ErrorBox, Skeleton, TrendChip } from "../components/ui";
 import { useReviewCount } from "../components/Layout";
 import { rich } from "./meter/rich";
 import { averageMonth, compareChange, referenceFor, type Change } from "../lib/compare";
-import { daysInclusive, fmtAmount, fmtDate, fmtMoney0, fmtPercent, fmtRatio, fmtReading, fmtShortDateTime, fmtWeekdayDate, moneyIcon, todayISO, yearShare } from "../lib/format";
+import { daysInclusive, fmtAmount, fmtDate, fmtDayMonth, fmtMoney0, fmtPercent, fmtRatio, fmtReading, fmtShortDateTime, fmtWeekdayDate, moneyIcon, todayISO, yearShare } from "../lib/format";
 import { describeFormula, isRatioFormula } from "../lib/formula";
 import { isFeedIn, kindInfo, meterLook } from "../lib/kinds";
 import { useCurrentProperty } from "../lib/property";
@@ -30,19 +30,22 @@ interface Totals {
   advances: number;
   balance: number;
   hasCosts: boolean;
+  /** a meter's readings begin this year: its projection covers only the time since then */
+  partial: boolean;
   /** the meters behind the sums, largest projection first */
   parts: Part[];
 }
 
 /** Sums over meters that count on their own: no submeters, no virtual meters, no feed-in. */
 function totals(meters: MeterOut[], ov: Map<number, OverviewMeterOut>): Totals {
-  const sum: Totals = { costs: 0, projected: 0, advances: 0, balance: 0, hasCosts: false, parts: [] };
+  const sum: Totals = { costs: 0, projected: 0, advances: 0, balance: 0, hasCosts: false, partial: false, parts: [] };
   for (const m of meters) {
     const o = ov.get(m.id);
     if (!o || m.retired || m.parent_id !== null || m.formula || !m.costs_enabled || o.is_ratio || isFeedIn(m.kind)) continue;
     sum.costs += o.costs;
     sum.projected += o.projected_costs;
     if (o.projected_costs !== 0) sum.hasCosts = true;
+    if (partialYear(o)) sum.partial = true;
     if (o.projected_costs > 0) sum.parts.push({ meter: m, costs: o.costs, projected: o.projected_costs });
     if (o.advances_total > 0 && o.balance !== null) {
       sum.advances += o.advances_total;
@@ -63,7 +66,7 @@ function Hero({ sums, year, today, currency }: { sums: Totals; year: number; tod
         <div className="hero-main">
           <span className="hero-label">{t("overview.hero.title", { year })}</span>
           <span className="hero-value">
-            ≈ {fmtMoney0(sums.projected, currency)} <small>{t("common.per_year")}</small>
+            ≈ {fmtMoney0(sums.projected, currency)} {!sums.partial && <small>{t("common.per_year")}</small>}
           </span>
           <span className="hero-sub">
             {t("overview.hero.paid_so_far")} <strong>{fmtMoney0(sums.costs, currency)}</strong>
@@ -156,7 +159,13 @@ function Greeting({
     summary =
       sums.advances > 0
         ? rich(t(sums.balance >= 0 ? "overview.summary.refund" : "overview.summary.payment", { amount: fmtMoney0(Math.abs(sums.balance), currency) }))
-        : rich(t("overview.summary.costs", { costs: fmtMoney0(sums.costs, currency), projected: fmtMoney0(sums.projected, currency), year }));
+        : rich(
+            t(sums.partial ? "overview.summary.costs_partial" : "overview.summary.costs", {
+              costs: fmtMoney0(sums.costs, currency),
+              projected: fmtMoney0(sums.projected, currency),
+              year,
+            }),
+          );
   }
   const tone = sums && sums.advances > 0 ? (sums.balance >= 0 ? "good" : "bad") : "neutral";
   const readingDue = readingDays !== null && readingDays >= 45 && onRead !== null;
@@ -300,6 +309,16 @@ interface Verdict {
 }
 
 /**
+ * Readings that begin this year: the year's projection covers only the time since the first reading
+ * (set up on 10.12.: just the rest of December). "In a year" then shows the estimate for a whole
+ * year, and the projection is named with its span.
+ */
+function partialYear(o: OverviewMeterOut | undefined): { est: YearEstimateOut; from: string } | null {
+  if (!o?.year_estimate || !o.covered_from || o.covered_from <= `${o.year}-01-01`) return null;
+  return { est: o.year_estimate, from: o.covered_from };
+}
+
+/**
  * The one thing to know about a meter's money this year: do the advance payments cover it?
  * Without advances: feed-in revenue, the share of a parent meter, or the expected yearly costs.
  */
@@ -308,22 +327,32 @@ function verdict(meter: MeterOut, o: OverviewMeterOut | undefined, currency: str
   const ratio = o.is_ratio || isRatioFormula(meter.formula);
   if (ratio) return { tone: "neutral", icon: "layers", text: t("overview.verdict.ratio", { value: `${fmtRatio(o.projected_consumption)}${meter.unit ? ` ${meter.unit}` : ""}` }) };
   const costs = meter.costs_enabled && (o.costs !== 0 || o.projected_costs !== 0);
+  const amount = (v: number) => `${fmtAmount(v)} ${meter.unit}`.trim();
+  const part = partialYear(o);
+  const yearAmount = part ? part.est.consumption : o.projected_consumption;
+  const yearCosts = part && part.est.costs !== null ? part.est.costs : o.projected_costs;
+  const rest = (value: string) => (part ? t("overview.verdict.rest_of_year", { amount: value, from: fmtDayMonth(part.from) }) : undefined);
   if (isFeedIn(meter.kind)) {
     return costs
       ? {
           tone: "good",
           icon: "wallet",
-          text: t("overview.verdict.feed_in_revenue", { amount: fmtMoney0(o.projected_costs, currency) }),
-          extra: t("overview.verdict.amount_per_year", { amount: `${fmtAmount(o.projected_consumption)} ${meter.unit}`.trim() }),
+          text: t("overview.verdict.feed_in_revenue", { amount: fmtMoney0(yearCosts, currency) }),
+          extra: t("overview.verdict.amount_per_year", { amount: amount(yearAmount) }),
         }
-      : { tone: "neutral", icon: "electricity_feed_in", text: t("overview.verdict.approx_per_year", { amount: `${fmtAmount(o.projected_consumption)} ${meter.unit}`.trim() }) };
+      : {
+          tone: "neutral",
+          icon: "electricity_feed_in",
+          text: t("overview.verdict.approx_per_year", { amount: amount(yearAmount) }),
+          extra: rest(amount(o.projected_consumption)),
+        };
   }
   if (parent) {
     return {
       tone: "neutral",
       icon: "link",
       text: costs
-        ? t("overview.verdict.per_year_part_of", { amount: fmtMoney0(o.projected_costs, currency), name: parent.name })
+        ? t("overview.verdict.per_year_part_of", { amount: fmtMoney0(yearCosts, currency), name: parent.name })
         : t("overview.verdict.part_of", { name: parent.name }),
     };
   }
@@ -365,8 +394,16 @@ function verdict(meter: MeterOut, o: OverviewMeterOut | undefined, currency: str
       extra: parts.length ? parts.join(" · ") : diff,
     };
   }
-  if (costs) return { tone: "neutral", icon: moneyIcon(currency), text: t("overview.verdict.approx_per_year", { amount: fmtMoney0(o.projected_costs, currency) }), extra: t("overview.verdict.no_advance") };
-  return { tone: "neutral", icon: "forecast", text: t("overview.verdict.approx_per_year", { amount: `${fmtAmount(o.projected_consumption)} ${meter.unit}`.trim() }) };
+  if (costs) {
+    const restCosts = rest(fmtMoney0(o.projected_costs, currency));
+    return {
+      tone: "neutral",
+      icon: moneyIcon(currency),
+      text: t("overview.verdict.approx_per_year", { amount: fmtMoney0(yearCosts, currency) }),
+      extra: [restCosts, t("overview.verdict.no_advance")].filter(Boolean).join(" · "),
+    };
+  }
+  return { tone: "neutral", icon: "forecast", text: t("overview.verdict.approx_per_year", { amount: amount(yearAmount) }), extra: rest(amount(o.projected_consumption)) };
 }
 
 function VerdictLine({ v, trend }: { v: Verdict | null; trend?: ReactNode }) {
@@ -426,6 +463,7 @@ function SubRow({ meter, parent, o, currency, today }: { meter: MeterOut; parent
   const look = meterLook(meter);
   const wide = useMedia("(min-width: 600px)");
   const forecast = o && Math.abs(o.projected_consumption - o.consumption) > 0.0001;
+  const sub = partialYear(o);
   const v = verdict(meter, o, currency, parent);
   return (
     <div className={`sub ${open ? "is-open" : ""}`}>
@@ -449,9 +487,9 @@ function SubRow({ meter, parent, o, currency, today }: { meter: MeterOut; parent
               {forecast && (
                 <span className="muted small">
                   {t("overview.sub.forecast", {
-                    amount: `${fmtAmount(o.projected_consumption)} ${meter.unit}`.trim(),
+                    amount: `${fmtAmount(sub ? sub.est.consumption : o.projected_consumption)} ${meter.unit}`.trim(),
                     hasCosts: meter.costs_enabled && o.projected_costs ? "yes" : "no",
-                    costs: fmtMoney0(o.projected_costs, currency),
+                    costs: fmtMoney0(sub && sub.est.costs !== null ? sub.est.costs : o.projected_costs, currency),
                   })}
                 </span>
               )}
