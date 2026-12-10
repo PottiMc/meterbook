@@ -37,4 +37,5 @@ COPY --from=frontend /src/frontend/dist /app/frontend/dist
 EXPOSE 8099
 VOLUME ["/data"]
 HEALTHCHECK --interval=60s --timeout=5s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8099/api/health')" || exit 1
-CMD ["uvicorn", "--factory", "meterbook.main:create_app", "--host", "0.0.0.0", "--port", "8099"]
+# exits with code 0 after a graceful SIGTERM shutdown (see meterbook/serve.py)
+CMD ["python", "-m", "meterbook.serve"]
