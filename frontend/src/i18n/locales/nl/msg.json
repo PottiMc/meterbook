@@ -120,6 +120,7 @@
   "ha.service_failed": "Dienst {service} kon niet worden aangeroepen ({status})",
   "household.unknown_value": "{path}: onbekende waarde “{value}”",
   "household.until_before_since": "“Tot” ligt vóór “Sinds”",
+  "household.sensor_twice": "Sensor {entity_id} is aan twee verbruikers gekoppeld en zou dubbel tellen",
   "location.lat_lon_together": "Geef breedte- en lengtegraad samen op",
   "import.already_committed": "Dit voorbeeld is al geïmporteerd",
   "import.expired": "Voorbeeld verlopen, upload het bestand opnieuw",

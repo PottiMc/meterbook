@@ -15,7 +15,8 @@ history grows.
    gas meter, oil meter, heat meter, water meter, feed-in meter. One consumer can use electricity
    **and** water, e.g. the pool. Electricity submeters (e.g. a wallbox) have no role of their own in
    the model; they forecast with their previous-year profile, and their consumption is part of the
-   main meter.
+   main meter. The model learns the charging energy of a wallbox from the sensor of the EV (see
+   "Measured other consumers and EVs").
 3. **Calibration:** for every meter with history, one factor per consumer is estimated:
    consumption per day ≈ Σ factor × consumer daily value. This is a ridge regression with prior 1
    (= the details are right).
@@ -104,7 +105,7 @@ are built from the past years with weather data (fetched back to 2015).
 | **Space heating** | **Type** (air-source HP, ground-source HP, water-source HP, gas condensing, old gas boiler, oil, pellets, district heating, direct electric, night storage), **heated area**, building standard (unrenovated … passive house), year of construction with renovations or value from the energy certificate (kWh/m²·a), room temperature, heating limit, flow temperature; only with heating systems running at the same time: share of the heat demand | Heat demand = demand per heating degree day × HDD(day); HP electricity = heat / COP(outdoor temperature, flow temperature) + auxiliary energy; boiler: heat / efficiency. Several heating systems at the same time (hybrid, forgotten end date) share the demand: the given share, otherwise evenly |
 | **Hot water** | **Source** (via heating/HP, electric boiler, instant water heater, gas boiler, solar thermal + backup, district heating), **persons**, usage (low/normal/high or litres per person and day), tank size (quick choice: no tank, ≈ 120, 300, 500 l; default 300 l, electric boiler 80 l), circulation yes/no | Useful heat = litres × 4.186 × (tap temperature − cold water(season)) / 3600; plus tank loss 0.3 + 0.004 × litres kWh/day (none without tank, e.g. combi boiler, and with an instant water heater) and circulation; HP with hot water COP; solar thermal covers a share depending on irradiation |
 | **Pool** | Volume m³, **season** (from/to month), pump power W and runtime h/day, heating (none / HP / electric / solar / via the house HP), target temperature, cover yes/no, filling/refilling | Pump: W × h; heat loss ∝ (target − air) × area × (cover 0.4 / open 1); solar gain via irradiation; heating electricity = heat / COP; water: evaporation + initial filling |
-| **EV** | Vehicles, **km/year** or km/week, consumption kWh/100 km, share charged at home %, charging losses, charging days (daily/weekdays/weekends), PV surplus charging yes/no | Daily demand by charging days; winter surcharge via temperature (up to +30 % below 0 °C); with surplus charging the charge counts fully as daytime load (other load at 40 %), the same in the initial estimate and the calibrated forecast |
+| **EV** | Vehicles, **km/year** or km/week, consumption kWh/100 km, share charged at home %, charging losses, charging days (daily/weekdays/weekends), PV surplus charging yes/no, optional wallbox sensor from Home Assistant | Daily demand by charging days; winter surcharge via temperature (up to +30 % below 0 °C); with surplus charging the charge counts fully as daytime load (other load at 40 %), the same in the initial estimate and the calibrated forecast; with a wallbox sensor the measured daily values apply (share at home and charging losses are already in them) |
 | **Air conditioning** | Cooled area, efficiency (SEER), cooling limit (e.g. 24 °C), usage (rarely/normal/often) | Cooling demand ∝ cooling degree days (daily maximum above the limit) / SEER |
 | **PV system** | **kWp**, orientation (south/east-west/…), tilt, battery kWh, commissioning date | Yield = kWp × global irradiation × orientation factor × performance ratio; self-consumption from daily load and yield, higher with a battery; lowers grid consumption, produces feed-in |
 | **Other consumers** | free: name, kWh/year or watts × hours/day, all year/seasonal/weekdays, meter | e.g. sauna, aquarium, chest freezer, server, workshop, pond pump |
@@ -161,8 +162,11 @@ for example a free meter in km, keep using the previous-year profile.
   submeter's calibrated model is used. The heat pump is therefore calibrated in one place only: the
   main meter and the heat pump meter show the same factors and the same sentences for heating, hot
   water and cooling ("Heating needs 30 % less …").
-- **Measured other consumers:** an other consumer can name a Home Assistant meter sensor (kWh, m³
-  for water; gas in m³ is converted with the gas meter's calorific value). Meterbook fetches the
+- **Measured other consumers and EVs:** an other consumer can name a Home Assistant meter sensor
+  (kWh, m³ for water; gas in m³ is converted with the gas meter's calorific value), an EV the energy
+  counter of its wallbox (kWh). The wallbox counter measures only what is charged at home, losses
+  included; charging on the road stays out. A sensor may belong to one consumer only, otherwise it
+  would count twice. Meterbook fetches the
   daily values from Home Assistant's long-term statistics (`change` per day, table `consumer_day`)
   when a new sensor is saved and every six hours afterwards. Measured days are used as they are. For
   the remaining days (before installation and in the future) the mean of the same calendar month

@@ -49,12 +49,18 @@
   "summary.refund": "Deine Abschläge reichen – voraussichtlich bekommst du <b>≈ {amount}</b> zurück.",
   "summary.payment": "Deine Abschläge reichen nicht ganz – rechne mit <b>≈ {amount}</b> Nachzahlung.",
   "summary.costs": "Bisher <b>{costs}</b> Energiekosten in {year} – hochgerechnet ≈ {projected} im Jahr.",
-  "summary.costs_partial": "Bisher <b>{costs}</b> Energiekosten in {year} – ab dem ersten Zählerstand bis Jahresende ≈ {projected}.",
+  "summary.costs_partial": "Erfasst sind <b>{costs}</b> Energiekosten in {year}, neue Zähler ab ihrem ersten Stand – bis Jahresende ≈ {projected}.",
   "summary.review": "{n, plural, one {Ein Wert wartet} other {# Werte warten}} auf deine Prüfung.",
   "summary.review_action": "Ansehen",
   "summary.reading_due": "Deine letzte Ablesung ist {days} Tage her – Zeit für eine neue?",
   "hero.split_aria": "Hochgerechnete Kosten je Zähler",
   "hero.paid_so_far": "davon bisher",
   "legend.aria": "Legende der Verlaufslinien",
-  "verdict.advance_enough_rest": "zurück · Abschlag reicht"
+  "verdict.advance_enough_rest": "zurück · Abschlag reicht",
+  "hero.title_estimate": "Energiekosten im Jahr",
+  "hero.estimate_sub": "Schätzung für ein ganzes Jahr – mit jeder Ablesung genauer",
+  "hero.recorded_so_far": "davon erfasst",
+  "hero.no_tariff": "Ohne Tarif, nicht mitgerechnet: {names}.",
+  "hero.add_tariff": "Tarif anlegen",
+  "summary.costs_new": "Deine Zähler laufen hier seit dem {from} – geschätzt kostet dich die Energie ≈ <b>{amount}</b> im Jahr."
 }

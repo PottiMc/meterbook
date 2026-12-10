@@ -36,6 +36,9 @@ RUN pip install --no-cache-dir --no-deps /app/backend
 COPY --from=frontend /src/frontend/dist /app/frontend/dist
 EXPOSE 8099
 VOLUME ["/data"]
-HEALTHCHECK --interval=60s --timeout=5s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8099/api/health')" || exit 1
+# Home Assistant's Supervisor shows an app with a healthcheck as "starting" until the first check
+# passes. Docker runs the first check only after --interval, so without --start-interval every start
+# took a minute. During --start-period it checks every 2 s, and failures there do not count as unhealthy.
+HEALTHCHECK --interval=60s --timeout=5s --start-period=120s --start-interval=2s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8099/api/health')" || exit 1
 # exits with code 0 after a graceful SIGTERM shutdown (see meterbook/serve.py)
 CMD ["python", "-m", "meterbook.serve"]

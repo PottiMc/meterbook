@@ -120,6 +120,7 @@
   "ha.service_failed": "Service {service} could not be called ({status})",
   "household.unknown_value": "{path}: unknown value “{value}”",
   "household.until_before_since": "“Until” is before “Since”",
+  "household.sensor_twice": "Sensor {entity_id} is linked to two consumers and would count twice",
   "location.lat_lon_together": "Enter latitude and longitude together",
   "import.already_committed": "This preview has already been imported",
   "import.expired": "The preview has expired, please upload the file again",

@@ -120,6 +120,7 @@
   "ha.service_failed": "Tjenesten {service} kunne ikke kalles ({status})",
   "household.unknown_value": "{path}: ukjent verdi «{value}»",
   "household.until_before_since": "«Til» ligger før «Siden»",
+  "household.sensor_twice": "Sensoren {entity_id} er knyttet til to forbrukere og ville telle dobbelt",
   "location.lat_lon_together": "Oppgi breddegrad og lengdegrad sammen",
   "import.already_committed": "Denne forhåndsvisningen er allerede importert",
   "import.expired": "Forhåndsvisningen er utløpt, last opp filen på nytt",

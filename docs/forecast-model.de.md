@@ -15,7 +15,8 @@ Angaben zu Haushalt und Haustechnik, mit wachsendem Verlauf zunehmend aus den ei
    Gaszähler, Ölzähler, Wärmemengenzähler, Wasserzähler, Einspeisezähler. Ein Verbraucher kann Strom
    **und** Wasser brauchen, etwa der Pool. Unterzähler für Strom (z. B. Wallbox) haben keine eigene
    Rolle im Modell; sie prognostizieren mit ihrem Vorjahresprofil, ihr Verbrauch steckt im
-   Hauptzähler.
+   Hauptzähler. Den Ladestrom einer Wallbox kennt das Modell über den Sensor beim E-Auto (siehe
+   „Gemessene weitere Verbraucher und E-Autos“).
 3. **Kalibrierung:** Für jeden Zähler mit Verlauf wird ein Faktor je Verbraucher geschätzt:
    Verbrauch pro Tag ≈ Σ Faktor × Verbraucher-Tageswert. Das geschieht per Ridge-Regression mit
    Startwert 1 (= die Angaben stimmen).
@@ -104,7 +105,7 @@ die vergangenen Jahre mit Wetterdaten (abgerufen ab 2015).
 | **Raumheizung** | **Art** (Luft-WP, Sole-WP, Wasser-WP, Gas-Brennwert, Gas alt, Öl, Pellets, Fernwärme, Strom-Direkt, Nachtspeicher), **beheizte Fläche**, Baustandard (Altbau unsaniert … Passivhaus), Baujahr mit Sanierungen oder Wert aus dem Energieausweis (kWh/m²·a), Raumtemperatur, Heizgrenze, Vorlauftemperatur; nur bei gleichzeitig laufenden Heizungen: Anteil am Wärmebedarf | Wärmebedarf = Bedarf je Heizgradtag × HGT(Tag); WP-Strom = Wärme / COP(Außentemperatur, Vorlauftemperatur) + Hilfsenergie; Kessel: Wärme / Nutzungsgrad. Laufen mehrere Heizungen gleichzeitig (Hybrid, vergessenes Enddatum), teilen sie den Bedarf: angegebener Anteil, sonst gleichmäßig |
 | **Warmwasser** | **Bereitung** (über Heizung/WP, Elektroboiler, Durchlauferhitzer, Gas-Therme, Solarthermie + Nachheizung, Fernwärme), **Personen**, Verbrauch (sparsam/normal/hoch bzw. Liter je Person und Tag), Speichergröße (Schnellwahl: kein Speicher, ≈ 120, 300, 500 l; ohne Angabe 300 l, Elektroboiler 80 l), Zirkulation ja/nein | Nutzwärme = Liter × 4,186 × (Zapftemperatur − Kaltwasser(Saison)) / 3600; dazu Speicherverlust 0,3 + 0,004 × Liter kWh/Tag (keiner ohne Speicher, z. B. Kombitherme, und beim Durchlauferhitzer) und Zirkulation; WP mit COP Warmwasser; Solarthermie deckt je nach Einstrahlung einen Anteil |
 | **Pool** | Volumen m³, **Saison** (von/bis Monat), Pumpenleistung W und Laufzeit h/Tag, Heizung (keine / WP / elektrisch / solar / über Haus-WP), Zieltemperatur, Abdeckung ja/nein, Füllung/Nachfüllen | Pumpe: W × h; Wärmeverlust ∝ (Ziel − Luft) × Fläche × (Abdeckung 0,4 / offen 1); solarer Gewinn über Einstrahlung; Heizstrom = Wärme / COP; Wasser: Verdunstung + Erstbefüllung |
-| **E-Auto** | Fahrzeuge, **km/Jahr** oder km/Woche, Verbrauch kWh/100 km, Anteil Laden zu Hause %, Ladeverluste, Ladetage (täglich/Werktage/Wochenende), PV-Überschussladen ja/nein | Tagesbedarf nach Ladetagen; Winterzuschlag über Temperatur (bis +30 % unter 0 °C); beim Überschussladen zählt die Ladung ganz als Tageslast (übrige Last zu 40 %), in Startschätzung und kalibrierter Prognose gleich |
+| **E-Auto** | Fahrzeuge, **km/Jahr** oder km/Woche, Verbrauch kWh/100 km, Anteil Laden zu Hause %, Ladeverluste, Ladetage (täglich/Werktage/Wochenende), PV-Überschussladen ja/nein, optional Wallbox-Sensor aus Home Assistant | Tagesbedarf nach Ladetagen; Winterzuschlag über Temperatur (bis +30 % unter 0 °C); beim Überschussladen zählt die Ladung ganz als Tageslast (übrige Last zu 40 %), in Startschätzung und kalibrierter Prognose gleich; mit Wallbox-Sensor gelten die gemessenen Tageswerte (Anteil zu Hause und Ladeverluste stecken schon darin) |
 | **Klimaanlage** | gekühlte Fläche, Effizienz (SEER), Kühlgrenze (z. B. 24 °C), Nutzung (selten/normal/oft) | Kühlbedarf ∝ Kühlgradtage (Tagesmaximum über Grenze) / SEER |
 | **PV-Anlage** | **kWp**, Ausrichtung (Süd/Ost-West/…), Neigung, Speicher kWh, Inbetriebnahme | Ertrag = kWp × Globalstrahlung × Ausrichtungsfaktor × Performance Ratio; Eigenverbrauch aus Tageslast und Ertrag, mit Speicher höher; senkt Bezug, ergibt Einspeisung |
 | **Weitere Verbraucher** | frei: Name, kWh/Jahr oder Watt × Stunden/Tag, ganzjährig/saisonal/Wochentage, Zähler | z. B. Sauna, Aquarium, Kühltruhe, Server, Werkstatt, Teichpumpe |
@@ -161,8 +162,11 @@ ohne passende Verbraucher, zum Beispiel ein freier Zähler in km, nutzen weiter 
   Zukunft geht das kalibrierte Modell des Unterzählers ein. Die Wärmepumpe wird also nur an einer
   Stelle kalibriert: Hauptzähler und Wärmepumpenzähler zeigen für Heizung, Warmwasser und Kühlen
   dieselben Faktoren und dieselben Sätze („Heizung braucht 30 % weniger …“).
-- **Gemessene weitere Verbraucher:** Ein weiterer Verbraucher kann einen Home-Assistant-Zählersensor
-  nennen (kWh, bei Wasser m³; Gas in m³ wird mit dem Brennwert des Gaszählers umgerechnet).
+- **Gemessene weitere Verbraucher und E-Autos:** Ein weiterer Verbraucher kann einen
+  Home-Assistant-Zählersensor nennen (kWh, bei Wasser m³; Gas in m³ wird mit dem Brennwert des
+  Gaszählers umgerechnet), ein E-Auto den Energiezähler seiner Wallbox (kWh). Der Wallbox-Zähler
+  misst nur, was zu Hause geladen wird, samt Ladeverlusten; Laden unterwegs bleibt außen vor. Ein
+  Sensor darf nur an einem Verbraucher hängen, sonst zählte er doppelt.
   Meterbook holt die Tageswerte aus der Langzeitstatistik von Home Assistant (`change` je Tag,
   Tabelle `consumer_day`), beim Speichern eines neuen Sensors und danach alle sechs Stunden.
   Gemessene Tage gehen so ein, wie sie sind. Für die übrigen Tage (vor dem Einbau und in der

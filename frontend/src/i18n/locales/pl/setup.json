@@ -74,6 +74,7 @@
   "household.pool_hint": "Pompa i ewentualnie ogrzewanie w sezonie",
   "household.cooling_hint": "Chłodzi latem",
   "household.err_pv": "Podaj moc instalacji fotowoltaicznej – albo wyłącz przełącznik.",
+  "household.err_pv_orientation": "Wybierz orientację instalacji fotowoltaicznej.",
   "meters.title": "Jakie są liczniki?",
   "meters.lead": "Wstępnie wybrano to, co pasuje do twoich odpowiedzi. Dzisiejszy stan możesz wpisać od razu – stany z wcześniejszych rozliczeń są w następnym kroku.",
   "meters.hint.electricity": "Główny licznik prądu w gospodarstwie",

@@ -49,12 +49,18 @@
   "summary.refund": "Twoje zaliczki wystarczą – prawdopodobnie odzyskasz <b>≈ {amount}</b>.",
   "summary.payment": "Twoje zaliczki nie do końca wystarczą – licz się z dopłatą <b>≈ {amount}</b>.",
   "summary.costs": "Dotąd <b>{costs}</b> kosztów energii w {year} – prognoza ≈ {projected} rocznie.",
-  "summary.costs_partial": "Dotąd <b>{costs}</b> kosztów energii w {year} – od pierwszego odczytu do końca roku ≈ {projected}.",
+  "summary.costs_partial": "<b>{costs}</b> zarejestrowanych kosztów energii w {year}, nowe liczniki od pierwszego odczytu – do końca roku ≈ {projected}.",
   "summary.review": "{n, plural, one {Jedna wartość czeka} few {# wartości czekają} many {# wartości czeka} other {# wartości czeka}} na sprawdzenie.",
   "summary.review_action": "Zobacz",
   "summary.reading_due": "Ostatni odczyt był {days} dni temu – czas na nowy?",
   "hero.split_aria": "Prognozowane koszty na licznik",
   "hero.paid_so_far": "w tym dotąd",
   "legend.aria": "Legenda linii",
-  "verdict.advance_enough_rest": "zwrotu · zaliczka wystarcza"
+  "verdict.advance_enough_rest": "zwrotu · zaliczka wystarcza",
+  "hero.title_estimate": "Koszty energii rocznie",
+  "hero.estimate_sub": "Szacunek na cały rok – dokładniejszy z każdym odczytem",
+  "hero.recorded_so_far": "w tym zarejestrowane",
+  "hero.no_tariff": "Bez taryfy, nieuwzględnione: {names}.",
+  "hero.add_tariff": "Dodaj taryfę",
+  "summary.costs_new": "Twoje liczniki są tu rejestrowane od {from} – szacunkowo energia będzie cię kosztować ≈ <b>{amount}</b> rocznie."
 }

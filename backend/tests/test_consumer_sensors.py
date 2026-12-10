@@ -61,6 +61,16 @@ def test_calibration_keeps_measured_consumers_at_factor_one():
     assert cal.factors["household"] < 0.8
 
 
+def test_wallbox_sensor_replaces_the_ev_estimate():
+    ev = {"km_year": 30000, "home_share": 0.2, "ha_entity": "sensor.wallbox_energy"}
+    hh = parse_setup({"version": 2, "household": {}, "ev": [ev]}, 2, 120)
+    estimate = day_features(hh, date(2026, 1, 3), WX)["main"]["ev:0"]
+    hh.set_measured({"sensor.wallbox_energy": {date(2026, 1, d): 7.0 for d in range(1, 15)}})
+    assert day_features(hh, date(2026, 1, 3), WX)["main"]["ev:0"] == 7.0 != estimate
+    assert day_features(hh, date(2027, 1, 20), WX)["main"]["ev:0"] == pytest.approx(7.0)
+    assert hh.measured_keys() == {"ev:0"}
+
+
 # --- API ------------------------------------------------------------------------
 
 
@@ -128,3 +138,25 @@ def test_refresh_rejects_units_that_do_not_fit(client, ha, monkeypatch):
     out = client.post(f"/api/properties/{prop}/consumer-sensors/refresh").json()
     assert out["days"] == 0 and out["message_code"] == "consumer_sensor.unit_mismatch"
     assert out["message_params"]["unit"] == "W"
+
+
+def test_wallbox_sensor_is_fetched_in_kwh_and_not_as_gas(client, ha, monkeypatch):
+    monkeypatch.setattr(ha_client.HAClient, "statistics_daily", lambda *a, **k: [])
+    ha.add("sensor.wallbox_energy", "5", "m³", device_class="gas")
+    client.put("/api/ha/settings", json={"url": "http://ha.local:8123", "token": ha.token})
+    prop = client.post("/api/properties", json={"title": "Haus"}).json()["id"]
+    setup = client.get(f"/api/properties/{prop}/setup").json()["setup"]
+    ev = {"name": "Familienauto", "ha_entity": "sensor.wallbox_energy"}
+    saved = client.put(f"/api/properties/{prop}/setup", json={"setup": setup | {"ev": [ev]}}).json()
+    assert saved["setup"]["ev"][0]["ha_entity"] == "sensor.wallbox_energy"
+    assert [(s["entity_id"], s["unit"]) for s in saved["consumer_sensors"]] == [("sensor.wallbox_energy", "kWh")]
+    out = client.post(f"/api/properties/{prop}/consumer-sensors/refresh").json()
+    assert out["message_code"] == "consumer_sensor.unit_mismatch"  # a volume is no charging energy
+
+
+def test_one_sensor_cannot_count_for_two_consumers(client):
+    prop = client.post("/api/properties", json={"title": "Haus"}).json()["id"]
+    setup = client.get(f"/api/properties/{prop}/setup").json()["setup"]
+    twice = setup | {"ev": [{"ha_entity": "sensor.sauna_energy"}], "other": [SAUNA]}
+    r = client.put(f"/api/properties/{prop}/setup", json={"setup": twice})
+    assert r.status_code == 422 and r.json()["detail_code"] == "household.sensor_twice"

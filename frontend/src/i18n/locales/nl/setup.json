@@ -74,6 +74,7 @@
   "household.pool_hint": "Pomp en eventueel verwarming in het seizoen",
   "household.cooling_hint": "Koelt in de zomer",
   "household.err_pv": "Geef het vermogen van de zonnepanelen op – of zet de schakelaar uit.",
+  "household.err_pv_orientation": "Kies de oriëntatie van de zonnepanelen.",
   "meters.title": "Welke meters zijn er?",
   "meters.lead": "Wat bij je antwoorden past, is al geselecteerd. De stand van vandaag kun je meteen invullen – standen uit eerdere afrekeningen vraagt de volgende stap.",
   "meters.hint.electricity": "Hoofdmeter voor de huishoudelijke stroom",

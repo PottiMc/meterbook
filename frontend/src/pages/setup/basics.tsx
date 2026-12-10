@@ -19,6 +19,7 @@ import {
   newHeating,
   newHotWater,
   PROFILE_CHOICES,
+  PV_ORIENTATION,
   STANDARDS,
   type Choice,
 } from "../../lib/household";
@@ -26,6 +27,7 @@ import { CountryCurrencyFields } from "../../components/CountryCurrencyFields";
 import { RestoreFromFile } from "../../components/RestoreFromFile";
 import { fromForm, OBJECT_TYPES, objectTypeLabel, toForm, type PropertyForm } from "../../lib/propertyForm";
 import { FormContext, Group, NumField, OptionCards, SelectField } from "../household/form";
+import { Compass } from "../household/sections";
 import { rich } from "../meter/rich";
 import { t } from "../../i18n";
 import { runningIndex, StepActions, StepHead, STEPS, stepSub, stepTitle, useFieldErrors, useSetupSaver, type StepProps } from "./frame";
@@ -332,6 +334,8 @@ function HouseholdForm({ propertyId, next, back, setup }: StepProps & { setup: S
   const [pv, setPv] = useState(setup.pv.kwp > 0);
   const [kwp, setKwp] = useState<number | null>(setup.pv.kwp || null);
   const [battery, setBattery] = useState<number | null>(setup.pv.battery_kwh || null);
+  // without a system yet the stored orientation is only the default: let the user choose
+  const [orientation, setOrientation] = useState(setup.pv.kwp > 0 ? setup.pv.orientation : "");
   const [ev, setEv] = useState(setup.ev.length > 0);
   const [km, setKm] = useState<number | null>(setup.ev[0]?.km_year ?? (setup.ev[0]?.km_week ? setup.ev[0].km_week * 52 : 12000));
   const [pool, setPool] = useState(setup.pool.enabled);
@@ -341,6 +345,7 @@ function HouseholdForm({ propertyId, next, back, setup }: StepProps & { setup: S
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (pv && !kwp) return setErr(t("setup.household.err_pv"));
+    if (pv && !orientation) return setErr(t("setup.household.err_pv_orientation"));
     setErr(null);
     saver.mutate(
       {
@@ -348,7 +353,7 @@ function HouseholdForm({ propertyId, next, back, setup }: StepProps & { setup: S
         change: (s) => ({
           ...s,
           household: { ...s.household, profile },
-          pv: { ...s.pv, kwp: pv ? (kwp ?? 0) : 0, battery_kwh: pv ? (battery ?? 0) : 0 },
+          pv: { ...s.pv, kwp: pv ? (kwp ?? 0) : 0, battery_kwh: pv ? (battery ?? 0) : 0, ...(pv ? { orientation } : {}) },
           ev: ev ? (s.ev.length ? s.ev.map((x, i) => (i === 0 ? { ...x, km_year: km ?? 12000, km_week: null } : x)) : [{ ...newEv(0), km_year: km ?? 12000 }]) : [],
           pool: { ...s.pool, enabled: pool },
           cooling: { ...s.cooling, enabled: cooling },
@@ -370,9 +375,20 @@ function HouseholdForm({ propertyId, next, back, setup }: StepProps & { setup: S
           <div className="wiz-toggle">
             <Switch checked={pv} onChange={setPv} label={<><Icon name="solarPanel" size={18} /> {t("setup.household.pv")}</>} hint={t("setup.household.pv_hint")} />
             {pv && (
-              <div className="form-grid wiz-toggle-body">
-                <NumField label={t("household.power")} unit="kWp" value={kwp} onChange={setKwp} placeholder={t("common.example", { example: fmtInput(9.8) })} path="pv.kwp" />
-                <NumField label={t("household.pv.battery")} unit="kWh" value={battery} onChange={setBattery} placeholder={t("household.pv.no_battery")} path="pv.battery_kwh" />
+              <div className="wiz-toggle-body">
+                <div className="form-grid">
+                  <NumField label={t("household.power")} unit="kWp" value={kwp} onChange={setKwp} placeholder={t("common.example", { example: fmtInput(9.8) })} path="pv.kwp" />
+                  <NumField label={t("household.pv.battery")} unit="kWh" value={battery} onChange={setBattery} placeholder={t("household.pv.no_battery")} path="pv.battery_kwh" />
+                </div>
+                <OptionCards
+                  legend={t("household.pv.orientation")}
+                  choices={PV_ORIENTATION}
+                  value={orientation}
+                  onChange={setOrientation}
+                  cols={4}
+                  path="pv.orientation"
+                  renderIcon={(c) => <Compass deg={PV_ORIENTATION.find((o) => o.value === c.value)?.deg ?? []} />}
+                />
               </div>
             )}
           </div>

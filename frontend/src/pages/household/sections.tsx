@@ -817,10 +817,11 @@ export function PoolSection({ draft, update }: SectionProps) {
 
 /* ---------- 5. e-mobility ---------- */
 
-export function EvSection({ draft, update }: SectionProps) {
+export function EvSection({ draft, update, propertyId, data }: SectionProps) {
   const list = draft.ev;
   const acc = useAccordion(list.length);
-  const total = list.reduce((sum, ev) => sum + evHomeKwh(ev), 0);
+  const yearly = (ev: EvIO) => measuredYear(wallboxOf(ev, data)) ?? evHomeKwh(ev);
+  const total = list.reduce((sum, ev) => sum + yearly(ev), 0);
   return (
     <>
       {list.length === 0 ? (
@@ -833,24 +834,34 @@ export function EvSection({ draft, update }: SectionProps) {
             items={list}
             open={acc.open}
             onToggle={acc.toggle}
-            head={(ev, i) => ({
-              icon: "car",
-              title: ev.name || t("household.ev.name_n", { n: i + 1 }),
-              sub: `${t("household.sum.km_year", { value: fmtNumber(ev.km_year ?? (ev.km_week ?? 0) * 52, 0) })} · ${choiceLabel(CHARGING_DAYS, ev.charging_days)}${
-                ev.pv_surplus ? ` · ${t("household.ev.pv_surplus_short")}` : ""
-              }${validityNote(ev)}`,
-              value: (
-                <>
-                  ≈ {fmtNumber(Math.round(evHomeKwh(ev) / 10) * 10, 0)} <small>{t("household.unit.kwh_year")}</small>
-                </>
-              ),
-            })}
+            head={(ev, i) => {
+              const measured = measuredYear(wallboxOf(ev, data));
+              return {
+                icon: "car",
+                title: ev.name || t("household.ev.name_n", { n: i + 1 }),
+                sub: `${
+                  ev.ha_entity
+                    ? t("household.ev.wallbox_short")
+                    : `${t("household.sum.km_year", { value: fmtNumber(ev.km_year ?? (ev.km_week ?? 0) * 52, 0) })} · ${choiceLabel(CHARGING_DAYS, ev.charging_days)}`
+                }${ev.pv_surplus ? ` · ${t("household.ev.pv_surplus_short")}` : ""}${validityNote(ev)}`,
+                value: (
+                  <>
+                    {measured !== null ? "" : "≈ "}
+                    {fmtNumber(Math.round((measured ?? evHomeKwh(ev)) / 10) * 10, 0)} <small>{t("household.unit.kwh_year")}</small>
+                    {measured !== null && <small> {t("household.other.measured")}</small>}
+                  </>
+                ),
+              };
+            }}
           >
             {(ev, i) => (
               <EvForm
                 ev={ev}
                 i={i}
                 update={update}
+                propertyId={propertyId}
+                sensor={wallboxOf(ev, data)}
+                saved={data.setup.ev.some((s) => s.ha_entity && s.ha_entity === ev.ha_entity)}
                 onRemove={() => {
                   acc.removed(i);
                   removeItem(update, "ev", i);
@@ -876,13 +887,83 @@ export function EvSection({ draft, update }: SectionProps) {
   );
 }
 
-function EvForm({ ev, i, update, onRemove }: { ev: EvIO; i: number; update: SectionProps["update"]; onRemove: () => void }) {
+/** Measured data of the wallbox sensor of an e-car (once saved and fetched). */
+function wallboxOf(ev: EvIO, data: PropertySetupOut): ConsumerSensorOut | undefined {
+  return ev.ha_entity ? data.consumer_sensors?.find((s) => s.entity_id === ev.ha_entity && s.unit === "kWh") : undefined;
+}
+
+function EvForm({
+  ev,
+  i,
+  update,
+  onRemove,
+  propertyId,
+  sensor,
+  saved,
+}: {
+  ev: EvIO;
+  i: number;
+  update: SectionProps["update"];
+  onRemove: () => void;
+  propertyId: number;
+  sensor: ConsumerSensorOut | undefined;
+  /** the linked sensor is already saved (measured days can be fetched) */
+  saved: boolean;
+}) {
   const set = (p: Partial<EvIO>) => patchItem(update, "ev", i, p);
   const p = `ev.${i}`;
   const weekly = ev.km_week !== null && ev.km_week !== undefined;
+  const surplus = (
+    <div className="switch-list">
+      <Switch checked={ev.pv_surplus} onChange={(v) => set({ pv_surplus: v })} label={t("household.ev.pv_surplus")} hint={t("household.ev.pv_surplus_hint")} />
+    </div>
+  );
   return (
     <div className="hh-form">
       <TextField label={t("common.name")} value={ev.name ?? ""} onChange={(v) => set({ name: v || null })} placeholder={t("household.ev.name_placeholder")} path={`${p}.name`} />
+      <Group title={t("household.ev.ha_title")} hint={t("household.ev.ha_hint")}>
+        <HaSensorPicker value={ev.ha_entity ?? ""} onChange={(v) => set({ ha_entity: v || null })} meterUnit="kWh" emptyText={t("household.ev.no_sensor")} />
+        {ev.ha_entity && <SensorStatus propertyId={propertyId} sensor={sensor} saved={saved} unit="kWh" />}
+      </Group>
+      {ev.ha_entity ? (
+        <>
+          <Derived icon="sensor">{t("household.ev.measured_hint")}</Derived>
+          <Group title={t("household.ev.charging")}>{surplus}</Group>
+        </>
+      ) : (
+        <EvEstimateFields ev={ev} p={p} weekly={weekly} set={set}>
+          {surplus}
+        </EvEstimateFields>
+      )}
+      <Group title={t("household.period")} hint={t("household.ev.period_hint")}>
+        <ValidityFields value={ev} onChange={set} path={p} sinceLabel={t("household.form.since")} untilLabel={t("household.ev.until_sold")} />
+      </Group>
+      <div className="item-actions">
+        <ConfirmButton onConfirm={onRemove} className="btn btn-danger-ghost btn-sm">
+          <Icon name="trash" size={16} /> {t("household.ev.remove")}
+        </ConfirmButton>
+      </div>
+    </div>
+  );
+}
+
+/** Mileage and charging details: the estimate of an e-car without a wallbox sensor. */
+function EvEstimateFields({
+  ev,
+  p,
+  weekly,
+  set,
+  children,
+}: {
+  ev: EvIO;
+  p: string;
+  weekly: boolean;
+  set: (p: Partial<EvIO>) => void;
+  /** placed at the end of the charging group (PV surplus switch) */
+  children: ReactNode;
+}) {
+  return (
+    <>
       <Group title={t("household.ev.mileage")}>
         <OptionCards
           legend={t("household.ev.mileage_legend")}
@@ -936,19 +1017,9 @@ function EvForm({ ev, i, update, onRemove }: { ev: EvIO; i: number; update: Sect
           />
         </div>
         <OptionCards legend={t("household.ev.charging_legend")} choices={CHARGING_DAYS} value={ev.charging_days} onChange={(v) => set({ charging_days: v })} variant="pills" path={`${p}.charging_days`} />
-        <div className="switch-list">
-          <Switch checked={ev.pv_surplus} onChange={(v) => set({ pv_surplus: v })} label={t("household.ev.pv_surplus")} hint={t("household.ev.pv_surplus_hint")} />
-        </div>
+        {children}
       </Group>
-      <Group title={t("household.period")} hint={t("household.ev.period_hint")}>
-        <ValidityFields value={ev} onChange={set} path={p} sinceLabel={t("household.form.since")} untilLabel={t("household.ev.until_sold")} />
-      </Group>
-      <div className="item-actions">
-        <ConfirmButton onConfirm={onRemove} className="btn btn-danger-ghost btn-sm">
-          <Icon name="trash" size={16} /> {t("household.ev.remove")}
-        </ConfirmButton>
-      </div>
-    </div>
+    </>
   );
 }
 
@@ -1005,7 +1076,7 @@ export function CoolingSection({ draft, update }: SectionProps) {
 
 /* ---------- 7. PV & battery ---------- */
 
-function Compass({ deg }: { deg: number[] }) {
+export function Compass({ deg }: { deg: number[] }) {
   return (
     <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" className="compass">
       <circle cx="13" cy="13" r="11" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.5" />

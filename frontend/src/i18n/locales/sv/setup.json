@@ -74,6 +74,7 @@
   "household.pool_hint": "Pump och ev. uppvärmning under säsongen",
   "household.cooling_hint": "Kyler på sommaren",
   "household.err_pv": "Ange solcellsanläggningens effekt – eller stäng av reglaget.",
+  "household.err_pv_orientation": "Välj solcellsanläggningens riktning.",
   "meters.title": "Vilka mätare finns det?",
   "meters.lead": "Det som passar dina svar är förvalt. Dagens mätarställning kan du fylla i direkt – ställningar från tidigare fakturor frågas i nästa steg.",
   "meters.hint.electricity": "Huvudmätare för hushållselen",

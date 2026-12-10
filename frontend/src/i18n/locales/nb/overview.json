@@ -49,12 +49,18 @@
   "summary.refund": "A konto-beløpene dine holder – du får trolig <b>≈ {amount}</b> tilbake.",
   "summary.payment": "A konto-beløpene dine holder ikke helt – regn med en etterbetaling på <b>≈ {amount}</b>.",
   "summary.costs": "Så langt <b>{costs}</b> i energikostnader i {year} – anslått ≈ {projected} per år.",
-  "summary.costs_partial": "Så langt <b>{costs}</b> i energikostnader i {year} – fra første avlesning til årets slutt ≈ {projected}.",
+  "summary.costs_partial": "<b>{costs}</b> i registrerte energikostnader i {year}, nye målere fra første avlesning – til årets slutt ≈ {projected}.",
   "summary.review": "{n, plural, one {Én verdi venter} other {# verdier venter}} på kontrollen din.",
   "summary.review_action": "Se",
   "summary.reading_due": "Siste avlesning var for {days} dager siden – tid for en ny?",
   "hero.split_aria": "Anslåtte kostnader per måler",
   "hero.paid_so_far": "hvorav så langt",
   "legend.aria": "Forklaring til linjene",
-  "verdict.advance_enough_rest": "tilbake · a konto holder"
+  "verdict.advance_enough_rest": "tilbake · a konto holder",
+  "hero.title_estimate": "Energikostnader per år",
+  "hero.estimate_sub": "Anslag for et helt år – mer presist for hver avlesning",
+  "hero.recorded_so_far": "herav registrert",
+  "hero.no_tariff": "Uten tariff, ikke medregnet: {names}.",
+  "hero.add_tariff": "Legg til tariff",
+  "summary.costs_new": "Målerne dine registreres her siden {from} – energien koster deg anslagsvis ≈ <b>{amount}</b> i året."
 }

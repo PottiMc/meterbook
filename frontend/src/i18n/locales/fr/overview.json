@@ -49,12 +49,18 @@
   "summary.refund": "Tes acomptes suffisent – tu devrais récupérer <b>≈ {amount}</b>.",
   "summary.payment": "Tes acomptes ne suffisent pas tout à fait – prévois un complément de <b>≈ {amount}</b>.",
   "summary.costs": "<b>{costs}</b> de coûts d’énergie jusqu’ici en {year} – projection ≈ {projected} sur l’année.",
-  "summary.costs_partial": "<b>{costs}</b> de coûts d’énergie jusqu’ici en {year} – du premier relevé à la fin de l’année ≈ {projected}.",
+  "summary.costs_partial": "<b>{costs}</b> de coûts énergétiques enregistrés en {year}, les nouveaux compteurs depuis leur premier relevé – jusqu’à la fin de l’année ≈ {projected}.",
   "summary.review": "{n, plural, one {Une valeur attend} other {# valeurs attendent}} ta vérification.",
   "summary.review_action": "Voir",
   "summary.reading_due": "Ton dernier relevé date d’il y a {days} jours – on en refait un ?",
   "hero.split_aria": "Coûts projetés par compteur",
   "hero.paid_so_far": "dont jusqu’ici",
   "legend.aria": "Légende des courbes",
-  "verdict.advance_enough_rest": "en retour · acompte suffisant"
+  "verdict.advance_enough_rest": "en retour · acompte suffisant",
+  "hero.title_estimate": "Coûts énergétiques par an",
+  "hero.estimate_sub": "Estimation pour une année entière – plus précise à chaque relevé",
+  "hero.recorded_so_far": "dont enregistrés",
+  "hero.no_tariff": "Sans tarif, non comptés : {names}.",
+  "hero.add_tariff": "Ajouter un tarif",
+  "summary.costs_new": "Tes compteurs sont suivis ici depuis le {from} – l’énergie te coûtera environ ≈ <b>{amount}</b> par an."
 }

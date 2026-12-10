@@ -120,6 +120,7 @@
   "ha.service_failed": "Dienst {service} konnte nicht aufgerufen werden ({status})",
   "household.unknown_value": "{path}: unbekannter Wert „{value}“",
   "household.until_before_since": "„Bis“ liegt vor „Seit“",
+  "household.sensor_twice": "Der Sensor {entity_id} hängt an zwei Verbrauchern und würde doppelt zählen",
   "location.lat_lon_together": "Breite und Länge zusammen angeben",
   "import.already_committed": "Diese Vorschau wurde bereits importiert",
   "import.expired": "Vorschau abgelaufen, bitte Datei erneut hochladen",

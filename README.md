@@ -142,7 +142,7 @@ token) or none. On a meter's settings page you pick the sensor that provides its
   of the current year, the projection for the year, the advance payment balance and the recommended
   advance as `sensor.meterbook_…`, plus `sensor.meterbook_<property>_review` with the number of
   values waiting for review.
-- **Measured consumers:** a consumer in the household model (e.g. a wallbox or a sauna) can name an
+- **Measured consumers:** a consumer in the household model (e.g. the wallbox of an EV or a sauna) can name an
   energy sensor. Meterbook then reads its daily values from Home Assistant's long-term statistics
   every six hours and uses them instead of the estimate.
 - **Outdoor temperature:** optionally your own outdoor sensor from the long-term statistics replaces

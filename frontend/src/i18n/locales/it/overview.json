@@ -49,12 +49,18 @@
   "summary.refund": "I tuoi acconti bastano – dovresti riavere <b>≈ {amount}</b>.",
   "summary.payment": "I tuoi acconti non bastano del tutto – prevedi un conguaglio di <b>≈ {amount}</b>.",
   "summary.costs": "Finora <b>{costs}</b> di costi energetici nel {year} – proiezione ≈ {projected} all’anno.",
-  "summary.costs_partial": "Finora <b>{costs}</b> di costi energetici nel {year} – dalla prima lettura a fine anno ≈ {projected}.",
+  "summary.costs_partial": "<b>{costs}</b> di costi energetici registrati nel {year}, i nuovi contatori dalla prima lettura – fino a fine anno ≈ {projected}.",
   "summary.review": "{n, plural, one {Un valore attende} other {# valori attendono}} la tua verifica.",
   "summary.review_action": "Vedi",
   "summary.reading_due": "L’ultima lettura risale a {days} giorni fa – ne facciamo una nuova?",
   "hero.split_aria": "Costi previsti per contatore",
   "hero.paid_so_far": "di cui finora",
   "legend.aria": "Legenda delle linee",
-  "verdict.advance_enough_rest": "di ritorno · acconto sufficiente"
+  "verdict.advance_enough_rest": "di ritorno · acconto sufficiente",
+  "hero.title_estimate": "Costi energetici all’anno",
+  "hero.estimate_sub": "Stima per un anno intero – più precisa a ogni lettura",
+  "hero.recorded_so_far": "di cui registrati",
+  "hero.no_tariff": "Senza tariffa, non conteggiati: {names}.",
+  "hero.add_tariff": "Aggiungi tariffa",
+  "summary.costs_new": "I tuoi contatori sono registrati qui dal {from} – si stima che l’energia ti costi ≈ <b>{amount}</b> all’anno."
 }

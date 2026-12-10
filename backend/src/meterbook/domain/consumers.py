@@ -86,6 +86,9 @@ class Consumer:
         return (self.since is None or d >= self.since) and (self.until is None or d <= self.until)
 
 
+MEASURABLE = ("other", "ev")  # consumer groups that can name a Home Assistant sensor
+
+
 class MeasuredSeries:
     """Daily consumption of a consumer measured by a Home Assistant sensor.
 
@@ -166,7 +169,7 @@ class Household:
         self._features = {}
 
     def measured_series(self, c: Consumer) -> MeasuredSeries | None:
-        entity = (c.data.get("ha_entity") or "").strip() if c.group == "other" else ""
+        entity = (c.data.get("ha_entity") or "").strip() if c.group in MEASURABLE else ""
         return self.measured.get(entity) if entity else None
 
     def measured_keys(self) -> set[str]:
@@ -527,6 +530,10 @@ def consumer_day(c: Consumer, hh: Household, d: date, wx: Wx) -> dict[str, float
         out["water"] = water
         return out
     if g == "ev":
+        series = hh.measured_series(c)
+        measured = series.value(d) if series is not None else None
+        if measured is not None:  # charged at home, measured by the wallbox
+            return {"house": measured}
         km = _num(data.get("km_year"), 12000)
         if data.get("km_week"):
             km = _num(data.get("km_week"), 0) * 52

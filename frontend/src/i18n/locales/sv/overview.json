@@ -49,12 +49,18 @@
   "summary.refund": "Dina förskott räcker – du får troligen tillbaka <b>≈ {amount}</b>.",
   "summary.payment": "Dina förskott räcker inte riktigt – räkna med en efterbetalning på <b>≈ {amount}</b>.",
   "summary.costs": "Hittills <b>{costs}</b> i energikostnader {year} – prognos ≈ {projected} per år.",
-  "summary.costs_partial": "Hittills <b>{costs}</b> i energikostnader {year} – från första avläsningen till årets slut ≈ {projected}.",
+  "summary.costs_partial": "<b>{costs}</b> i registrerade energikostnader {year}, nya mätare från första avläsningen – till årets slut ≈ {projected}.",
   "summary.review": "{n, plural, one {Ett värde väntar} other {# värden väntar}} på din granskning.",
   "summary.review_action": "Visa",
   "summary.reading_due": "Din senaste avläsning var för {days} dagar sedan – dags för en ny?",
   "hero.split_aria": "Beräknade kostnader per mätare",
   "hero.paid_so_far": "varav hittills",
   "legend.aria": "Teckenförklaring för linjerna",
-  "verdict.advance_enough_rest": "tillbaka · a conto räcker"
+  "verdict.advance_enough_rest": "tillbaka · a conto räcker",
+  "hero.title_estimate": "Energikostnader per år",
+  "hero.estimate_sub": "Uppskattning för ett helt år – mer exakt för varje avläsning",
+  "hero.recorded_so_far": "varav registrerat",
+  "hero.no_tariff": "Utan tariff, inte medräknade: {names}.",
+  "hero.add_tariff": "Lägg till tariff",
+  "summary.costs_new": "Dina mätare registreras här sedan {from} – energin kostar dig uppskattningsvis ≈ <b>{amount}</b> per år."
 }

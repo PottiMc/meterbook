@@ -1,7 +1,7 @@
-"""Measured consumption of household consumers ("other consumers") from Home Assistant.
+"""Measured consumption of household consumers ("other consumers", e-cars) from Home Assistant.
 
 A consumer can name a cumulative sensor (state_class total/total_increasing,
-e.g. the energy counter of a smart plug). Its daily consumption comes from the
+e.g. the energy counter of a smart plug or of a wallbox). Its daily consumption comes from the
 recorder's long-term statistics (``change`` per day, kept forever), converted
 explicitly to kWh (m³ for water consumers) and stored in ``consumer_day``.
 The household model then uses these values instead of the estimate.
@@ -34,6 +34,7 @@ class SensorLink:
     entity_id: str
     unit: str  # target unit: kWh | m³
     name: str
+    gas: bool = True  # a volume (m³) may be gas, converted with the calorific value
 
 
 @dataclass
@@ -49,10 +50,15 @@ def target_unit(carrier: str | None) -> str:
 def links(prop: models.Property) -> list[SensorLink]:
     """Sensors named by the consumers of the property's setup (one link per sensor)."""
     out: dict[str, SensorLink] = {}
-    for o in (english_setup(prop.setup) or {}).get("other") or []:
+    setup = english_setup(prop.setup) or {}
+    for o in setup.get("other") or []:
         entity = (o.get("ha_entity") or "").strip()
         if entity and entity not in out:
             out[entity] = SensorLink(entity, target_unit(o.get("carrier")), o.get("name") or entity)
+    for ev in setup.get("ev") or []:  # wallbox: energy charged at home
+        entity = (ev.get("ha_entity") or "").strip()
+        if entity and entity not in out:
+            out[entity] = SensorLink(entity, "kWh", ev.get("name") or entity, gas=False)
     return list(out.values())
 
 
@@ -71,7 +77,7 @@ def _day_of(start, tz: ZoneInfo) -> date:
 
 def _convert(value: float, sensor_unit: str | None, link: SensorLink, gas_factor: float) -> float | None:
     out = convert(value, sensor_unit, link.unit)
-    if out is None and link.unit == "kWh":
+    if out is None and link.unit == "kWh" and link.gas:
         m3 = convert(value, sensor_unit, "m³")  # gas counted in m³
         out = m3 * gas_factor if m3 is not None else None
     return out
