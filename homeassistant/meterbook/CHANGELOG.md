@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1
+
+- Fix: the add-on did not start on older x86-64 CPUs and in virtual machines with a basic CPU
+  type (such as qemu64 or kvm64) and stopped with "NumPy was built with baseline optimizations".
+
 ## 0.6.0
 
 - Country of a property: sets tax rate defaults, units, number and date formats, °C or °F and the
