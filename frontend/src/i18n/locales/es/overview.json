@@ -49,12 +49,18 @@
   "summary.refund": "Tus pagos a cuenta alcanzan: probablemente te devolverán <b>≈ {amount}</b>.",
   "summary.payment": "Tus pagos a cuenta no alcanzan del todo: cuenta con un pago adicional de <b>≈ {amount}</b>.",
   "summary.costs": "Hasta ahora <b>{costs}</b> de costes de energía en {year}; proyección ≈ {projected} al año.",
-  "summary.costs_partial": "Hasta ahora <b>{costs}</b> de costes de energía en {year}; desde la primera lectura hasta fin de año ≈ {projected}.",
+  "summary.costs_partial": "<b>{costs}</b> en costes de energía registrados en {year}, los contadores nuevos desde su primera lectura – hasta fin de año ≈ {projected}.",
   "summary.review": "{n, plural, one {Un valor espera} other {# valores esperan}} tu revisión.",
   "summary.review_action": "Ver",
   "summary.reading_due": "Tu última lectura fue hace {days} días: ¿toca una nueva?",
   "hero.split_aria": "Costes proyectados por contador",
   "hero.paid_so_far": "de ello hasta ahora",
   "legend.aria": "Leyenda de las líneas",
-  "verdict.advance_enough_rest": "a devolver · la cuota basta"
+  "verdict.advance_enough_rest": "a devolver · la cuota basta",
+  "hero.title_estimate": "Costes de energía al año",
+  "hero.estimate_sub": "Estimación para un año completo – más precisa con cada lectura",
+  "hero.recorded_so_far": "registrados",
+  "hero.no_tariff": "Sin tarifa, no incluidos: {names}.",
+  "hero.add_tariff": "Añadir tarifa",
+  "summary.costs_new": "Tus contadores se registran aquí desde el {from} – se estima que la energía te costará ≈ <b>{amount}</b> al año."
 }

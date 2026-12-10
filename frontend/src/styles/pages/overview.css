@@ -252,6 +252,23 @@
   color: var(--text-muted);
   white-space: nowrap;
 }
+/* estimate for a whole year (meters set up this year): the bar only splits it between the meters */
+.hero-seg.is-full {
+  background: var(--kind);
+}
+/* meters without a tariff, not in the sums */
+.hero-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.hero-note svg {
+  flex: none;
+  margin-top: 2px;
+}
 
 /* ---------- meter cards ---------- */
 

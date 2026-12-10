@@ -15,7 +15,7 @@ import { describeFormula, isRatioFormula } from "../lib/formula";
 import { isFeedIn, kindInfo, meterLook } from "../lib/kinds";
 import { useCurrentProperty } from "../lib/property";
 import { useMedia, useStoredFlag } from "../lib/useMedia";
-import { t, type TKey } from "../i18n";
+import { currentLocale, t, type TKey } from "../i18n";
 
 /* ---------- hero ---------- */
 
@@ -23,41 +23,89 @@ interface Part {
   meter: MeterOut;
   costs: number;
   projected: number;
+  /** costs of a whole year: the year estimate for a meter whose readings begin this year */
+  yearly: number;
+  /** the readings begin this year */
+  partial: boolean;
 }
 
 interface Totals {
   costs: number;
   projected: number;
+  /** sum of the parts' costs for a whole year */
+  yearly: number;
   advances: number;
   balance: number;
   hasCosts: boolean;
-  /** a meter's readings begin this year: its projection covers only the time since then */
+  /** a meter with costs begins its readings this year: its projection covers only the time since then */
   partial: boolean;
+  /**
+   * every meter with costs begins its readings this year: nothing is known about the year so far, so
+   * "so far" and the year's projection say little (set up on 10.12.: 0 € so far, the rest of December)
+   */
+  fresh: boolean;
+  /** earliest first reading of the meters that begin this year */
+  from: string | null;
   /** the meters behind the sums, largest projection first */
   parts: Part[];
+  /** meters that would count but have no tariff: not in the sums */
+  untariffed: MeterOut[];
 }
 
 /** Sums over meters that count on their own: no submeters, no virtual meters, no feed-in. */
 function totals(meters: MeterOut[], ov: Map<number, OverviewMeterOut>): Totals {
-  const sum: Totals = { costs: 0, projected: 0, advances: 0, balance: 0, hasCosts: false, partial: false, parts: [] };
+  const sum: Totals = {
+    costs: 0, projected: 0, yearly: 0, advances: 0, balance: 0, hasCosts: false, partial: false, fresh: false, from: null, parts: [], untariffed: [],
+  };
   for (const m of meters) {
     const o = ov.get(m.id);
     if (!o || m.retired || m.parent_id !== null || m.formula || !m.costs_enabled || o.is_ratio || isFeedIn(m.kind)) continue;
+    const part = partialYear(o);
+    if (o.costs === 0 && o.projected_costs === 0 && !part?.est.costs) {
+      sum.untariffed.push(m);
+      continue;
+    }
     sum.costs += o.costs;
     sum.projected += o.projected_costs;
     if (o.projected_costs !== 0) sum.hasCosts = true;
-    if (partialYear(o)) sum.partial = true;
-    if (o.projected_costs > 0) sum.parts.push({ meter: m, costs: o.costs, projected: o.projected_costs });
+    if (part) {
+      sum.partial = true;
+      if (sum.from === null || part.from < sum.from) sum.from = part.from;
+    }
+    if (o.projected_costs > 0) {
+      const yearly = part && part.est.costs !== null ? part.est.costs : o.projected_costs;
+      sum.yearly += yearly;
+      sum.parts.push({ meter: m, costs: o.costs, projected: o.projected_costs, yearly, partial: part !== null });
+    }
     if (o.advances_total > 0 && o.balance !== null) {
       sum.advances += o.advances_total;
       sum.balance += o.balance;
     }
   }
-  sum.parts.sort((a, b) => b.projected - a.projected);
+  sum.fresh = sum.parts.length > 0 && sum.parts.every((p) => p.partial);
+  const weight = (p: Part) => (sum.fresh ? p.yearly : p.projected);
+  sum.parts.sort((a, b) => weight(b) - weight(a));
   return sum;
 }
 
+/** Names the meters left out of the sums for lack of a tariff, with the way to add one. */
+function NoTariffNote({ meters }: { meters: MeterOut[] }) {
+  if (meters.length === 0) return null;
+  const kinds = new Set(meters.map((m) => m.kind));
+  const to = kinds.size === 1 ? `/contracts/new?kind=${encodeURIComponent(meters[0]!.kind)}` : "/contracts";
+  return (
+    <p className="hero-note">
+      <Icon name="info" size={14} />
+      <span>
+        {t("overview.hero.no_tariff", { names: new Intl.ListFormat(currentLocale(), { type: "conjunction" }).format(meters.map((m) => m.name)) })}{" "}
+        <Link to={to}>{t("overview.hero.add_tariff")}</Link>
+      </span>
+    </p>
+  );
+}
+
 function Hero({ sums, year, today, currency }: { sums: Totals; year: number; today: string; currency: string }) {
+  if (sums.fresh) return <EstimateHero sums={sums} currency={currency} />;
   const share = yearShare(today);
   const pct = sums.projected > 0 ? Math.min(100, (sums.costs / sums.projected) * 100) : share * 100;
   const total = sums.parts.reduce((a, p) => a + p.projected, 0);
@@ -70,7 +118,7 @@ function Hero({ sums, year, today, currency }: { sums: Totals; year: number; tod
             ≈ {fmtMoney0(sums.projected, currency)} {!sums.partial && <small>{t("common.per_year")}</small>}
           </span>
           <span className="hero-sub">
-            {t("overview.hero.paid_so_far")} <strong>{fmtMoney0(sums.costs, currency)}</strong>
+            {t(sums.partial ? "overview.hero.recorded_so_far" : "overview.hero.paid_so_far")} <strong>{fmtMoney0(sums.costs, currency)}</strong>
           </span>
         </div>
       </div>
@@ -113,6 +161,52 @@ function Hero({ sums, year, today, currency }: { sums: Totals; year: number; tod
         )}
         <span className="hero-share">{t("overview.hero.year_share", { pct: fmtPercent(Math.round(share * 100), 0) })}</span>
       </div>
+      <NoTariffNote meters={sums.untariffed} />
+    </section>
+  );
+}
+
+/**
+ * Every meter with costs was set up this year: there is no "so far" and no year to fill, only the
+ * estimate for a whole year. The bar shows how it splits between the meters.
+ */
+function EstimateHero({ sums, currency }: { sums: Totals; currency: string }) {
+  const total = sums.parts.reduce((a, p) => a + p.yearly, 0);
+  return (
+    <section className="hero" aria-label={t("overview.hero.title_estimate")}>
+      <div className="hero-top">
+        <div className="hero-main">
+          <span className="hero-label">{t("overview.hero.title_estimate")}</span>
+          <span className="hero-value">
+            ≈ {fmtMoney0(sums.yearly, currency)} <small>{t("common.per_year")}</small>
+          </span>
+          <span className="hero-sub">{t("overview.hero.estimate_sub")}</span>
+        </div>
+      </div>
+      {total > 0 && (
+        <div className="hero-bar" role="img" aria-label={t("overview.hero.split_aria")}>
+          {sums.parts.map((p) => (
+            <span
+              key={p.meter.id}
+              className="hero-seg is-full"
+              style={{ flexGrow: p.yearly / total, ["--kind" as string]: meterLook(p.meter).color }}
+              title={`${p.meter.name}: ≈ ${fmtMoney0(p.yearly, currency)}`}
+            />
+          ))}
+        </div>
+      )}
+      <div className="hero-foot">
+        <ul className="hero-legend" aria-label={t("overview.hero.split_aria")}>
+          {sums.parts.map((p) => (
+            <li key={p.meter.id} style={{ ["--kind" as string]: meterLook(p.meter).color }}>
+              <span className="hero-dot" aria-hidden="true" />
+              <span className="hero-legend-name">{p.meter.name}</span>
+              <span className="hero-legend-value">≈ {fmtMoney0(p.yearly, currency)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <NoTariffNote meters={sums.untariffed} />
     </section>
   );
 }
@@ -157,8 +251,9 @@ function Greeting({
 }) {
   let summary: ReactNode = null;
   if (sums?.hasCosts) {
-    summary =
-      sums.advances > 0
+    summary = sums.fresh
+      ? rich(t("overview.summary.costs_new", { from: sums.from ? fmtDayMonth(sums.from) : "–", amount: fmtMoney0(sums.yearly, currency) }))
+      : sums.advances > 0
         ? rich(t(sums.balance >= 0 ? "overview.summary.refund" : "overview.summary.payment", { amount: fmtMoney0(Math.abs(sums.balance), currency) }))
         : rich(
             t(sums.partial ? "overview.summary.costs_partial" : "overview.summary.costs", {

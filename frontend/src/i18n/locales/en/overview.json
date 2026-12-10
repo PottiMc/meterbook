@@ -49,12 +49,18 @@
   "summary.refund": "Your advance payments are enough – you can expect <b>≈ {amount}</b> back.",
   "summary.payment": "Your advance payments fall a little short – expect an additional payment of <b>≈ {amount}</b>.",
   "summary.costs": "<b>{costs}</b> in energy costs so far in {year} – projected ≈ {projected} for the year.",
-  "summary.costs_partial": "<b>{costs}</b> in energy costs so far in {year} – from the first reading to year end ≈ {projected}.",
+  "summary.costs_partial": "<b>{costs}</b> in energy costs recorded in {year}, new meters from their first reading – to year end ≈ {projected}.",
   "summary.review": "{n, plural, one {One value is} other {# values are}} waiting for your review.",
   "summary.review_action": "Review",
   "summary.reading_due": "Your last reading was {days} days ago – time for a new one?",
   "hero.split_aria": "Projected costs per meter",
   "hero.paid_so_far": "of which so far",
   "legend.aria": "Legend of the trend lines",
-  "verdict.advance_enough_rest": "back · advance is enough"
+  "verdict.advance_enough_rest": "back · advance is enough",
+  "hero.title_estimate": "Energy costs per year",
+  "hero.estimate_sub": "Estimate for a whole year – more precise with every reading",
+  "hero.recorded_so_far": "recorded so far",
+  "hero.no_tariff": "No tariff, not included: {names}.",
+  "hero.add_tariff": "Add a tariff",
+  "summary.costs_new": "Your meters have been recorded here since {from} – energy will cost you an estimated ≈ <b>{amount}</b> a year."
 }

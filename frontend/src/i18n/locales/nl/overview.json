@@ -49,12 +49,18 @@
   "summary.refund": "Je voorschotten volstaan – je krijgt naar verwachting <b>≈ {amount}</b> terug.",
   "summary.payment": "Je voorschotten volstaan niet helemaal – reken op <b>≈ {amount}</b> bijbetaling.",
   "summary.costs": "Tot nu toe <b>{costs}</b> energiekosten in {year} – geprognosticeerd ≈ {projected} per jaar.",
-  "summary.costs_partial": "Tot nu toe <b>{costs}</b> energiekosten in {year} – van de eerste meterstand tot eind van het jaar ≈ {projected}.",
+  "summary.costs_partial": "<b>{costs}</b> aan geregistreerde energiekosten in {year}, nieuwe meters vanaf hun eerste stand – tot het jaareinde ≈ {projected}.",
   "summary.review": "{n, plural, one {Eén waarde wacht} other {# waarden wachten}} op je controle.",
   "summary.review_action": "Bekijken",
   "summary.reading_due": "Je laatste meteropname is {days} dagen geleden – tijd voor een nieuwe?",
   "hero.split_aria": "Geprognosticeerde kosten per meter",
   "hero.paid_so_far": "waarvan tot nu toe",
   "legend.aria": "Legenda van de verlooplijnen",
-  "verdict.advance_enough_rest": "terug · voorschot volstaat"
+  "verdict.advance_enough_rest": "terug · voorschot volstaat",
+  "hero.title_estimate": "Energiekosten per jaar",
+  "hero.estimate_sub": "Schatting voor een heel jaar – nauwkeuriger met elke meterstand",
+  "hero.recorded_so_far": "waarvan geregistreerd",
+  "hero.no_tariff": "Zonder tarief, niet meegeteld: {names}.",
+  "hero.add_tariff": "Tarief toevoegen",
+  "summary.costs_new": "Je meters worden hier sinds {from} bijgehouden – naar schatting kost energie je ≈ <b>{amount}</b> per jaar."
 }
