@@ -16,6 +16,8 @@
   "verdict.advance_enough": "La cuota basta · ≈ {amount} a devolver",
   "verdict.additional_payment": "≈ {amount} a pagar",
   "verdict.advance_instead": "Cuota de {recommended} en vez de {current}",
+  "verdict.water_advance_instead": "Agua potable {recommended} en vez de {current}",
+  "verdict.waste_water_advance_instead": "Saneamiento {recommended} en vez de {current}",
   "verdict.no_advance": "sin cuota",
   "reading.average": "Ø {year}",
   "reading.so_far": "{year} hasta ahora",

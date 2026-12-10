@@ -259,6 +259,11 @@ def property_overview(property_id: int, session: Session = Depends(get_session))
                 recommended_advance=_r(b.recommended_advance, 2),
                 advance_amount=b.advance_amount,
                 advance_period_months=b.advance_period_months,
+                waste_water_advances_total=round(b.waste_water_advances_total, 2),
+                waste_water_advances_paid=round(b.waste_water_advances_paid, 2),
+                waste_water_advance_amount=b.waste_water_advance_amount,
+                waste_water_advance_period_months=b.waste_water_advance_period_months,
+                recommended_waste_water_advance=_r(b.recommended_waste_water_advance, 2),
                 covered_from=b.covered_from,
                 previous_consumption_full=_r(b.previous_consumption_full, 4),
                 previous_costs_full=_r(b.previous_costs_full, 2),
@@ -847,7 +852,7 @@ def _check_contract(body: ContractIn) -> None:
                                          f"Price change from {c.valid_from:%Y-%m-%d} is not within the "
                                          "contract", date=c.valid_from))
         values = (c.unit_price_ct, c.unit_price_nt_ct, c.base_price, c.waste_water_price_ct,
-                  c.waste_water_base_price, c.advance_amount, c.tax_rate)
+                  c.waste_water_base_price, c.advance_amount, c.tax_rate, c.waste_water_advance_amount)
         if any(v is not None and not math.isfinite(v) for v in values):
             raise HTTPException(422, Msg("contract.price_change_invalid_number",
                                          f"Price change from {c.valid_from:%Y-%m-%d}: invalid number",
@@ -969,6 +974,11 @@ def _bucket_out(b: Bucket, exceptions: list[models.ExceptionPeriod] | None = Non
         recommended_advance=_r(b.recommended_advance, 2),
         advance_amount=b.advance_amount,
         advance_period_months=b.advance_period_months,
+        waste_water_advances_total=round(b.waste_water_advances_total, 2),
+        waste_water_advances_paid=round(b.waste_water_advances_paid, 2),
+        waste_water_advance_amount=b.waste_water_advance_amount,
+        waste_water_advance_period_months=b.waste_water_advance_period_months,
+        recommended_waste_water_advance=_r(b.recommended_waste_water_advance, 2),
         covered_from=b.covered_from,
         previous_consumption_full=_r(b.previous_consumption_full, 4),
         previous_costs_full=_r(b.previous_costs_full, 2),

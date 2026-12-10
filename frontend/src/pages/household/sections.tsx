@@ -56,6 +56,7 @@ import {
   type Choice,
 } from "../../lib/household";
 import { MONTHS_LONG } from "../../lib/kinds";
+import { WATER_LITRES_PER_PERSON_DE } from "../../lib/perPerson";
 import { Derived, FormContext, Group, kwh, NumField, OptionCards, SelectField, TextField, ValidityFields } from "./form";
 
 export interface SectionProps {
@@ -643,7 +644,7 @@ function HotWaterForm({ w, i, draft, update, single = false }: { w: HotWaterIO; 
           <span>{instant ? t("household.hw.instant_note") : t("household.hw.boiler_note")}</span>
         </p>
       )}
-      <Group title={t("common.consumption")}>
+      <Group title={t("household.hw.usage_title")} hint={t("household.hw.usage_note", { litres: WATER_LITRES_PER_PERSON_DE })}>
         <OptionCards legend={t("household.hw.usage_legend")} hideLegend choices={USAGE_CHOICES} value={w.usage} onChange={(v) => set({ usage: v })} cols={3} path={`${p}.usage`} />
         <NumField
           label={t("household.hw.own")}

@@ -73,6 +73,10 @@ def to_domain_contract(row: models.Contract) -> dm.Contract:
         advance_day=row.advance_day,
         advance_first_due=row.advance_first_due,
         advance_skip_months=tuple(row.advance_skip_months or ()),
+        waste_water_advance_amount=row.waste_water_advance_amount or 0.0,
+        waste_water_advance_period_months=row.waste_water_advance_period_months,
+        waste_water_advance_day=row.waste_water_advance_day,
+        waste_water_advance_first_due=row.waste_water_advance_first_due,
         price_cap=cap,
         unit_price_nt_ct=row.unit_price_nt_ct,
         bonus_percent=row.bonus_percent or 0.0,
@@ -83,6 +87,7 @@ def to_domain_contract(row: models.Contract) -> dm.Contract:
             dm.PriceChange(
                 p.valid_from, p.unit_price_ct, p.unit_price_nt_ct, p.base_price,
                 p.waste_water_price_ct, p.waste_water_base_price, p.advance_amount, p.tax_rate,
+                p.waste_water_advance_amount,
             )
             for p in row.price_changes
         ),

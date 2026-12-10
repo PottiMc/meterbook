@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useHeatmap, useMeterModel, useMeters, useSetup, useStatistics, useWeather } from "../../api/hooks";
 import { PERIODS, type BucketException, type BucketOut, type HeatmapOut, type MeterOut, type Period, type StatisticsOut, type WeatherPoint } from "../../api/types";
@@ -26,7 +26,9 @@ import {
 import { averageMonth, compareChange, referenceFor, type Change } from "../../lib/compare";
 import { isRatioFormula } from "../../lib/formula";
 import { factorSentence, qualityText, SECTION_OF_GROUP } from "../../lib/household";
-import { advanceInterval, isFeedIn, meterLook, MONTHS_SHORT, PERIOD_LABELS } from "../../lib/kinds";
+import { advanceInterval, isFeedIn, isWater, meterLook, MONTHS_SHORT, PERIOD_LABELS } from "../../lib/kinds";
+import { perPerson, WATER_LITRES_PER_PERSON_DE, type PerPerson } from "../../lib/perPerson";
+import { useCurrentProperty } from "../../lib/property";
 import { fmtTemp, methodText, modelOf } from "../../lib/setup";
 import { useStoredFlag } from "../../lib/useMedia";
 import { B, rich } from "./rich";
@@ -398,6 +400,78 @@ function ForecastCard({ stats, unit, meter }: { stats: StatisticsOut; unit: stri
   );
 }
 
+/* ---------- per person (water meters) ---------- */
+
+/** Household size for per-person values: only set for water meters (null = not shown, 0 = persons unknown). */
+interface PersonsInfo {
+  persons: number | null;
+  /** show the German average for comparison (cold water meter of a property in Germany) */
+  reference: boolean;
+}
+const PersonsContext = createContext<PersonsInfo>({ persons: null, reference: false });
+
+function perPersonOf(b: BucketOut, persons: number | null, unit: string): PerPerson | null {
+  const basis = averageBasis(b);
+  return perPerson(basis.consumption, basis.days, persons, unit);
+}
+
+/** Litres per day when the unit is a volume, else the amount in the meter unit. */
+const fmtPerDay = (p: PerPerson, unit: string) =>
+  p.litresPerDay !== null ? `${fmtNumber(p.litresPerDay, 0)} l` : `${fmtAmount(p.perDay)} ${unit}`;
+
+/** "Per person: 15.2 m³ · 118 l a day" for one period. */
+function PerPersonLine({ b, unit }: { b: BucketOut | undefined; unit: string }) {
+  const { persons } = useContext(PersonsContext);
+  const p = b ? perPersonOf(b, persons, unit) : null;
+  if (!p) return null;
+  return (
+    <span className="muted small pp-line">
+      <Icon name="users" size={14} /> {t("meter.analysis.pp.line", { total: `${fmtAmount(p.total)} ${unit}`, daily: fmtPerDay(p, unit) })}
+    </span>
+  );
+}
+
+/** Per-person block of the period card: in the period, per day, per month; hint when the persons are missing. */
+function PerPersonBlock({ b, unit }: { b: BucketOut; unit: string }) {
+  const { persons, reference } = useContext(PersonsContext);
+  if (persons === null) return null;
+  if (persons === 0)
+    return (
+      <p className="hint pp-missing">
+        <Icon name="users" size={14} /> {t("meter.analysis.pp.missing")} <Link to="/household">{t("meter.analysis.pp.missing_link")}</Link>
+      </p>
+    );
+  const p = perPersonOf(b, persons, unit);
+  if (!p) return null;
+  return (
+    <div className="per-person">
+      <p className="per-person-head">
+        <Icon name="users" size={16} /> <span>{t("meter.analysis.pp.title")}</span>{" "}
+        <span className="muted small">{t("meter.analysis.pp.persons", { n: persons })}</span>
+      </p>
+      <dl className="averages3">
+        <div>
+          <dt>{t("meter.analysis.pp.period")}</dt>
+          <dd>
+            {fmtAmount(p.total)} {unit}
+          </dd>
+        </div>
+        <div>
+          <dt>{t("meter.analysis.avg.day")}</dt>
+          <dd>{fmtPerDay(p, unit)}</dd>
+        </div>
+        <div>
+          <dt>{t("meter.analysis.avg.month")}</dt>
+          <dd>
+            {fmtAmount((p.perDay * 365.25) / 12)} {unit}
+          </dd>
+        </div>
+      </dl>
+      {reference && p.litresPerDay !== null && <p className="hint">{t("meter.analysis.pp.reference", { litres: WATER_LITRES_PER_PERSON_DE })}</p>}
+    </div>
+  );
+}
+
 /* ---------- tiles and cost breakdown ---------- */
 
 function Tiles({ b, currency, feedIn, hideAdvances, today }: { b: BucketOut; currency: string; feedIn: boolean; hideAdvances: boolean; today: string }) {
@@ -407,6 +481,8 @@ function Tiles({ b, currency, feedIn, hideAdvances, today }: { b: BucketOut; cur
     const paidPct = Math.min(100, (b.advances_paid / b.advances_total) * 100);
     const rec = b.recommended_advance;
     const interval = advanceInterval(b.advance_period_months);
+    // water with a separate waste water advance: one recommendation per advance
+    const split = b.recommended_waste_water_advance !== null && b.waste_water_advance_amount !== null;
     return (
       <div className="tiles">
         <div className="tile2">
@@ -415,6 +491,9 @@ function Tiles({ b, currency, feedIn, hideAdvances, today }: { b: BucketOut; cur
           </span>
           <span className="tile2-value">{fmtMoney0(b.advances_paid, currency)}</span>
           <span className="tile2-sub">{t("meter.analysis.tiles.of_total", { total: fmtMoney0(b.advances_total, currency) })}</span>
+          {b.waste_water_advances_total > 0 && (
+            <span className="tile2-sub">{t("meter.analysis.tiles.of_which_waste_water", { amount: fmtMoney0(b.waste_water_advances_total, currency) })}</span>
+          )}
           <span className="tile2-bar" aria-hidden="true">
             <span style={{ width: `${paidPct}%` }} />
           </span>
@@ -428,7 +507,16 @@ function Tiles({ b, currency, feedIn, hideAdvances, today }: { b: BucketOut; cur
             {finished ? (refund ? "+" : "−") : "≈ "}
             {fmtMoney0(Math.abs(b.balance), currency)}
           </span>
-          {!finished && rec !== null && b.advance_amount !== null ? (
+          {!finished && split ? (
+            <>
+              {rec !== null && b.advance_amount !== null && (
+                <span className="tile2-sub">{partAdvanceText("water", rec, b.advance_amount, b.advance_period_months, currency)}</span>
+              )}
+              <span className="tile2-sub">
+                {partAdvanceText("waste_water", b.recommended_waste_water_advance!, b.waste_water_advance_amount!, b.waste_water_advance_period_months, currency)}
+              </span>
+            </>
+          ) : !finished && rec !== null && b.advance_amount !== null ? (
             <span className="tile2-sub">
               {Math.abs(rec - b.advance_amount) <= 1
                 ? t("meter.analysis.tiles.advance_ok", { amount: fmtMoney0(b.advance_amount, currency) })
@@ -472,6 +560,17 @@ function Tiles({ b, currency, feedIn, hideAdvances, today }: { b: BucketOut; cur
       </div>
     </div>
   );
+}
+
+/** "Drinking water 20 € fits" / "Waste water 35 € monthly recommended" for one of two separate advances. */
+function partAdvanceText(part: "water" | "waste_water", rec: number, current: number, months: number | null, currency: string): string {
+  if (Math.abs(rec - current) <= 1) return t("meter.analysis.tiles.part_advance_ok", { part, amount: fmtMoney0(current, currency) });
+  const interval = advanceInterval(months);
+  return t("meter.analysis.tiles.part_advance_rec", {
+    part,
+    amount: `${fmtMoney0(rec, currency)}${interval ? ` ${interval}` : ""}`,
+    refund: rec < current ? "yes" : "no",
+  });
 }
 
 interface CostLine {
@@ -612,6 +711,7 @@ function Breakdown({ b, unit, currency, feedIn, noCosts, billedViaParent }: { b:
           ))}
         </dl>
       )}
+      <PerPersonBlock b={b} unit={unit} />
     </section>
   );
 }
@@ -762,6 +862,7 @@ function BucketDetail({ b, unit, currency, feedIn, ratio, noCosts }: { b: Bucket
           <dd>{fmtMoney(l.value, currency)}</dd>
         </div>
       ))}
+      {!ratio && <PerPersonRow b={b} unit={unit} />}
       {b.previous_consumption !== null && (
         <div>
           <dt>{t("meter.analysis.compare_before")}</dt>
@@ -777,6 +878,21 @@ function BucketDetail({ b, unit, currency, feedIn, ratio, noCosts }: { b: Bucket
         </div>
       )}
     </dl>
+  );
+}
+
+/** Row "Per person" in the facts of one period. */
+function PerPersonRow({ b, unit }: { b: BucketOut; unit: string }) {
+  const { persons } = useContext(PersonsContext);
+  const p = perPersonOf(b, persons, unit);
+  if (!p) return null;
+  return (
+    <div>
+      <dt>{t("meter.analysis.pp.title")}</dt>
+      <dd>
+        {fmtAmount(p.total)} {unit} <span className="muted small">· {t("meter.analysis.pp.daily", { daily: fmtPerDay(p, unit) })}</span>
+      </dd>
+    </div>
   );
 }
 
@@ -976,6 +1092,8 @@ export function Analysis({ meter, currency }: { meter: MeterOut; currency: strin
     return out;
   }, [weather.data, selYear]);
   const { data: meters } = useMeters(meter.property_id);
+  const { properties } = useCurrentProperty();
+  const property = properties.find((p) => p.id === meter.property_id);
 
   const data = stats.data;
   const feedIn = isFeedIn(meter.kind);
@@ -987,6 +1105,14 @@ export function Analysis({ meter, currency }: { meter: MeterOut; currency: strin
   const parent = meters?.find((m) => m.id === meter.parent_id);
   const billedViaParent = (data ?? yearStats.data)?.billed_via_parent ? (parent?.name ?? t("meter.analysis.the_main_meter")) : null;
   const buckets = useMemo(() => data?.buckets ?? [], [data]);
+  const personsInfo = useMemo<PersonsInfo>(
+    () => ({
+      persons: isWater(meter.kind) && !ratio && !meter.formula ? (property?.household_size ?? 0) : null,
+      // the German average covers cold and hot water together: compare it on the cold water meter
+      reference: meter.kind === "water_cold" && (property?.country ?? "DE").toUpperCase() === "DE",
+    }),
+    [meter.kind, meter.formula, ratio, property?.household_size, property?.country],
+  );
 
   const setParam = (changes: Record<string, string | null>) => {
     const next = new URLSearchParams(params);
@@ -1089,6 +1215,8 @@ export function Analysis({ meter, currency }: { meter: MeterOut; currency: strin
               reference={referenceFor(refMonth, new Date(selYear, selMonth + 1, 0).getDate())}
               unit={unit}
             />
+          ) : personsInfo.persons ? (
+            <PerPersonLine b={buckets.find((b) => b.start === `${selYear}-${pad2(selMonth + 1)}-01`)} unit={unit} />
           ) : null
         }
       />
@@ -1107,7 +1235,13 @@ export function Analysis({ meter, currency }: { meter: MeterOut; currency: strin
         unit={unit}
         sameText={period === "year" ? t("common.trend.same") : t("meter.analysis.same_prev_period")}
         inverse={feedIn}
-        extra={tempDependent ? <WeatherLine bucket={selBucket} inverse={feedIn} reference={referenceFor(refMonth, measuredDays(selBucket))} unit={unit} /> : null}
+        extra={
+          tempDependent ? (
+            <WeatherLine bucket={selBucket} inverse={feedIn} reference={referenceFor(refMonth, measuredDays(selBucket))} unit={unit} />
+          ) : personsInfo.persons && !ratio ? (
+            <PerPersonLine b={selBucket} unit={unit} />
+          ) : null
+        }
       />
     );
   }
@@ -1115,205 +1249,207 @@ export function Analysis({ meter, currency }: { meter: MeterOut; currency: strin
   const fetching = stats.isFetching && !stats.isLoading;
 
   return (
-    <div className="stack analysis">
-      <div className="period-bar">
-        <div className="segmented" role="tablist" aria-label={t("common.period")}>
-          {MAIN_PERIODS.map(({ p, labelKey }) => (
-            <button key={p} type="button" role="tab" aria-selected={p === period} className={p === period ? "active" : ""} onClick={() => setParam({ period: p === "month" ? null : p })}>
-              {t(labelKey)}
-            </button>
-          ))}
-        </div>
-        <Menu
-          label={t("meter.analysis.more_periods")}
-          buttonClass={`seg-more ${extraActive ? "active" : ""}`}
-          buttonContent={extraActive ? <span>{t(extraActive.labelKey)}</span> : <Icon name="more" size={20} />}
-        >
-          {EXTRA_PERIODS.map(({ p, labelKey }) => (
-            <button
-              key={p}
-              type="button"
-              role="menuitem"
-              className={`menu-item ${p === period ? "is-active" : ""}`}
-              onClick={() => {
-                setParam({ period: p });
-                // the date fields appear under the period bar: show them (phones scroll them out of view)
-                if (p === "custom") {
-                  window.setTimeout(() => {
-                    const range = document.getElementById("analysis-range");
-                    range?.scrollIntoView({ block: "center", behavior: "smooth" });
-                    range?.querySelector("input")?.focus({ preventScroll: true });
-                  }, 60);
-                }
-              }}
-            >
-              <Icon name={p === "day" ? "calendar" : "sliders"} size={18} /> {t(labelKey)}
-            </button>
-          ))}
-        </Menu>
-      </div>
-
-      {custom && (
-        <div className="date-range" id="analysis-range">
-          <label className="field">
-            <span>{t("meter.analysis.from")}</span>
-            <input type="date" value={customStart} max={customEnd} onChange={(e) => setParam({ start: e.target.value || null })} />
-          </label>
-          <label className="field">
-            <span>{t("meter.analysis.to")}</span>
-            <input type="date" value={customEnd} min={customStart} onChange={(e) => setParam({ end: e.target.value || null })} />
-          </label>
-          {!customValid && <p className="field-error">{t("meter.analysis.range_invalid")}</p>}
-        </div>
-      )}
-
-      {meter.exclude_from_statistics && <div className="alert alert-info">{t("meter.analysis.excluded")}</div>}
-      <ErrorBox error={stats.error ?? heatmap.error} />
-
-      <section className={`card chart-card ${fetching ? "is-fetching" : ""}`} style={{ ["--kind" as string]: color }}>
-        <header className="chart-card-head">
-          <div className="card-title">
-            <span className="section-head-icon" aria-hidden="true">
-              <Icon name="bars" size={18} />
-            </span>
-            <h2>{isMonth ? t("meter.analysis.month_compare") : periodTitle(period)}</h2>
+    <PersonsContext.Provider value={personsInfo}>
+      <div className="stack analysis">
+        <div className="period-bar">
+          <div className="segmented" role="tablist" aria-label={t("common.period")}>
+            {MAIN_PERIODS.map(({ p, labelKey }) => (
+              <button key={p} type="button" role="tab" aria-selected={p === period} className={p === period ? "active" : ""} onClick={() => setParam({ period: p === "month" ? null : p })}>
+                {t(labelKey)}
+              </button>
+            ))}
           </div>
-          {isMonth ? (
-            <ChartNav
-              label={String(selYear)}
-              prevLabel={t("meter.analysis.prev_year_nav")}
-              nextLabel={t("meter.analysis.next_year_nav")}
-              onPrev={selYear > minYear ? () => setParam({ year: String(selYear - 1), jahr: null }) : undefined}
-              onNext={selYear < maxYear ? () => setParam({ year: selYear + 1 === nowYear ? null : String(selYear + 1), jahr: null }) : undefined}
-            />
-          ) : (
-            buckets.length > size && (
+          <Menu
+            label={t("meter.analysis.more_periods")}
+            buttonClass={`seg-more ${extraActive ? "active" : ""}`}
+            buttonContent={extraActive ? <span>{t(extraActive.labelKey)}</span> : <Icon name="more" size={20} />}
+          >
+            {EXTRA_PERIODS.map(({ p, labelKey }) => (
+              <button
+                key={p}
+                type="button"
+                role="menuitem"
+                className={`menu-item ${p === period ? "is-active" : ""}`}
+                onClick={() => {
+                  setParam({ period: p });
+                  // the date fields appear under the period bar: show them (phones scroll them out of view)
+                  if (p === "custom") {
+                    window.setTimeout(() => {
+                      const range = document.getElementById("analysis-range");
+                      range?.scrollIntoView({ block: "center", behavior: "smooth" });
+                      range?.querySelector("input")?.focus({ preventScroll: true });
+                    }, 60);
+                  }
+                }}
+              >
+                <Icon name={p === "day" ? "calendar" : "sliders"} size={18} /> {t(labelKey)}
+              </button>
+            ))}
+          </Menu>
+        </div>
+
+        {custom && (
+          <div className="date-range" id="analysis-range">
+            <label className="field">
+              <span>{t("meter.analysis.from")}</span>
+              <input type="date" value={customStart} max={customEnd} onChange={(e) => setParam({ start: e.target.value || null })} />
+            </label>
+            <label className="field">
+              <span>{t("meter.analysis.to")}</span>
+              <input type="date" value={customEnd} min={customStart} onChange={(e) => setParam({ end: e.target.value || null })} />
+            </label>
+            {!customValid && <p className="field-error">{t("meter.analysis.range_invalid")}</p>}
+          </div>
+        )}
+
+        {meter.exclude_from_statistics && <div className="alert alert-info">{t("meter.analysis.excluded")}</div>}
+        <ErrorBox error={stats.error ?? heatmap.error} />
+
+        <section className={`card chart-card ${fetching ? "is-fetching" : ""}`} style={{ ["--kind" as string]: color }}>
+          <header className="chart-card-head">
+            <div className="card-title">
+              <span className="section-head-icon" aria-hidden="true">
+                <Icon name="bars" size={18} />
+              </span>
+              <h2>{isMonth ? t("meter.analysis.month_compare") : periodTitle(period)}</h2>
+            </div>
+            {isMonth ? (
               <ChartNav
-                label=""
-                prevLabel={t("meter.analysis.older_periods")}
-                nextLabel={t("meter.analysis.newer_periods")}
-                onPrev={startIdx > 0 ? () => (setOffset((o) => o + size), setPicked(null)) : undefined}
-                onNext={offset > 0 ? () => (setOffset((o) => Math.max(0, o - size)), setPicked(null)) : undefined}
+                label={String(selYear)}
+                prevLabel={t("meter.analysis.prev_year_nav")}
+                nextLabel={t("meter.analysis.next_year_nav")}
+                onPrev={selYear > minYear ? () => setParam({ year: String(selYear - 1), jahr: null }) : undefined}
+                onNext={selYear < maxYear ? () => setParam({ year: selYear + 1 === nowYear ? null : String(selYear + 1), jahr: null }) : undefined}
               />
-            )
+            ) : (
+              buckets.length > size && (
+                <ChartNav
+                  label=""
+                  prevLabel={t("meter.analysis.older_periods")}
+                  nextLabel={t("meter.analysis.newer_periods")}
+                  onPrev={startIdx > 0 ? () => (setOffset((o) => o + size), setPicked(null)) : undefined}
+                  onNext={offset > 0 ? () => (setOffset((o) => Math.max(0, o - size)), setPicked(null)) : undefined}
+                />
+              )
+            )}
+          </header>
+          {isMonth ? (
+            <p className="legend small">
+              <span className="lg-item">
+                <span className="lg lg-prev" /> {selYear - 1}
+              </span>
+              <span className="lg-item">
+                <span className="lg lg-cur" /> {selYear}
+              </span>
+              <span className="lg-item">
+                <span className="lg lg-fc" /> {t("common.forecast")}
+              </span>
+              {tempDependent && (
+                <button type="button" className={`lg-toggle ${showTemp ? "is-on" : ""}`} aria-pressed={showTemp} onClick={() => setShowTemp(!showTemp)}>
+                  <Icon name="thermometer" size={14} /> {t("meter.analysis.temperature")}
+                </button>
+              )}
+            </p>
+          ) : (
+            <p className="legend small">
+              <span className="lg-item">
+                <span className="lg lg-cur" /> {t("meter.analysis.measured")}
+              </span>
+              <span className="lg-item">
+                <span className="lg lg-fc" /> {t("common.forecast")}
+              </span>
+            </p>
           )}
-        </header>
-        {isMonth ? (
-          <p className="legend small">
-            <span className="lg-item">
-              <span className="lg lg-prev" /> {selYear - 1}
-            </span>
-            <span className="lg-item">
-              <span className="lg lg-cur" /> {selYear}
-            </span>
-            <span className="lg-item">
-              <span className="lg lg-fc" /> {t("common.forecast")}
-            </span>
-            {tempDependent && (
-              <button type="button" className={`lg-toggle ${showTemp ? "is-on" : ""}`} aria-pressed={showTemp} onClick={() => setShowTemp(!showTemp)}>
-                <Icon name="thermometer" size={14} /> {t("meter.analysis.temperature")}
+          {stats.isLoading || (isMonth && heatmap.isLoading) ? (
+            <div className="chart-placeholder" aria-label={t("meter.analysis.chart_loading")} />
+          ) : isMonth ? (
+            <MonthCompareChart year={selYear} cur={curMonths} prev={prevMonths} color={color} unit={unit} selected={selMonth}
+              onSelect={setMonth}
+              currentMonth={currentMonth}
+              temps={tempDependent && showTemp ? weatherMonths.map((p) => ({ t: p?.t_mean ?? null, est: !!p && p.kind !== "measured" })) : undefined}
+            />
+          ) : bars.length > 0 ? (
+            <PeriodBars bars={bars} selected={selIdx} onSelect={setPicked} color={color} label={t("meter.analysis.chart_label", { period: PERIOD_LABELS[period], unit })} />
+          ) : (
+            <p className="muted chart-empty">{t("meter.analysis.no_data_range")}</p>
+          )}
+          {!stats.isLoading && !(isMonth && heatmap.isLoading) && detail}
+        </section>
+
+        {data && data.chain.length > 1 && (
+          <p className="muted small inline-note">
+            <Icon name="history" size={14} />
+            <span>{t("meter.analysis.chain", { n: data.chain.length - 1 })}</span>
+          </p>
+        )}
+
+        {focus && !noCosts && <h2 className="group-title">{t("meter.analysis.group.money")}</h2>}
+        {focus && !noCosts && <Tiles b={focus} currency={currency} feedIn={feedIn} hideAdvances={!!meter.formula} today={today} />}
+        {focus && (ratio ? <RatioCard b={focus} unit={unit} /> : <Breakdown b={focus} unit={unit} currency={currency} feedIn={feedIn} noCosts={noCosts} billedViaParent={billedViaParent} />)}
+        {/* hold the place of tiles and breakdown while they load (no jump of what follows) */}
+        {!focus && (yearStats.isLoading || stats.isLoading) && (
+          <div className="card pad analysis-placeholder">
+            <Skeleton />
+          </div>
+        )}
+
+        {((yearStats.data && yearStats.data.forecast_enabled && !ratio && yearStats.data.forecast_method) ||
+          (heatmap.data && heatmap.data.years.length > 0) ||
+          listBuckets.length > 0) && <h2 className="group-title">{t("meter.analysis.group.details")}</h2>}
+
+        {yearStats.data && yearStats.data.forecast_enabled && !ratio && yearStats.data.forecast_method && (
+          <ForecastCard stats={yearStats.data} unit={unit} meter={meter} />
+        )}
+
+        {heatmap.data && heatmap.data.years.length > 0 && (
+          <details className="card disclosure-card">
+            <summary>
+              <Icon name="grid" size={18} className="disclosure-icon" />
+              <span>
+                <span className="disclosure-title">{t("meter.analysis.heatmap_title")}</span>
+                <span className="muted small">{t("meter.analysis.heatmap_sub")}</span>
+              </span>
+              <Icon name="chevronDown" size={18} className="summary-chevron" />
+            </summary>
+            <div className="disclosure-body">
+              <Heatmap data={heatmap.data} color={color} ratio={ratio} />
+            </div>
+          </details>
+        )}
+
+        {isMonth && listBuckets.length > 0 && (
+          <MonthGrid
+            year={selYear}
+            buckets={buckets}
+            unit={unit}
+            currency={currency}
+            feedIn={feedIn}
+            ratio={ratio}
+            noCosts={noCosts}
+            refMonth={refMonth}
+            today={today}
+            selected={selMonth}
+            onSelect={setMonth}
+            color={color}
+          />
+        )}
+        {!isMonth && listBuckets.length > 0 && (
+          <section className="stack-sm">
+            <h2 className="list-title">{periodTitle(period)}</h2>
+            <ul className="plist card">
+              {listBuckets.slice(0, shown).map((b) => (
+                <BucketRow key={`${b.start}-${b.label}`} b={b} period={period} unit={unit} currency={currency} feedIn={feedIn} ratio={ratio} noCosts={noCosts} refMonth={refMonth} />
+              ))}
+            </ul>
+            {listBuckets.length > shown && (
+              <button type="button" className="btn btn-ghost" onClick={() => setShown((s) => s + LIST_PAGE)}>
+                {t("meter.show_older", { n: listBuckets.length - shown })}
               </button>
             )}
-          </p>
-        ) : (
-          <p className="legend small">
-            <span className="lg-item">
-              <span className="lg lg-cur" /> {t("meter.analysis.measured")}
-            </span>
-            <span className="lg-item">
-              <span className="lg lg-fc" /> {t("common.forecast")}
-            </span>
-          </p>
+          </section>
         )}
-        {stats.isLoading || (isMonth && heatmap.isLoading) ? (
-          <div className="chart-placeholder" aria-label={t("meter.analysis.chart_loading")} />
-        ) : isMonth ? (
-          <MonthCompareChart year={selYear} cur={curMonths} prev={prevMonths} color={color} unit={unit} selected={selMonth}
-            onSelect={setMonth}
-            currentMonth={currentMonth}
-            temps={tempDependent && showTemp ? weatherMonths.map((p) => ({ t: p?.t_mean ?? null, est: !!p && p.kind !== "measured" })) : undefined}
-          />
-        ) : bars.length > 0 ? (
-          <PeriodBars bars={bars} selected={selIdx} onSelect={setPicked} color={color} label={t("meter.analysis.chart_label", { period: PERIOD_LABELS[period], unit })} />
-        ) : (
-          <p className="muted chart-empty">{t("meter.analysis.no_data_range")}</p>
-        )}
-        {!stats.isLoading && !(isMonth && heatmap.isLoading) && detail}
-      </section>
-
-      {data && data.chain.length > 1 && (
-        <p className="muted small inline-note">
-          <Icon name="history" size={14} />
-          <span>{t("meter.analysis.chain", { n: data.chain.length - 1 })}</span>
-        </p>
-      )}
-
-      {focus && !noCosts && <h2 className="group-title">{t("meter.analysis.group.money")}</h2>}
-      {focus && !noCosts && <Tiles b={focus} currency={currency} feedIn={feedIn} hideAdvances={!!meter.formula} today={today} />}
-      {focus && (ratio ? <RatioCard b={focus} unit={unit} /> : <Breakdown b={focus} unit={unit} currency={currency} feedIn={feedIn} noCosts={noCosts} billedViaParent={billedViaParent} />)}
-      {/* hold the place of tiles and breakdown while they load (no jump of what follows) */}
-      {!focus && (yearStats.isLoading || stats.isLoading) && (
-        <div className="card pad analysis-placeholder">
-          <Skeleton />
-        </div>
-      )}
-
-      {((yearStats.data && yearStats.data.forecast_enabled && !ratio && yearStats.data.forecast_method) ||
-        (heatmap.data && heatmap.data.years.length > 0) ||
-        listBuckets.length > 0) && <h2 className="group-title">{t("meter.analysis.group.details")}</h2>}
-
-      {yearStats.data && yearStats.data.forecast_enabled && !ratio && yearStats.data.forecast_method && (
-        <ForecastCard stats={yearStats.data} unit={unit} meter={meter} />
-      )}
-
-      {heatmap.data && heatmap.data.years.length > 0 && (
-        <details className="card disclosure-card">
-          <summary>
-            <Icon name="grid" size={18} className="disclosure-icon" />
-            <span>
-              <span className="disclosure-title">{t("meter.analysis.heatmap_title")}</span>
-              <span className="muted small">{t("meter.analysis.heatmap_sub")}</span>
-            </span>
-            <Icon name="chevronDown" size={18} className="summary-chevron" />
-          </summary>
-          <div className="disclosure-body">
-            <Heatmap data={heatmap.data} color={color} ratio={ratio} />
-          </div>
-        </details>
-      )}
-
-      {isMonth && listBuckets.length > 0 && (
-        <MonthGrid
-          year={selYear}
-          buckets={buckets}
-          unit={unit}
-          currency={currency}
-          feedIn={feedIn}
-          ratio={ratio}
-          noCosts={noCosts}
-          refMonth={refMonth}
-          today={today}
-          selected={selMonth}
-          onSelect={setMonth}
-          color={color}
-        />
-      )}
-      {!isMonth && listBuckets.length > 0 && (
-        <section className="stack-sm">
-          <h2 className="list-title">{periodTitle(period)}</h2>
-          <ul className="plist card">
-            {listBuckets.slice(0, shown).map((b) => (
-              <BucketRow key={`${b.start}-${b.label}`} b={b} period={period} unit={unit} currency={currency} feedIn={feedIn} ratio={ratio} noCosts={noCosts} refMonth={refMonth} />
-            ))}
-          </ul>
-          {listBuckets.length > shown && (
-            <button type="button" className="btn btn-ghost" onClick={() => setShown((s) => s + LIST_PAGE)}>
-              {t("meter.show_older", { n: listBuckets.length - shown })}
-            </button>
-          )}
-        </section>
-      )}
-      {stats.isLoading && <Loading />}
-    </div>
+        {stats.isLoading && <Loading />}
+      </div>
+    </PersonsContext.Provider>
   );
 }

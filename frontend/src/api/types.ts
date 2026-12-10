@@ -178,6 +178,8 @@ export interface PriceChange {
   advance_amount?: number | null;
   /** VAT for unit and base price as fraction (0.05 = 5 %) */
   tax_rate?: number | null;
+  /** new separate waste water advance per payment (water contracts) */
+  waste_water_advance_amount?: number | null;
 }
 
 export interface ContractBase {
@@ -218,6 +220,12 @@ export interface ContractBase {
   advance_first_due: ISODate | null;
   /** month numbers (1–12) without payment */
   advance_skip_months: number[] | null;
+  /** water: separate advance for the waste water (0 = none, the main advance covers everything) */
+  waste_water_advance_amount: number;
+  /** own interval of the waste water advance; null = same dates as the main advance */
+  waste_water_advance_period_months: number | null;
+  waste_water_advance_day: number | null;
+  waste_water_advance_first_due: ISODate | null;
   /** prices from a date on inside the contract; null = unchanged */
   price_changes: PriceChange[];
   cap_reduced_price_ct: number | null;
@@ -286,6 +294,13 @@ export interface BucketOut {
   recommended_advance: number | null;
   advance_amount: number | null;
   advance_period_months: number | null;
+  /** part of advances_total paid as separate waste water advance */
+  waste_water_advances_total: number;
+  waste_water_advances_paid: number;
+  waste_water_advance_amount: number | null;
+  waste_water_advance_period_months: number | null;
+  /** waste water advance covering the waste water costs; recommended_advance then covers the rest */
+  recommended_waste_water_advance: number | null;
   /** range of projected_costs from the forecast range (null without forecast) */
   projected_costs_low: number | null;
   projected_costs_high: number | null;
@@ -381,6 +396,8 @@ export interface OverviewMeterOut {
   balance: number | null;
   recommended_advance: number | null;
   advance_amount: number | null;
+  waste_water_advance_amount?: number | null;
+  recommended_waste_water_advance?: number | null;
   costs_detail: CostsOut;
   forecast_costs_detail: CostsOut;
   projected_costs_low: number | null;

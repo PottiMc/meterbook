@@ -16,6 +16,8 @@
   "verdict.advance_enough": "A konto holder · ≈ {amount} tilbake",
   "verdict.additional_payment": "≈ {amount} etterbetaling",
   "verdict.advance_instead": "A konto {recommended} i stedet for {current}",
+  "verdict.water_advance_instead": "Drikkevann {recommended} i stedet for {current}",
+  "verdict.waste_water_advance_instead": "Avløp {recommended} i stedet for {current}",
   "verdict.no_advance": "uten a konto",
   "reading.average": "Ø {year}",
   "reading.so_far": "{year} hittil",

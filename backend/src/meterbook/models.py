@@ -156,6 +156,11 @@ class Contract(Base):
     advance_day: Mapped[int] = mapped_column(Integer, default=1)
     advance_first_due: Mapped[date | None] = mapped_column(Date)
     advance_skip_months: Mapped[list | None] = mapped_column(JSON)
+    # water: separate waste water advance; without an own period it follows the main advance's dates
+    waste_water_advance_amount: Mapped[float] = mapped_column(Float, default=0.0)
+    waste_water_advance_period_months: Mapped[float | None]
+    waste_water_advance_day: Mapped[int | None]
+    waste_water_advance_first_due: Mapped[date | None] = mapped_column(Date)
     cap_reduced_price_ct: Mapped[float | None]
     cap_contingent: Mapped[float | None]
     cap_start: Mapped[date | None] = mapped_column(Date)
@@ -182,6 +187,7 @@ class ContractPriceChange(Base):
     waste_water_base_price: Mapped[float | None]
     advance_amount: Mapped[float | None]
     tax_rate: Mapped[float | None]
+    waste_water_advance_amount: Mapped[float | None]
 
     contract: Mapped[Contract] = relationship(back_populates="price_changes")
 

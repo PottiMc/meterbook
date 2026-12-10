@@ -344,14 +344,25 @@ function verdict(meter: MeterOut, o: OverviewMeterOut | undefined, currency: str
       };
     }
     const rec = o.recommended_advance;
+    const wwRec = o.recommended_waste_water_advance ?? null;
+    const wwCurrent = o.waste_water_advance_amount ?? null;
+    // water with a separate waste water advance: recommend both amounts
+    const parts = [
+      rec !== null && o.advance_amount !== null
+        ? t(wwRec !== null ? "overview.verdict.water_advance_instead" : "overview.verdict.advance_instead", {
+            recommended: fmtMoney0(rec, currency),
+            current: fmtMoney0(o.advance_amount, currency),
+          })
+        : null,
+      wwRec !== null && wwCurrent !== null && Math.abs(wwRec - wwCurrent) > 1
+        ? t("overview.verdict.waste_water_advance_instead", { recommended: fmtMoney0(wwRec, currency), current: fmtMoney0(wwCurrent, currency) })
+        : null,
+    ].filter((x): x is string => x !== null);
     return {
       tone: "bad",
       icon: "payment",
       text: t("overview.verdict.additional_payment", { amount: fmtMoney0(-o.balance, currency) }),
-      extra:
-        rec !== null && o.advance_amount !== null
-          ? t("overview.verdict.advance_instead", { recommended: fmtMoney0(rec, currency), current: fmtMoney0(o.advance_amount, currency) })
-          : diff,
+      extra: parts.length ? parts.join(" · ") : diff,
     };
   }
   if (costs) return { tone: "neutral", icon: moneyIcon(currency), text: t("overview.verdict.approx_per_year", { amount: fmtMoney0(o.projected_costs, currency) }), extra: t("overview.verdict.no_advance") };

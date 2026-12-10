@@ -13,6 +13,7 @@ type ChangeKey =
   | "waste_water_price_ct"
   | "waste_water_base_price"
   | "advance_amount"
+  | "waste_water_advance_amount"
   | "tax_rate";
 
 /** Value of a price field on a day, following the price changes (null in a change = unchanged). */
@@ -30,6 +31,9 @@ const taxOn = (c: ContractBase, day: string) => effective(c, "tax_rate", day) ??
 
 /** Advance per payment in force on a day (including changes). */
 export const advanceOn = (c: ContractBase, day = todayISO()) => effective(c, "advance_amount", day) ?? 0;
+
+/** Separate waste water advance per payment in force on a day (water contracts, including changes). */
+export const wasteWaterAdvanceOn = (c: ContractBase, day = todayISO()) => effective(c, "waste_water_advance_amount", day) ?? 0;
 
 /** Gross unit price in ct per unit (today, including price changes). */
 export const unitPriceGross = (c: ContractBase, day = todayISO()) =>
@@ -99,7 +103,8 @@ export function emptyContract(kind: string): ContractIn {
     bonus_percent: 0,
     bonus_once: 0,
     bonus_once_date: null,
-    tax_rate: 0.19,
+    // drinking water carries the reduced VAT rate in Germany
+    tax_rate: kind === "water_cold" || kind === "water_hot" ? 0.07 : 0.19,
     waste_water_price_ct: 0,
     waste_water_gross: true,
     waste_water_tax_rate: 0,
@@ -109,6 +114,10 @@ export function emptyContract(kind: string): ContractIn {
     advance_day: 1,
     advance_first_due: null,
     advance_skip_months: [],
+    waste_water_advance_amount: 0,
+    waste_water_advance_period_months: null,
+    waste_water_advance_day: null,
+    waste_water_advance_first_due: null,
     price_changes: [],
     cap_reduced_price_ct: null,
     cap_contingent: null,
@@ -142,6 +151,8 @@ export function copyContract(c: ContractOut): ContractIn {
     base_price: effective(c, "base_price", last) ?? 0,
     price_changes: [],
     advance_first_due: null,
+    waste_water_advance_amount: wasteWaterAdvanceOn(c, last),
+    waste_water_advance_first_due: null,
     bonus_first_year: 0,
     bonus_percent: 0,
     bonus_once: 0,

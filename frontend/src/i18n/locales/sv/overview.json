@@ -16,6 +16,8 @@
   "verdict.advance_enough": "A conto räcker · ≈ {amount} tillbaka",
   "verdict.additional_payment": "≈ {amount} efterbetalning",
   "verdict.advance_instead": "A conto {recommended} i stället för {current}",
+  "verdict.water_advance_instead": "Dricksvatten {recommended} i stället för {current}",
+  "verdict.waste_water_advance_instead": "Avlopp {recommended} i stället för {current}",
   "verdict.no_advance": "utan a conto",
   "reading.average": "Ø {year}",
   "reading.so_far": "{year} hittills",

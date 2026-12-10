@@ -103,6 +103,12 @@ class Bucket:
     advance_amount: float | None = None
     advance_period_months: float | None = None
     advance_payments_per_year: float | None = None
+    # water with a separate waste water advance: its share of advances_total / advances_paid and its schedule
+    waste_water_advances_total: float = 0.0
+    waste_water_advances_paid: float = 0.0
+    waste_water_advance_amount: float | None = None
+    waste_water_advance_period_months: float | None = None
+    waste_water_advance_payments_per_year: float | None = None
     t_mean: float | None = None  # mean outdoor temperature of the measured days
     t_normal: float | None = None  # long-term mean temperature of the same days
     hdd: float | None = None  # heating degree days of the measured days
@@ -131,14 +137,33 @@ class Bucket:
         return self.advances_total - self.projected_costs
 
     @property
-    def recommended_advance(self) -> float | None:
-        if not self.advance_amount or self.advances_total <= 0:
-            return None
+    def projected_waste_water_costs(self) -> float:
+        return self.costs.waste_water + self.forecast_costs.waste_water
+
+    def _per_payment(self, costs: float, per_year: float | None, period_months: float | None) -> float:
         months = max(1, round(((self.end - (self.covered_from or self.start)).days + 1) / DAYS_PER_MONTH))
-        per_year = self.advance_payments_per_year or 12 / (self.advance_period_months or 1)
+        per_year = per_year or 12 / (period_months or 1)
         # months without a payment (e.g. 11 instalments) raise the amount per payment; a bonus larger
         # than the costs never makes a negative advance
-        return max(0.0, self.projected_costs / months * 12 / per_year)
+        return max(0.0, costs / months * 12 / per_year)
+
+    @property
+    def recommended_advance(self) -> float | None:
+        """Advance per payment covering the projected costs (without the waste water if it has its own advance)."""
+        if not self.advance_amount or self.advances_total <= 0:
+            return None
+        costs = self.projected_costs
+        if self.waste_water_advance_amount:
+            costs -= self.projected_waste_water_costs
+        return self._per_payment(costs, self.advance_payments_per_year, self.advance_period_months)
+
+    @property
+    def recommended_waste_water_advance(self) -> float | None:
+        """Separate waste water advance per payment covering the projected waste water costs."""
+        if not self.waste_water_advance_amount or self.waste_water_advances_total <= 0:
+            return None
+        return self._per_payment(self.projected_waste_water_costs, self.waste_water_advance_payments_per_year,
+                                 self.waste_water_advance_period_months)
 
 
 class EstimateForecaster:
@@ -581,16 +606,23 @@ class MeterStatistics:
             # a retired meter has no costs after its last reading, so its advances end there as well
             advance_end = end if self.forecast_enabled else min(end, self.last)
             # no costs before the first reading: advances for that time are not set against costs
-            payments = advances_covered(self.contracts, start, advance_end, self.first)
-            b.advances_total = sum(a for _, _, a in payments)
-            b.advances_paid = sum(a for _, due, a in payments if due <= self.today)
+            water = advances_covered(self.contracts, start, advance_end, self.first, "water")
+            waste = advances_covered(self.contracts, start, advance_end, self.first, "waste_water")
+            b.waste_water_advances_total = sum(a for _, _, a in waste)
+            b.waste_water_advances_paid = sum(a for _, due, a in waste if due <= self.today)
+            b.advances_total = sum(a for _, _, a in water) + b.waste_water_advances_total
+            b.advances_paid = sum(a for _, due, a in water if due <= self.today) + b.waste_water_advances_paid
             # contract in force today (or at the bucket's end for past buckets)
             ref_day = min(end, max(self.today, start))
-            ref = contract_on(ref_day, self.contracts) if payments else None
-            if ref is not None and ref.advance_amount_on(ref_day) > 0:
+            ref = contract_on(ref_day, self.contracts) if water or waste else None
+            if ref is not None and water and ref.advance_amount_on(ref_day) > 0:
                 b.advance_amount = ref.advance_amount_on(ref_day)
-                b.advance_period_months = ref.advance_period_months
-                b.advance_payments_per_year = payments_per_year(ref)
+                b.advance_period_months = ref.schedule("water").period_months
+                b.advance_payments_per_year = payments_per_year(ref, "water")
+            if ref is not None and waste and ref.waste_water_advance_amount_on(ref_day) > 0:
+                b.waste_water_advance_amount = ref.waste_water_advance_amount_on(ref_day)
+                b.waste_water_advance_period_months = ref.schedule("waste_water").period_months
+                b.waste_water_advance_payments_per_year = payments_per_year(ref, "waste_water")
         return b
 
     def _add_rest_of_last_day(self, b: Bucket) -> None:

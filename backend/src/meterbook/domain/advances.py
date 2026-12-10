@@ -1,4 +1,9 @@
-"""Advance payments due under the contracts."""
+"""Advance payments due under the contracts.
+
+A contract has up to two advance streams: the main advance (``water``, the only one for every
+kind but water) and, for water, a separate advance for the waste water. The waste water advance
+shares the main schedule unless it has an own period.
+"""
 
 from __future__ import annotations
 
@@ -6,7 +11,7 @@ import calendar
 from datetime import date, timedelta
 
 from .costs import contract_on
-from .model import Contract
+from .model import ADVANCE_STREAMS, AdvanceStream, Contract
 from .periods import add_months
 
 
@@ -19,43 +24,52 @@ def _add_months(d: date, months: int, day: int) -> date:
     return _on_day(index // 12, index % 12 + 1, day)
 
 
-def due_dates(contract: Contract, until: date) -> list[date]:
-    """All due dates of a contract up to ``until`` (inclusive).
+def _has_advance(contract: Contract, stream: AdvanceStream) -> bool:
+    if stream == "waste_water":
+        return contract.waste_water_advance_amount > 0 or any(
+            (c.waste_water_advance_amount or 0) > 0 for c in contract.price_changes)
+    return contract.advance_amount > 0 or any((c.advance_amount or 0) > 0 for c in contract.price_changes)
 
-    The first payment is due on ``advance_first_due`` or, if unset, on the
-    contract start. Later payments fall on ``advance_day`` every
-    ``advance_period_months`` months.
+
+def due_dates(contract: Contract, until: date, stream: AdvanceStream = "water") -> list[date]:
+    """All due dates of a contract's advance stream up to ``until`` (inclusive).
+
+    The first payment is due on the schedule's first due date or, if unset, on the
+    contract start. Later payments fall on the schedule's day every period months.
     """
-    has_advance = contract.advance_amount > 0 or any((c.advance_amount or 0) > 0 for c in contract.price_changes)
-    if not has_advance or contract.start is None:
+    if not _has_advance(contract, stream) or contract.start is None:
         return []
-    first = contract.advance_first_due or contract.start
-    period = max(1, round(contract.advance_period_months or 1))
+    schedule = contract.schedule(stream)
+    first = schedule.first_due or contract.start
+    period = max(1, round(schedule.period_months or 1))
     dates: list[date] = []
     current = first
     step = 0
     while current <= until:
-        if current.month not in contract.advance_skip_months:
+        if current.month not in schedule.skip_months:
             dates.append(current)
         step += period
-        current = _add_months(date(first.year, first.month, 1), step, contract.advance_day or 1)
+        current = _add_months(date(first.year, first.month, 1), step, schedule.day or 1)
     return dates
 
 
-def payments_per_year(contract: Contract) -> float:
-    """Average number of payments per year of the contract's schedule (skipped months left out).
+def payments_per_year(contract: Contract, stream: AdvanceStream = "water") -> float:
+    """Average number of payments per year of the schedule (skipped months left out).
 
     Monthly without skipped months: 12; every 2 months: 6; monthly with one skipped month: 11.
     """
-    period = max(1, round(contract.advance_period_months or 1))
-    first = contract.advance_first_due or contract.start or date(2000, 1, 1)
+    schedule = contract.schedule(stream)
+    period = max(1, round(schedule.period_months or 1))
+    first = schedule.first_due or contract.start or date(2000, 1, 1)
     # one full cycle: 12 payments every ``period`` months hit every reachable month equally often
-    paid = sum(1 for k in range(12) if (first.month - 1 + k * period) % 12 + 1 not in contract.advance_skip_months)
+    paid = sum(1 for k in range(12) if (first.month - 1 + k * period) % 12 + 1 not in schedule.skip_months)
     return paid / period
 
 
-def advances_in_range(contracts: list[Contract], start: date, end: date) -> list[tuple[date, float]]:
-    """(due date, amount) in the inclusive range.
+def advances_in_range(
+    contracts: list[Contract], start: date, end: date, stream: AdvanceStream = "water",
+) -> list[tuple[date, float]]:
+    """(due date, amount) of one advance stream in the inclusive range.
 
     A payment counts only while its contract is the one in force on the due
     date, so a successor's schedule replaces the predecessor's. The newest
@@ -64,16 +78,16 @@ def advances_in_range(contracts: list[Contract], start: date, end: date) -> list
     """
     payments: list[tuple[date, float]] = []
     for c in contracts:
-        for d in due_dates(c, end):
+        for d in due_dates(c, end, stream):
             if d >= start and contract_on(d, contracts) is c:
-                amount = c.advance_amount_on(d)
+                amount = c.advance_on(d, stream)
                 if amount > 0:
                     payments.append((d, amount))
     return sorted(payments)
 
 
 def advances_covered(
-    contracts: list[Contract], start: date, end: date, covered_from: date,
+    contracts: list[Contract], start: date, end: date, covered_from: date, stream: AdvanceStream | None = None,
 ) -> list[tuple[date, date, float]]:
     """(counted on, due date, amount) of the payments in ``start``..``end`` that pay for days from ``covered_from`` on.
 
@@ -81,10 +95,13 @@ def advances_covered(
     not set against costs: a payment due earlier counts only with the share of its interval (until the next
     payment) from ``covered_from`` on, and is counted on ``covered_from``. Payments from ``covered_from`` on
     count in full on their due date, so the result does not depend on how the range is split into buckets.
+    Without ``stream`` the payments of all streams are returned.
     """
+    if stream is None:
+        return sorted(p for s in ADVANCE_STREAMS for p in advances_covered(contracts, start, end, covered_from, s))
     if end < start:
         return []
-    payments = advances_in_range(contracts, date.min, end + timedelta(days=400))
+    payments = advances_in_range(contracts, date.min, end + timedelta(days=400), stream)
     result: list[tuple[date, date, float]] = []
     for i, (due, amount) in enumerate(payments):
         if due > end:
@@ -99,7 +116,7 @@ def advances_covered(
             next_due = payments[i + 1][0]
         else:
             ref = contract_on(due, contracts)
-            next_due = add_months(due, max(1, round(ref.advance_period_months or 1)) if ref else 1)
+            next_due = add_months(due, max(1, round(ref.schedule(stream).period_months or 1)) if ref else 1)
         if next_due > covered_from:
             share = (next_due - covered_from).days / max(1, (next_due - due).days)
             result.append((covered_from, due, amount * share))

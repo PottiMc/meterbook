@@ -105,6 +105,10 @@ def sensors_for_property(session: Session, property_id: int, today: date | None 
             out.append((f"{base}_recommended_advance", round(b.recommended_advance, 2),
                         common | money | {"friendly_name": f"{m.name} recommended advance",
                                           "current_advance": b.advance_amount}))
+        if b.recommended_waste_water_advance is not None:
+            out.append((f"{base}_recommended_waste_water_advance", round(b.recommended_waste_water_advance, 2),
+                        common | money | {"friendly_name": f"{m.name} recommended waste water advance",
+                                          "current_advance": b.waste_water_advance_amount}))
     review = session.scalar(
         select(func.count(models.Reading.id))
         .join(models.Meter)

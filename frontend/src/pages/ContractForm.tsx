@@ -44,6 +44,10 @@ const TYPES: Partial<Record<Key, FieldType>> = {
   advance_period_months: "decimal",
   advance_day: "int",
   advance_first_due: "date",
+  waste_water_advance_amount: "decimal",
+  waste_water_advance_period_months: "decimal",
+  waste_water_advance_day: "int",
+  waste_water_advance_first_due: "date",
   cap_reduced_price_ct: "decimal",
   cap_contingent: "decimal",
   cap_start: "date",
@@ -67,6 +71,7 @@ const REQUIRED_DEFAULTS: Partial<Record<Key, number>> = {
   advance_amount: 0,
   advance_period_months: 1,
   advance_day: 1,
+  waste_water_advance_amount: 0,
 };
 
 const num = (n: number) => fmtInput(n, 6);
@@ -126,6 +131,10 @@ const LABEL_KEYS: Partial<Record<Key, TKey>> = {
   advance_period_months: "contracts.field.advance_period_months",
   advance_day: "contracts.field.advance_day",
   advance_first_due: "contracts.field.advance_first_due",
+  waste_water_advance_amount: "contracts.field.waste_water_advance_amount",
+  waste_water_advance_period_months: "contracts.field.advance_period_months",
+  waste_water_advance_day: "contracts.field.advance_day",
+  waste_water_advance_first_due: "contracts.field.advance_first_due",
   base_price: "contracts.field.base_price",
   base_price_period_months: "contracts.field.base_price_period_months",
   meter_costs_yearly: "contracts.field.meter_costs_yearly",
@@ -158,6 +167,7 @@ const CHANGE_VALUES = [
   "waste_water_price_ct",
   "waste_water_base_price",
   "advance_amount",
+  "waste_water_advance_amount",
   "tax_rate",
 ] as const;
 type ChangeValue = (typeof CHANGE_VALUES)[number];
@@ -173,6 +183,7 @@ const changeDraft = (c?: PriceChange): ChangeDraft => ({
   waste_water_price_ct: draftValue(c?.waste_water_price_ct),
   waste_water_base_price: draftValue(c?.waste_water_base_price),
   advance_amount: draftValue(c?.advance_amount),
+  waste_water_advance_amount: draftValue(c?.waste_water_advance_amount),
   // stored as a fraction, edited in percent like the contract's tax rate
   tax_rate: c?.tax_rate === null || c?.tax_rate === undefined ? "" : num(c.tax_rate * 100),
 });
@@ -201,8 +212,9 @@ function parseChanges(
     const waste = withWater ? parse(r.waste_water_price_ct, "contracts.change.name.waste_water_price") : null;
     const wasteBase = withWater ? parse(r.waste_water_base_price, "contracts.change.name.waste_water_base_price") : null;
     const advance = parse(r.advance_amount, "contracts.change.name.advance");
+    const wasteAdvance = withWater ? parse(r.waste_water_advance_amount, "contracts.change.name.waste_water_advance") : null;
     const tax = parse(r.tax_rate, "contracts.field.tax_rate");
-    const values = [unit, nt, base, waste, wasteBase, advance, tax];
+    const values = [unit, nt, base, waste, wasteBase, advance, tax, wasteAdvance];
     for (const v of values) if (typeof v === "string") return { error: v };
     if (values.every((v) => v === null))
       return { error: t("contracts.change.error.no_value", { n }) };
@@ -214,6 +226,7 @@ function parseChanges(
       waste_water_price_ct: waste as number | null,
       waste_water_base_price: wasteBase as number | null,
       advance_amount: advance as number | null,
+      waste_water_advance_amount: wasteAdvance as number | null,
       tax_rate: tax === null ? null : (tax as number) / 100,
     });
   }
@@ -240,6 +253,7 @@ function Editor({ initial, contractId, propertyId, currency }: { initial: Contra
   const [ntToggle, setNtToggle] = useState(
     () => initial.unit_price_nt_ct !== null || (initial.price_changes ?? []).some((c) => c.unit_price_nt_ct !== null),
   );
+  const [wwOwnDates, setWwOwnDates] = useState(() => initial.waste_water_advance_period_months !== null);
   const [err, setErr] = useState<string | null>(null);
   const set = (k: Key, v: string | boolean) => setS((prev) => ({ ...prev, [k]: v }));
   const { data: meters } = useMeters(propertyId);
@@ -260,9 +274,17 @@ function Editor({ initial, contractId, propertyId, currency }: { initial: Contra
   const setChange = (i: number, k: keyof ChangeDraft, v: string) =>
     setChanges((prev) => prev.map((c, j) => (j === i ? { ...c, [k]: v } : c)));
   const feedIn = isFeedIn(kind);
+  const water = isWater(kind);
   const unit = kindInfo(kind).priceUnit || t("common.unit");
   const cp = currencyParams(currency);
   const capSet = ["cap_reduced_price_ct", "cap_contingent", "cap_start", "cap_end"].some((k) => String(s[k] ?? "").trim());
+  const filled = (k: Key) => {
+    const v = String(s[k] ?? "").trim();
+    return v !== "" && parseDecimal(v) !== 0;
+  };
+  // bonuses and price caps hardly exist for water: their sections stay hidden unless already filled in
+  const showBonus = !water || ["bonus_first_year", "bonus_percent", "bonus_once"].some((k) => filled(k as Key));
+  const showCap = !water || capSet;
 
   const text = (k: Key, opts: { type?: string; wide?: boolean; placeholder?: string; label?: string; hint?: ReactNode } = {}) => {
     const ft = TYPES[k];
@@ -286,6 +308,46 @@ function Editor({ initial, contractId, propertyId, currency }: { initial: Contra
     </label>
   );
 
+  const advanceFields = (
+    <>
+      <div className="form-grid">
+        {text("advance_amount", { label: feedIn ? t("contracts.advance_payout_label", cp) : water ? t("contracts.water_advance_label", cp) : undefined })}
+        {text("advance_period_months")}
+        {text("advance_day")}
+        {text("advance_first_due")}
+      </div>
+      <fieldset className="month-picker">
+        <legend>{t("contracts.skip_months")}</legend>
+        <div className="month-grid">
+          {MONTHS_SHORT.map((label, i) => (
+            <label key={label} className={`month-check ${skip.includes(i + 1) ? "is-on" : ""}`} title={MONTHS_LONG[i]}>
+              <input type="checkbox" checked={skip.includes(i + 1)} onChange={() => toggleSkip(i + 1)} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </div>
+        <small className="hint">
+          {rich(
+            skip.length > 0
+              ? t("contracts.rates_without", { n: rates, months: skip.map((m) => MONTHS_SHORT[m - 1]).join(", ") })
+              : t("contracts.rates", { n: rates }),
+          )}
+        </small>
+      </fieldset>
+    </>
+  );
+  const wwAdvance = parseDecimal(String(s.waste_water_advance_amount)) ?? 0;
+  const toggleWwOwnDates = (on: boolean) => {
+    setWwOwnDates(on);
+    // municipalities often collect quarterly: a starting point to adjust
+    if (on && !String(s.waste_water_advance_period_months ?? "").trim()) set("waste_water_advance_period_months", "3");
+  };
+  const changeKind = (next: string) => {
+    set("kind", next);
+    // a new contract follows the usual VAT rate of its kind (drinking water 7 %) until the rate is edited
+    if (!contractId && (String(s.tax_rate) === "19" || String(s.tax_rate) === "7")) set("tax_rate", isWater(next) ? "7" : "19");
+  };
+
   const basePrice = parseDecimal(String(s.base_price)) ?? 0;
   const baseMonths = Number(s.base_price_period_months) || 0;
   const monthlyHint = baseMonths > 0 && basePrice > 0 ? t("contracts.monthly_hint", { amount: fmtMoney(basePrice / baseMonths, currency) }) : undefined;
@@ -297,6 +359,14 @@ function Editor({ initial, contractId, propertyId, currency }: { initial: Contra
     if (!isWater(body.kind)) {
       body.waste_water_price_ct = 0;
       body.waste_water_base_price = 0;
+      body.waste_water_advance_amount = 0;
+    }
+    if (!isWater(body.kind) || !wwOwnDates || !body.waste_water_advance_amount) {
+      body.waste_water_advance_period_months = null;
+      body.waste_water_advance_day = null;
+      body.waste_water_advance_first_due = null;
+    } else if (!body.waste_water_advance_period_months || body.waste_water_advance_period_months <= 0) {
+      return setErr(t("contracts.form.error.waste_water_period"));
     }
     if (!showNt) body.unit_price_nt_ct = null;
     const parsed = parseChanges(changes, body.start, showNt, isWater(body.kind));
@@ -318,7 +388,7 @@ function Editor({ initial, contractId, propertyId, currency }: { initial: Contra
         <div className="form-grid">
           <label className="field">
             <span>{t("contracts.kind")}</span>
-            <select value={kind} onChange={(e) => set("kind", e.target.value)}>
+            <select value={kind} onChange={(e) => changeKind(e.target.value)}>
               {METER_KINDS.map((k) => (
                 <option key={k} value={k}>
                   {kindInfo(k).label}
@@ -336,74 +406,111 @@ function Editor({ initial, contractId, propertyId, currency }: { initial: Contra
         </div>
       </Section>
 
-      <Section title={feedIn ? t("contracts.section.payout") : t("contracts.section.advance")} icon="wallet">
-        <div className="form-grid">
-          {text("advance_amount", { label: feedIn ? t("contracts.advance_payout_label", cp) : undefined })}
-          {text("advance_period_months")}
-          {text("advance_day")}
-          {text("advance_first_due")}
-        </div>
-        <fieldset className="month-picker">
-          <legend>{t("contracts.skip_months")}</legend>
-          <div className="month-grid">
-            {MONTHS_SHORT.map((label, i) => (
-              <label key={label} className={`month-check ${skip.includes(i + 1) ? "is-on" : ""}`} title={MONTHS_LONG[i]}>
-                <input type="checkbox" checked={skip.includes(i + 1)} onChange={() => toggleSkip(i + 1)} />
-                <span>{label}</span>
+      {!water && (
+        <Section title={feedIn ? t("contracts.section.payout") : t("contracts.section.advance")} icon="wallet">
+          {advanceFields}
+        </Section>
+      )}
+
+      {water ? (
+        <>
+          <Section title={t("contracts.section.drinking_water")} icon="water_cold">
+            <div className="form-grid">
+              {text("unit_price_ct", { label: t("contracts.unit_price_label", { ...cp, unit }) })}
+              {gross("unit_price_gross")}
+              {text("tax_rate", { hint: t("contracts.water_tax_hint") })}
+            </div>
+            <h3 className="subsection-title">{t("contracts.section.base_price")}</h3>
+            <div className="form-grid">
+              {text("base_price", { hint: monthlyHint })}
+              {text("base_price_period_months", { hint: t("contracts.base_period_hint") })}
+              {gross("base_price_gross")}
+              {text("meter_costs_yearly")}
+            </div>
+          </Section>
+
+          <Section title={t("contracts.section.waste_water")} icon="drop">
+            <p className="hint">{t("contracts.waste_water_intro")}</p>
+            <div className="form-grid">
+              {text("waste_water_price_ct")}
+              {gross("waste_water_gross")}
+              {text("waste_water_tax_rate")}
+              {text("waste_water_base_price", { hint: t("contracts.waste_water_base_hint") })}
+            </div>
+          </Section>
+
+          <Section title={t("contracts.section.advances")} icon="wallet">
+            <h3 className="subsection-title">{t("contracts.section.drinking_water")}</h3>
+            {advanceFields}
+            <h3 className="subsection-title">{t("contracts.section.waste_water")}</h3>
+            <div className="form-grid">
+              {text("waste_water_advance_amount", { hint: t("contracts.waste_water_advance_hint") })}
+            </div>
+            {wwAdvance > 0 && (
+              <label className="check">
+                <input type="checkbox" checked={wwOwnDates} onChange={(e) => toggleWwOwnDates(e.target.checked)} />
+                <span>
+                  {t("contracts.waste_water_own_dates")}
+                  <small className="hint block">{t("contracts.waste_water_own_dates_hint")}</small>
+                </span>
               </label>
-            ))}
-          </div>
-          <small className="hint">
-            {rich(
-              skip.length > 0
-                ? t("contracts.rates_without", { n: rates, months: skip.map((m) => MONTHS_SHORT[m - 1]).join(", ") })
-                : t("contracts.rates", { n: rates }),
             )}
-          </small>
-        </fieldset>
-      </Section>
+            {wwAdvance > 0 && wwOwnDates && (
+              <div className="form-grid">
+                {text("waste_water_advance_period_months")}
+                {text("waste_water_advance_day")}
+                {text("waste_water_advance_first_due", { hint: t("contracts.bonus_once_date_hint") })}
+              </div>
+            )}
+          </Section>
+        </>
+      ) : (
+        <>
+          <Section title={t("contracts.section.base_price")} icon="home">
+            <div className="form-grid">
+              {text("base_price", { hint: monthlyHint })}
+              {text("base_price_period_months", { hint: t("contracts.base_period_hint") })}
+              {gross("base_price_gross")}
+              {text("meter_costs_yearly")}
+            </div>
+          </Section>
 
-      <Section title={t("contracts.section.base_price")} icon="home">
-        <div className="form-grid">
-          {text("base_price", { hint: monthlyHint })}
-          {text("base_price_period_months", { hint: t("contracts.base_period_hint") })}
-          {gross("base_price_gross")}
-          {text("meter_costs_yearly")}
-        </div>
-      </Section>
+          <Section title={feedIn ? t("contracts.section.feed_in") : t("contracts.section.unit_price")} icon="electricity">
+            <div className="form-grid">
+              {text("unit_price_ct", {
+                label: t(feedIn ? "contracts.feed_in_label" : showNt ? "contracts.ht_unit_price_label" : "contracts.unit_price_label", { ...cp, unit }),
+              })}
+              {showNt && text("unit_price_nt_ct", { label: t("contracts.nt_unit_price_label", { ...cp, unit }), hint: t("contracts.nt_hint") })}
+              {gross("unit_price_gross")}
+              {text("tax_rate")}
+            </div>
+            {!feedIn && (
+              <label className={`check ${ntMeters.length ? "is-readonly" : ""}`}>
+                <input type="checkbox" checked={showNt} disabled={ntMeters.length > 0} onChange={(e) => setNtToggle(e.target.checked)} />
+                <span>
+                  {t("contracts.two_rate")}
+                  <small className="hint block">
+                    {ntMeters.length
+                      ? t("contracts.nt_registers", { names: ntMeters.map((m) => m.name).join(", ") })
+                      : t("contracts.two_rate_hint")}
+                  </small>
+                </span>
+              </label>
+            )}
+          </Section>
+        </>
+      )}
 
-      <Section title={t("contracts.section.bonus")} icon="gift">
-        <div className="form-grid">
-          {text("bonus_first_year", { hint: t("contracts.bonus_first_year_hint") })}
-          {text("bonus_percent", { label: t("contracts.bonus_percent_label"), hint: t("contracts.bonus_percent_hint") })}
-          {text("bonus_once", { hint: t("contracts.bonus_once_hint") })}
-          {text("bonus_once_date", { hint: t("contracts.bonus_once_date_hint") })}
-        </div>
-      </Section>
-
-      <Section title={feedIn ? t("contracts.section.feed_in") : t("contracts.section.unit_price")} icon="electricity">
-        <div className="form-grid">
-          {text("unit_price_ct", {
-            label: t(feedIn ? "contracts.feed_in_label" : showNt ? "contracts.ht_unit_price_label" : "contracts.unit_price_label", { ...cp, unit }),
-          })}
-          {showNt && text("unit_price_nt_ct", { label: t("contracts.nt_unit_price_label", { ...cp, unit }), hint: t("contracts.nt_hint") })}
-          {gross("unit_price_gross")}
-          {text("tax_rate")}
-        </div>
-        {!feedIn && (
-          <label className={`check ${ntMeters.length ? "is-readonly" : ""}`}>
-            <input type="checkbox" checked={showNt} disabled={ntMeters.length > 0} onChange={(e) => setNtToggle(e.target.checked)} />
-            <span>
-              {t("contracts.two_rate")}
-              <small className="hint block">
-                {ntMeters.length
-                  ? t("contracts.nt_registers", { names: ntMeters.map((m) => m.name).join(", ") })
-                  : t("contracts.two_rate_hint")}
-              </small>
-            </span>
-          </label>
-        )}
-      </Section>
+      {showBonus && (
+        <Section title={t("contracts.section.bonus")} icon="gift">
+          <div className="form-grid">
+            {text("bonus_first_year", { hint: t("contracts.bonus_first_year_hint") })}
+            {text("bonus_percent", { label: t("contracts.bonus_percent_label"), hint: t("contracts.bonus_percent_hint") })}
+            {text("bonus_once", { hint: t("contracts.bonus_once_hint") })}
+            {text("bonus_once_date", { hint: t("contracts.bonus_once_date_hint") })}
+          </div>
+        </Section>
+      )}
 
       <Section title={t("contracts.section.price_changes")} icon="trendUp">
         <p className="hint">{t("contracts.change.hint")}</p>
@@ -464,7 +571,7 @@ function Editor({ initial, contractId, propertyId, currency }: { initial: Contra
                     onChange={(e) => setChange(i, "tax_rate", e.target.value)}
                   />
                 </label>
-                {isWater(kind) && (
+                {water && (
                   <>
                     <label className="field">
                       <span>{t("contracts.field.waste_water_price_ct", cp)}</span>
@@ -488,12 +595,23 @@ function Editor({ initial, contractId, propertyId, currency }: { initial: Contra
                 )}
                 {!feedIn && (
                   <label className="field">
-                    <span>{t("contracts.field.advance_amount", cp)}</span>
+                    <span>{t(water ? "contracts.water_advance_label" : "contracts.field.advance_amount", cp)}</span>
                     <input
                       inputMode="decimal"
                       value={c.advance_amount}
                       placeholder={t("contracts.change.unchanged")}
                       onChange={(e) => setChange(i, "advance_amount", e.target.value)}
+                    />
+                  </label>
+                )}
+                {water && (
+                  <label className="field">
+                    <span>{t("contracts.field.waste_water_advance_amount", cp)}</span>
+                    <input
+                      inputMode="decimal"
+                      value={c.waste_water_advance_amount}
+                      placeholder={t("contracts.change.unchanged")}
+                      onChange={(e) => setChange(i, "waste_water_advance_amount", e.target.value)}
                     />
                   </label>
                 )}
@@ -514,17 +632,7 @@ function Editor({ initial, contractId, propertyId, currency }: { initial: Contra
         </button>
       </Section>
 
-      {isWater(kind) && (
-        <Section title={t("contracts.section.waste_water")} icon="water_cold">
-          <div className="form-grid">
-            {text("waste_water_price_ct")}
-            {gross("waste_water_gross")}
-            {text("waste_water_tax_rate")}
-            {text("waste_water_base_price", { hint: t("contracts.waste_water_base_hint") })}
-          </div>
-        </Section>
-      )}
-
+      {showCap && (
       <details className="card pad form-section collapsible" open={capSet}>
         <summary>
           <Icon name="chevron" size={16} className="summary-chevron" />
@@ -538,6 +646,7 @@ function Editor({ initial, contractId, propertyId, currency }: { initial: Contra
           {text("cap_end")}
         </div>
       </details>
+      )}
 
       <Section title={t("common.notes")} icon="file">
         <label className="field">

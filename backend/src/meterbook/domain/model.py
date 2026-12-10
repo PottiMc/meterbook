@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from enum import StrEnum
+from typing import Literal
 
 
 class MeterKind(StrEnum):
@@ -56,6 +57,18 @@ class PriceCap:
     end: date  # inclusive
 
 
+AdvanceStream = Literal["water", "waste_water"]
+ADVANCE_STREAMS: tuple[AdvanceStream, ...] = ("water", "waste_water")
+
+
+@dataclass(frozen=True)
+class AdvanceSchedule:
+    period_months: float = 1.0
+    day: int = 1
+    first_due: date | None = None  # None: the contract start
+    skip_months: tuple[int, ...] = ()
+
+
 @dataclass(frozen=True)
 class PriceChange:
     """New prices from a date on, inside the same contract (``None`` = unchanged).
@@ -72,6 +85,7 @@ class PriceChange:
     waste_water_base_price: float | None = None  # per year, gross
     advance_amount: float | None = None  # per payment from the first due date on valid_from
     tax_rate: float | None = None  # VAT for unit and base price (e.g. reduced rate in 2020)
+    waste_water_advance_amount: float | None = None  # per waste water payment from valid_from on
 
 
 @dataclass(frozen=True)
@@ -105,6 +119,12 @@ class Contract:
     advance_day: int = 1
     advance_first_due: date | None = None
     advance_skip_months: tuple[int, ...] = ()  # months without a payment (e.g. 11 instalments)
+    # water: separate advance for the waste water (in Germany often billed apart, even by another body).
+    # Without an own period it shares the drinking water's schedule (period, day, first due, skipped months).
+    waste_water_advance_amount: float = 0.0
+    waste_water_advance_period_months: float | None = None
+    waste_water_advance_day: int | None = None
+    waste_water_advance_first_due: date | None = None
     price_cap: PriceCap | None = None
     price_changes: tuple[PriceChange, ...] = ()
 
@@ -164,6 +184,24 @@ class Contract:
 
     def advance_amount_on(self, day: date | None = None) -> float:
         return self._effective(day, "advance_amount", self.advance_amount) or 0.0
+
+    def waste_water_advance_amount_on(self, day: date | None = None) -> float:
+        return self._effective(day, "waste_water_advance_amount", self.waste_water_advance_amount) or 0.0
+
+    def schedule(self, stream: AdvanceStream = "water") -> AdvanceSchedule:
+        """Payment schedule of the drinking water / main advance or of the separate waste water advance."""
+        if stream == "waste_water" and self.waste_water_advance_period_months:
+            return AdvanceSchedule(
+                period_months=self.waste_water_advance_period_months,
+                day=self.waste_water_advance_day or 1,
+                first_due=self.waste_water_advance_first_due,
+                skip_months=(),
+            )
+        return AdvanceSchedule(self.advance_period_months, self.advance_day, self.advance_first_due,
+                               self.advance_skip_months)
+
+    def advance_on(self, day: date | None, stream: AdvanceStream = "water") -> float:
+        return self.waste_water_advance_amount_on(day) if stream == "waste_water" else self.advance_amount_on(day)
 
     @property
     def waste_water_gross_ct(self) -> float:

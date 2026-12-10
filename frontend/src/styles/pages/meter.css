@@ -544,6 +544,38 @@
 .averages3 dd.muted {
   font-weight: var(--fw-regular);
 }
+/* per person (water meters) */
+.per-person {
+  margin-top: var(--sp-4);
+}
+.per-person-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  font-weight: var(--fw-semibold);
+}
+.per-person-head .icon,
+.pp-line .icon,
+.pp-missing .icon {
+  color: var(--text-muted);
+}
+.per-person .hint {
+  margin: var(--sp-2) 0 0;
+}
+.pp-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.pp-missing {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin: var(--sp-3) 0 0;
+}
 .exception-badges {
   display: inline-flex;
   flex-wrap: wrap;

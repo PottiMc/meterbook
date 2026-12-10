@@ -230,6 +230,7 @@ class PriceChangeIO(BaseModel):
     waste_water_base_price: float | None = Field(None, description="Gross per year")
     advance_amount: float | None = Field(None, description="New advance per payment, same schedule")
     tax_rate: float | None = Field(None, description="VAT for unit and base price as fraction, 0.05 = 5 %")
+    waste_water_advance_amount: float | None = Field(None, description="New waste water advance per payment")
 
 
 class ContractBase(BaseModel):
@@ -264,6 +265,11 @@ class ContractBase(BaseModel):
     advance_day: int = 1
     advance_first_due: date | None = None
     advance_skip_months: list[int] | None = Field(default_factory=list, description="Months without payment, e.g. [12]")
+    waste_water_advance_amount: float = Field(0.0, description="Water: separate advance for the waste water")
+    waste_water_advance_period_months: float | None = Field(
+        None, description="Own interval of the waste water advance; empty = same dates as the main advance")
+    waste_water_advance_day: int | None = None
+    waste_water_advance_first_due: date | None = None
     price_changes: list[PriceChangeIO] = Field(default_factory=list)
     cap_reduced_price_ct: float | None = None
     cap_contingent: float | None = Field(None, description="Energy units per cap period at the reduced price")
@@ -326,6 +332,13 @@ class BucketOut(BaseModel):
     recommended_advance: float | None = Field(None, description="Advance per payment period covering projected costs")
     advance_amount: float | None = Field(None, description="Current advance per payment period")
     advance_period_months: float | None = None
+    waste_water_advances_total: float = Field(0.0, description="Part of advances_total paid as waste water advance")
+    waste_water_advances_paid: float = 0.0
+    waste_water_advance_amount: float | None = Field(None, description="Current separate waste water advance")
+    waste_water_advance_period_months: float | None = None
+    recommended_waste_water_advance: float | None = Field(
+        None, description="Waste water advance covering the projected waste water costs; recommended_advance "
+                          "then covers the rest")
     covered_from: date | None = Field(
         None, description="First day with costs; after start: advances/balance/recommended_advance cover only "
                           "covered_from..end")
@@ -412,6 +425,11 @@ class OverviewMeterOut(BaseModel):
     recommended_advance: float | None
     advance_amount: float | None
     advance_period_months: float | None = None
+    waste_water_advances_total: float = 0.0
+    waste_water_advances_paid: float = 0.0
+    waste_water_advance_amount: float | None = None
+    waste_water_advance_period_months: float | None = None
+    recommended_waste_water_advance: float | None = None
     costs_detail: CostsOut
     forecast_costs_detail: CostsOut
     projected_costs_low: float | None = None

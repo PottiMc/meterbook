@@ -16,6 +16,8 @@
   "verdict.advance_enough": "Pagamento por conta chega · ≈ {amount} de volta",
   "verdict.additional_payment": "≈ {amount} a pagar no acerto",
   "verdict.advance_instead": "Por conta {recommended} em vez de {current}",
+  "verdict.water_advance_instead": "Água potável {recommended} em vez de {current}",
+  "verdict.waste_water_advance_instead": "Águas residuais {recommended} em vez de {current}",
   "verdict.no_advance": "sem pagamento por conta",
   "reading.average": "Ø {year}",
   "reading.so_far": "{year} até agora",

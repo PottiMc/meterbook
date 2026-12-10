@@ -3,7 +3,7 @@ import { useContracts } from "../api/hooks";
 import { METER_KINDS, type ContractOut } from "../api/types";
 import { Icon, KindBadge } from "../components/Icon";
 import { EmptyState, ErrorBox, Loading } from "../components/ui";
-import { advanceOn, basePriceGrossYearly, currentContractId, notablePriceChange, unitPriceGross, unitPriceNtGross } from "../lib/contracts";
+import { advanceOn, basePriceGrossYearly, currentContractId, notablePriceChange, unitPriceGross, unitPriceNtGross, wasteWaterAdvanceOn } from "../lib/contracts";
 import { addDays, daysInclusive, fmtDate, fmtMoney0, fmtNumber, minorUnit, todayISO } from "../lib/format";
 import { advanceInterval, kindInfo } from "../lib/kinds";
 import { useCurrentProperty } from "../lib/property";
@@ -60,7 +60,17 @@ function CurrentCard({ c, currency }: { c: ContractOut; currency: string }) {
         {advanceOn(c) > 0 && (
           <div>
             <span className="ccard-mid">{fmtMoney0(advanceOn(c), currency)}</span>
-            <span className="muted small block">{t("contracts.advance_interval", { interval: advanceInterval(c.advance_period_months) })}</span>
+            <span className="muted small block">
+              {t(wasteWaterAdvanceOn(c) > 0 ? "contracts.water_advance_interval" : "contracts.advance_interval", { interval: advanceInterval(c.advance_period_months) })}
+            </span>
+          </div>
+        )}
+        {wasteWaterAdvanceOn(c) > 0 && (
+          <div>
+            <span className="ccard-mid">{fmtMoney0(wasteWaterAdvanceOn(c), currency)}</span>
+            <span className="muted small block">
+              {t("contracts.waste_water_advance_interval", { interval: advanceInterval(c.waste_water_advance_period_months ?? c.advance_period_months) })}
+            </span>
           </div>
         )}
       </div>
