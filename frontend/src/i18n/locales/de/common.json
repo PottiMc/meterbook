@@ -86,5 +86,13 @@
   "not_found.to_overview": "Zur Übersicht",
   "not_found.to_contracts": "Zu den Verträgen",
   "example": "z. B. {example}",
-  "quoted": "„{text}“"
+  "quoted": "„{text}“",
+
+  "rate.1": "Tarif 1 (Hochtarif)",
+  "rate.2": "Tarif 2 (Niedertarif)",
+  "rate.3": "Tarif 3",
+  "rate.4": "Tarif 4",
+  "rate.5": "Tarif 5",
+  "rate.6": "Tarif 6",
+  "unit_kgal": "1.000 gal"
 }

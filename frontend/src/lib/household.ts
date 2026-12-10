@@ -5,6 +5,7 @@ import type { ApiError } from "../api/client";
 import type { BreakdownItem, CoolingIO, EvIO, HeatingIO, HotWaterIO, OtherIO, PoolIO, PvIO, SetupV2, SolarThermalIO, Validity } from "../api/types";
 import { currentLocale, hasKey, t, tField, tx } from "../i18n";
 import { fmtNumber, fmtPercent } from "./format";
+import { fmtTempRound } from "./temperature";
 import { MONTHS_SHORT } from "./kinds";
 
 export interface Choice {
@@ -29,7 +30,8 @@ function choice<X extends object = object>(group: string, value: string, icon?: 
       return tx(key, undefined, value);
     },
     get hint() {
-      return hasKey(`${key}.hint`) ? tx(`${key}.hint`) : undefined;
+      const temp = extra && "temp" in extra && typeof extra.temp === "number" ? fmtTempRound(extra.temp) : undefined;
+      return hasKey(`${key}.hint`) ? tx(`${key}.hint`, temp === undefined ? undefined : { temp }) : undefined;
     },
   };
   return Object.assign(c, extra) as Choice & X;

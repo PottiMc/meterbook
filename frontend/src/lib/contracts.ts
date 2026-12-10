@@ -1,4 +1,5 @@
-import type { ContractBase, ContractIn, ContractOut, PriceChange } from "../api/types";
+import type { ContractBase, ContractIn, ContractOut, CountryProfile, ExtraRegister, PriceChange } from "../api/types";
+import { GENERIC_PROFILE, profileTax } from "./countries";
 import { addDays, todayISO } from "./format";
 
 export const grossFactor = (gross: boolean, taxRate: number) => (gross ? 1 : 1 + taxRate);
@@ -14,11 +15,13 @@ type ChangeKey =
   | "waste_water_base_price"
   | "advance_amount"
   | "waste_water_advance_amount"
+  | "power_price"
+  | "credit_yearly"
   | "tax_rate";
 
 /** Value of a price field on a day, following the price changes (null in a change = unchanged). */
 function effective(c: ContractBase, key: ChangeKey, day: string): number | null {
-  let value: number | null = c[key];
+  let value: number | null = c[key] ?? null;
   for (const ch of sortedChanges(c)) {
     const v = ch[key];
     if (ch.valid_from <= day && v !== null && v !== undefined) value = v;
@@ -45,10 +48,38 @@ export const unitPriceNtGross = (c: ContractBase, day = todayISO()) => {
   return nt === null ? null : nt * grossFactor(c.unit_price_gross, taxOn(c, day));
 };
 
-/** Gross base price per year in currency units (today, including price changes). */
-export const basePriceGrossYearly = (c: ContractBase, day = todayISO()) =>
-  (((effective(c, "base_price", day) ?? 0) * 12) / (c.base_price_period_months || 12)) *
-  grossFactor(c.base_price_gross, taxOn(c, day));
+/** Unit price of rate 3–6 as entered (net or gross) on a day, null without an own price. */
+function registerPrice(c: ContractBase, register: ExtraRegister, day: string): number | null {
+  let value: number | null = c.register_prices?.[register] ?? null;
+  for (const ch of sortedChanges(c)) {
+    const v = ch.register_prices?.[register];
+    if (ch.valid_from <= day && v !== null && v !== undefined) value = v;
+  }
+  return value;
+}
+
+/** Gross unit price of rate 3–6 in ct, or null without an own price. */
+export const registerPriceGross = (c: ContractBase, register: ExtraRegister, day = todayISO()) => {
+  const price = registerPrice(c, register, day);
+  return price === null ? null : price * grossFactor(c.unit_price_gross, taxOn(c, day));
+};
+
+/** Gross base and power price per year in currency units (today, including price changes; a daily price × 365). */
+export const basePriceGrossYearly = (c: ContractBase, day = todayISO()) => {
+  const fixed = (effective(c, "base_price", day) ?? 0) + (effective(c, "power_price", day) ?? 0) * (c.power_kw ?? 0);
+  const perYear = c.base_price_per_day ? fixed * 365 : (fixed * 12) / (c.base_price_period_months || 12);
+  return perYear * grossFactor(c.base_price_gross, taxOn(c, day));
+};
+
+/** Number of time-of-use rates with a price of their own (1 = single rate). */
+export function ratesOf(c: ContractBase): number {
+  const extra = (["r3", "r4", "r5", "r6"] as const).filter(
+    (r) => c.register_prices?.[r] !== undefined || (c.price_changes ?? []).some((ch) => ch.register_prices?.[r] !== undefined),
+  );
+  const highest = extra.length ? Number(extra[extra.length - 1]!.slice(1)) : 0;
+  const nt = c.unit_price_nt_ct !== null || (c.price_changes ?? []).some((ch) => ch.unit_price_nt_ct !== null && ch.unit_price_nt_ct !== undefined);
+  return Math.max(highest, nt ? 2 : 1);
+}
 
 /** The price change to mention in the contract list: the next upcoming one, else the latest. */
 export function notablePriceChange(c: ContractBase, today = todayISO()): { change: PriceChange; upcoming: boolean } | null {
@@ -82,7 +113,17 @@ export function currentContractId(contracts: ContractOut[]): number | undefined 
   return newest?.id;
 }
 
-export function emptyContract(kind: string): ContractIn {
+/** Price unit a new contract of this kind starts with in the country (null = the kind's usual unit). */
+export function defaultPriceUnit(kind: string, profile: CountryProfile): string | null {
+  if (kind === "gas") return profile.gas_price_unit === "kWh" ? null : profile.gas_price_unit;
+  if (kind === "heat") return profile.heat_price_unit === "kWh" ? null : profile.heat_price_unit;
+  if (kind === "water_cold" || kind === "water_hot") return profile.water_price_unit;
+  return null;
+}
+
+/** A new contract with the country's usual tax rates, units and waste water model. */
+export function emptyContract(kind: string, profile: CountryProfile = GENERIC_PROFILE): ContractIn {
+  const water = kind === "water_cold" || kind === "water_hot";
   return {
     kind,
     name: "",
@@ -97,17 +138,16 @@ export function emptyContract(kind: string): ContractIn {
     unit_price_gross: true,
     base_price: 0,
     base_price_gross: true,
-    base_price_period_months: 12,
+    base_price_period_months: profile.base_price_period_months || 12,
     meter_costs_yearly: 0,
     bonus_first_year: 0,
     bonus_percent: 0,
     bonus_once: 0,
     bonus_once_date: null,
-    // drinking water carries the reduced VAT rate in Germany
-    tax_rate: kind === "water_cold" || kind === "water_hot" ? 0.07 : 0.19,
+    tax_rate: profileTax(profile, kind),
     waste_water_price_ct: 0,
     waste_water_gross: true,
-    waste_water_tax_rate: 0,
+    waste_water_tax_rate: profileTax(profile, kind, true),
     waste_water_base_price: 0,
     advance_amount: 0,
     advance_period_months: 1,
@@ -123,6 +163,16 @@ export function emptyContract(kind: string): ContractIn {
     cap_contingent: null,
     cap_start: null,
     cap_end: null,
+    price_unit: defaultPriceUnit(kind, profile),
+    base_price_per_day: profile.base_price_per_day,
+    power_kw: null,
+    power_price: 0,
+    credit_yearly: 0,
+    waste_water_share: water ? profile.waste_water_share : 1,
+    price_tiers: [],
+    tier_period: "year",
+    register_prices: {},
+    feed_in_mode: kind === "electricity_feed_in" ? profile.feed_in : "tariff",
     notes: null,
   };
 }
@@ -149,6 +199,15 @@ export function copyContract(c: ContractOut): ContractIn {
     unit_price_ct: effective(c, "unit_price_ct", last) ?? 0,
     unit_price_nt_ct: effective(c, "unit_price_nt_ct", last),
     base_price: effective(c, "base_price", last) ?? 0,
+    power_price: effective(c, "power_price", last) ?? 0,
+    credit_yearly: effective(c, "credit_yearly", last) ?? 0,
+    register_prices: Object.fromEntries(
+      (["r3", "r4", "r5", "r6"] as const).flatMap((r) => {
+        const v = registerPrice(c, r, last);
+        return v === null ? [] : [[r, v]];
+      }),
+    ),
+    tax_rate: taxOn(c, last),
     price_changes: [],
     advance_first_due: null,
     waste_water_advance_amount: wasteWaterAdvanceOn(c, last),

@@ -23,7 +23,7 @@ from .statistics import billing, chain, chain_series
 from .consumers import Household, day_features, pv_split_array, pv_surplus_keys, pv_yield
 from .household_model import (MEASURED_SUBMETER, MIN_DAYS, Calibration, ModelForecaster, PvFit,
                               RegisterShareForecaster, WeatherScenarios, calibrate, fit_pv, reading_blocks, without)
-from .model import Direction, MeterKind, Register
+from .model import TIME_OF_USE, Direction, MeterKind
 from .weather_model import Temperature, WeatherForecaster, WeatherModel, fit, hdd
 
 
@@ -379,45 +379,50 @@ class MeterStatistics:
         if role is None:
             return
         name, divisor = role
-        partner = self._register_partner()
-        if partner is not None:
-            self._fit_two_rate(hh, scenarios, excluded, name, divisor, partner)
+        partners = self._register_partners()
+        if partners:
+            self._fit_registers(hh, scenarios, excluded, name, divisor, partners)
         else:
             self._fit_household_model(hh, scenarios, excluded, name, divisor)
         self.household = hh
 
-    def _register_partner(self) -> Meter | None:
-        """The other register of a two-rate meter (HT and NT), if both are kept as meters."""
+    def _register_partners(self) -> list[Meter]:
+        """The other time-of-use registers of the meter (HT and NT, or rates 1–6), if all are kept as meters."""
         cur = self.current
-        if cur.register not in (Register.HT, Register.NT):
-            return None
+        if cur.register not in TIME_OF_USE:
+            return []
         others = [m for m in self.meters if m.key != cur.key and m.kind == cur.kind and m.parent_key == cur.parent_key
-                  and m.register in (Register.HT, Register.NT) and m.register != cur.register
+                  and m.register in TIME_OF_USE and m.register != cur.register
                   and not m.retired and not m.formula and m.readings]
-        return others[0] if len(others) == 1 else None
+        registers = [m.register for m in others]
+        # one meter per rate; two meters with the same rate are ambiguous (old and new without a link)
+        return others if len(registers) == len(set(registers)) else []
 
-    def _fit_two_rate(self, hh: Household, scenarios: WeatherScenarios, excluded: set[date], name: str,
-                      divisor: float, partner: Meter) -> None:
-        """HT and NT register both see the whole house, split by the time of day. Fitting each of them
+    def _fit_registers(self, hh: Household, scenarios: WeatherScenarios, excluded: set[date], name: str,
+                       divisor: float, partners: list[Meter]) -> None:
+        """All time-of-use registers see the whole house, split by the time of day. Fitting each of them
         on the whole house gave factors like "household 0.2, heating 0.83" on the NT register.
 
-        The model is fitted once on HT + NT; each register takes its measured share per calendar
-        month (storage heaters and heat pump tariffs load at night in winter).
+        The model is fitted once on the sum of the registers; each register takes its measured share
+        per calendar month (storage heaters and heat pump tariffs load at night in winter).
         """
-        other_chain = chain(self.meters, partner.key)
-        other = chain_series(other_chain)
-        common = sorted(set(self.series.values) & set(other.values))
-        if len(common) < MIN_DAYS or self.last is None or other.last_day is None:
+        chains = [chain(self.meters, p.key) for p in partners]
+        others = [chain_series(c) for c in chains]
+        common_set = set(self.series.values)
+        for o in others:
+            common_set &= set(o.values)
+        common = sorted(common_set)
+        if len(common) < MIN_DAYS or self.last is None or any(o.last_day is None for o in others):
             self._fit_household_model(hh, scenarios, excluded, name, divisor)
             return
-        total = {d: self.series.values[d] + other.values[d] for d in common}
+        total = {d: self.series.values[d] + sum(o.values[d] for o in others) for d in common}
         own_days = {r.at.date() for m in self.chain for r in m.readings}
-        other_days = {r.at.date() for m in other_chain for r in m.readings}
-        both = sorted(own_days & other_days)
-        reading_days = both if len(both) >= 2 else sorted(own_days | other_days)
-        last = min(self.last, other.last_day)
+        all_days = [own_days] + [{r.at.date() for m in c for r in m.readings} for c in chains]
+        both = sorted(set.intersection(*all_days))
+        reading_days = both if len(both) >= 2 else sorted(set.union(*all_days))
+        last = min([self.last, *(o.last_day for o in others)])  # type: ignore[type-var]
         self._fit_household_model(hh, scenarios, excluded, name, divisor, values=total, reading_days=reading_days,
-                                  last=last, partner_keys={partner.key})
+                                  last=last, partner_keys={p.key for p in partners})
         if self.forecast_method != "model":
             return
         own_sum = sum(self.series.values[d] for d in common)
@@ -520,7 +525,7 @@ class MeterStatistics:
     def _costs(self, daily: dict[date, float], start: date, end: date) -> DayCost:
         return costs_for_range(
             daily, self.contracts, start, end, self.current.energy_factor, self.energy_only,
-            self.current.register, self._waste_water(daily),
+            self.current.register, self._waste_water(daily), self.current.unit,
         )
 
     def daily_costs(self) -> dict[date, float]:
@@ -534,7 +539,7 @@ class MeterStatistics:
         while day <= self.last:
             out[day] = costs_for_range(
                 daily, self.contracts, day, day, self.current.energy_factor, self.energy_only,
-                self.current.register, waste_water,
+                self.current.register, waste_water, self.current.unit,
             ).total
             day += timedelta(days=1)
         return out

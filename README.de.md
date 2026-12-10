@@ -42,15 +42,24 @@ Vertragsdaten sind ersetzt. Die Oberfläche gibt es auch auf Deutsch.</sub>
   Brennwert und Zustandszahl in kWh umgerechnet), Wärme, Öl und freie Zähler mit beliebiger
   Einheit. Steigende Zähler, fallende Füllstände mit Nachfüllen und Zähler mit Einzelwerten.
 - **Besondere Zähler:** Unterzähler (z. B. eine Wärmepumpe hinter dem Hauptzähler),
-  Zweitarifzähler (HT- und NT-Register), Gartenwasserzähler mit Abzug beim Abwasser, virtuelle
+  Mehrtarifzähler (bis zu sechs Zählwerke: HT/NT, HP/HC, F1–F3, P1–P6 …), Gartenwasserzähler mit Abzug beim Abwasser, virtuelle
   Zähler mit Formel über andere Zähler (`[2] - [5]`, `[7] / [5]`). Getauschte Zähler werden
   verkettet, die Statistik läuft ohne Lücke über den Wechsel.
 - **Ablesungen:** alle Zähler in einem Durchgang erfassen, täglich aus Home Assistant abrufen oder
   importieren. Auffällige Werte landen zuerst in der Prüfliste.
-- **Verträge:** Grundpreis, Arbeitspreis (brutto oder netto plus Steuer), Zählerkosten,
-  Preisänderungen innerhalb eines Vertrags, NT-Preis, fester, prozentualer und Neukundenbonus,
-  Preisbremse mit Entlastungskontingent, Abwasserpreis, Abschlagsplan (z. B. 11 Raten),
-  Erinnerung an die Kündigungsfrist.
+- **Verträge:** Grundpreis pro Jahr, Monat oder Tag, Arbeitspreis (brutto oder netto plus Steuer)
+  je kWh, MWh, Therm, MJ oder je Zählereinheit (m³, Gallonen, ccf), Zählerkosten, Preisänderungen
+  innerhalb eines Vertrags, bis zu sechs Zeittarife, Staffelpreise, Leistungspreis je kW,
+  wiederkehrende Gutschrift, fester, prozentualer und Neukundenbonus, Preisbremse mit
+  Entlastungskontingent, Abwasser nach Menge (mit anrechenbarem Anteil), als fester Betrag oder im
+  Wasserpreis enthalten, Abschlagsplan (z. B. 11 Raten), Saldierung bei Einspeisung, Erinnerung an
+  die Kündigungsfrist.
+- **Land des Objekts:** Das Land bestimmt Steuersätze, Einheiten, Zahlen- und Datumsformat, °C oder
+  °F, die Bezeichnung der Zählpunkt-ID (Marktlokation, EAN, MPAN, POD, CUPS …) und welche
+  Vertragsfelder erscheinen. Profile gibt es für DE, AT, CH, FR, BE, NL, LU, GB, IE, IT, ES, PT,
+  PL, CZ, DK, SE, NO, FI, US, CA und AU; andere Länder starten ohne Vorgaben und zeigen alle Felder.
+  Das Profil schlägt nur vor: Steuersätze sind Vorgaben zum Prüfen, und „Alle Felder zeigen“ macht
+  in jedem Land alles sichtbar.
 - **Auswertung:** Tag, Woche, Monat, Jahr, Vertragslaufzeit oder freier Zeitraum; Monatsvergleich
   mit den Vorjahren, Verbrauchs-Heatmap, Kostenaufteilung, Abschlagssaldo (Rückerstattung oder
   Nachzahlung) und empfohlener Abschlag, wetterbereinigter Vergleich.
@@ -70,7 +79,8 @@ Vertragsdaten sind ersetzt. Die Oberfläche gibt es auch auf Deutsch.</sub>
 - **Einrichtungsassistent** beim ersten Start; als Web-App (PWA) installierbar, helles und dunkles
   Design, fürs Handy gebaut.
 - **Sprachen:** Deutsch und Englisch; Französisch, Italienisch, Spanisch, Portugiesisch, Polnisch,
-  Schwedisch, Dänisch und Norwegisch sind maschinell übersetzt (in der App gekennzeichnet).
+  Schwedisch, Dänisch, Norwegisch und Niederländisch sind maschinell übersetzt (in der App
+  gekennzeichnet).
 
 ## Installation
 
@@ -190,8 +200,25 @@ Unter *Mehr → Import*:
   Steuer), Preisbremse mit Tagesanteil des Entlastungskontingents, Grundpreis und Zählerkosten
   anteilig, Neukundenbonus verteilt auf die ersten 365 Vertragstage. Der neueste Vertrag läuft nach
   seinem Ende weiter, bis ein Nachfolger eingetragen ist.
-- Verträge können Preise ab einem Datum ändern und haben bei Zweitarifzählern einen NT-Preis, dazu
+- Verträge können Preise ab einem Datum ändern und haben Preise für bis zu sechs Zählwerke, dazu
   feste, prozentuale und einmalige Boni, einen Grundpreis fürs Abwasser und Monate ohne Abschlag.
+- Preiseinheiten: Die Zählereinheit wird in die Einheit des Preises umgerechnet (über den
+  Energiefaktor in kWh, dann MWh, MJ oder Therm; m³ in Gallonen oder ccf). „Je Zählereinheit“
+  rechnet den Zählerwert direkt ab, z. B. Gas je m³ oder Smc.
+- Staffelpreise: Die Grenzen der Stufen je Jahr oder Monat werden gleichmäßig auf die Tage
+  verteilt, so wird jeder Tag für sich abgerechnet; über der letzten Stufe gilt der Arbeitspreis.
+  Stufen gelten für Eintarif-Verbrauch und ändern sich nicht innerhalb eines Vertrags (dafür einen
+  neuen Vertrag anlegen).
+- Grundpreis und Leistungspreis (Preis je kW × Vertragsleistung) gelten pro Tag, pro Monat oder pro
+  n Monate und werden auf die Tage verteilt; eine wiederkehrende Gutschrift (z. B. die
+  niederländische Energiesteuer-Ermäßigung) verteilt sich übers Jahr.
+- Abwasser wird nach Wassermenge mal Anteil (z. B. 95 %), als fester Jahresbetrag oder gar nicht
+  berechnet, wenn es im Wasserpreis steckt.
+- Saldierung: Ein Einspeisevertrag kann eingespeiste kWh statt mit fester Vergütung zum
+  Arbeitspreis des gültigen Stromvertrags gutschreiben. Überschüsse über den Verbrauch hinaus
+  bewertet Meterbook nicht gesondert.
+- Nicht abgebildet: dynamische (stündliche) Preise und Abgaben außerhalb von Arbeits- und
+  Grundpreis (z. B. eine Stromsteuer auf den Gesamtbetrag); diese in die Preise einrechnen.
 - Unterzähler haben entweder eigene Verträge (z. B. einen eigenen Wärmepumpentarif) oder nutzen den
   Arbeitspreis der Verträge des Hauptzählers ohne Grundpreis. Im zweiten Fall stecken ihre Kosten
   schon in den Kosten des Hauptzählers.

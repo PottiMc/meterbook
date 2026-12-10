@@ -255,7 +255,8 @@ def test_contract_price_changes_roundtrip(client, imported):
     assert created["price_changes"] == [{"valid_from": "2024-06-01", "unit_price_ct": 33.0, "unit_price_nt_ct": None,
                                          "base_price": None, "waste_water_price_ct": None,
                                          "waste_water_base_price": None, "advance_amount": None,
-                                         "tax_rate": None, "waste_water_advance_amount": None}]
+                                         "tax_rate": None, "waste_water_advance_amount": None,
+                                         "power_price": None, "credit_yearly": None, "register_prices": None}]
     assert created["advance_skip_months"] == [12]
     updated = client.put(f"/api/contracts/{created['id']}", json=created | {"price_changes": []}).json()
     assert updated["price_changes"] == []

@@ -1,14 +1,15 @@
 // Form pieces shared by "Add meter" (property page) and the meter settings tab.
-import { useId, useRef, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { ApiError } from "../../api/client";
-import type { MeterOut } from "../../api/types";
+import type { CountryProfile, MeterOut } from "../../api/types";
+import { rateName, rateOfRegister, registerOfRate } from "../../lib/countries";
 import { t } from "../../i18n";
 import { analyzeFormula, prettyOp, type FormulaInfo } from "../../lib/formula";
 import { isWater, kindInfo } from "../../lib/kinds";
 import { safeUrl } from "../../lib/url";
 import { rich } from "./rich";
 
-/** Kinds where a two-rate (HT/NT) register makes sense. */
+/** Kinds where time-of-use registers (HT/NT, F1–F3 …) make sense. */
 export const hasRegisterChoice = (kind: string) => kind === "electricity" || kind === "heat_pump";
 
 /** Unit suggestions for kind "Sonstiges". */
@@ -257,15 +258,26 @@ export function RegisterChoice({
   value,
   onChange,
   name,
+  profile,
 }: {
   value: string;
   onChange: (v: string) => void;
   name: string;
+  profile: CountryProfile;
 }) {
+  const [more, setMore] = useState(false);
+  // as many rates as the country names (at least two), all six on request or when one is in use
+  const count = more ? 6 : Math.max(2, profile.registers.length, rateOfRegister(value));
   const options = [
     { v: "single", label: t("meter.register.single"), hint: t("meter.register.single_hint") },
-    { v: "ht", label: t("meter.register.ht"), hint: t("meter.register.ht_hint") },
-    { v: "nt", label: t("meter.register.nt"), hint: t("meter.register.nt_hint") },
+    ...Array.from({ length: count }, (_, i) => {
+      const n = i + 1;
+      return {
+        v: registerOfRate(n),
+        label: rateName(profile, n),
+        hint: n === 1 ? t("meter.register.rate_hint_1") : t("meter.register.rate_hint_n", { name: rateName(profile, n) }),
+      };
+    }),
   ];
   return (
     <fieldset className="radio-group">
@@ -281,6 +293,11 @@ export function RegisterChoice({
           </label>
         ))}
       </div>
+      {count < 6 && (
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setMore(true)}>
+          {t("meter.register.more")}
+        </button>
+      )}
     </fieldset>
   );
 }

@@ -31,7 +31,6 @@
   "postal_code": "Code postal",
   "locality": "Ville",
   "country": "Pays",
-  "country_hint": "Code pays, p. ex. DE, AT, CH",
   "local_note": "Ces informations restent en local dans votre base de données Meterbook.",
 
   "meters.empty": "Aucun compteur. Ajoutez le premier ci-dessous.",
@@ -72,5 +71,12 @@
   "exceptions.add": "Ajouter une période exceptionnelle",
   "error.name_missing": "Indique un nom pour le logement.",
   "error.living_area": "Surface habitable : indique un nombre positif.",
-  "error.persons": "Personnes du foyer : nombre entier entre 1 et 99."
+  "error.persons": "Personnes du foyer : nombre entier entre 1 et 99.",
+
+  "country_none": "Veuillez choisir",
+  "country_group_adapted": "Avec profil pays",
+  "country_group_other": "Autres pays",
+  "country_hint_none": "Le pays détermine les taux de TVA, les unités, les champs du contrat ainsi que le format des nombres et des dates.",
+  "country_hint_profile": "Les taux de TVA, les unités et les champs du contrat s'adaptent à ce pays.",
+  "country_hint_generic": "Il n'existe pas encore de profil pour ce pays : les contrats démarrent sans valeurs par défaut et tous les champs restent visibles."
 }

@@ -31,7 +31,6 @@
   "postal_code": "Postnr.",
   "locality": "Sted",
   "country": "Land",
-  "country_hint": "Landkode, f.eks. NO, SE, DE",
   "local_note": "Opplysningene blir lokalt i Meterbook-databasen din.",
 
   "meters.empty": "Ingen målere ennå. Opprett den første nedenfor.",
@@ -72,5 +71,12 @@
   "exceptions.add": "Legg til unntaksperiode",
   "error.name_missing": "Oppgi et navn på boligen.",
   "error.living_area": "Boareal: oppgi et positivt tall.",
-  "error.persons": "Personer i husholdningen: et heltall mellom 1 og 99."
+  "error.persons": "Personer i husholdningen: et heltall mellom 1 og 99.",
+
+  "country_none": "Velg",
+  "country_group_adapted": "Med landprofil",
+  "country_group_other": "Andre land",
+  "country_hint_none": "Landet bestemmer skattesatser, enheter, avtalefelt samt tall- og datoformat.",
+  "country_hint_profile": "Skattesatser, enheter og avtalefelt tilpasses dette landet.",
+  "country_hint_generic": "Det finnes ennå ingen profil for dette landet: Avtaler starter uten forhåndsvalg, og alle felt forblir synlige."
 }

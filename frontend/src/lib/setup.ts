@@ -1,6 +1,7 @@
 import type { ForecastMethod, MeterModelOut, StatisticsOut } from "../api/types";
 import { t, tx } from "../i18n";
 import { fmtNumber } from "./format";
+import { deltaToDisplay, tempUnit, toTempDisplay } from "./temperature";
 
 const METHODS = ["model", "weather", "profile", "estimate"] as const;
 
@@ -42,8 +43,9 @@ export function methodText(
     const parts = [
       t("meter.method_text.weather", {
         base: `${n(model.base_load)}${u}`,
-        per_hdd: `${n(model.per_degree_day)}${u}`,
-        temp: fmtNumber(model.base_temp, 1),
+        // degree days count in the display unit: per °F day is 5/9 of per °C day
+        per_hdd: `${n(model.per_degree_day / deltaToDisplay(1))}${u}`,
+        temp: fmtTemp(model.base_temp),
       }),
     ];
     if (model.r2 !== null) parts.push(t("meter.method_text.r2", { pct: Math.round(model.r2 * 100) }));
@@ -61,6 +63,7 @@ export function modelOf(stats: StatisticsOut): Pick<MeterModelOut, "base_load" |
   return m ? { base_load: m.base_load, per_degree_day: m.per_degree_day, base_temp: m.base_temp, r2: m.r2, days: m.days } : null;
 }
 
-/** "+1,8 °C" */
-export const fmtDelta = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${fmtNumber(Math.abs(v), 1)} °C`;
-export const fmtTemp = (v: number | null | undefined) => (v === null || v === undefined ? "–" : `${fmtNumber(v, 1)} °C`);
+/** "+1,8 °C" (or °F for a property in a Fahrenheit country) */
+export const fmtDelta = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${fmtNumber(deltaToDisplay(Math.abs(v)), 1)} ${tempUnit()}`;
+/** "12,3 °C" (or °F) of a temperature in °C */
+export const fmtTemp = (v: number | null | undefined) => (v === null || v === undefined ? "–" : `${fmtNumber(toTempDisplay(v), 1)} ${tempUnit()}`);

@@ -13,7 +13,7 @@ import { currentLang, isLang, LANGS, LOCALES, REVIEWED_LANGS, setCurrentLang, ty
 
 export type { TKey } from "./keys";
 export type { Params } from "./icu";
-export { LANGS, LANG_NAMES, LOCALES, REVIEWED_LANGS, currentLang, currentLocale, type Lang } from "./state";
+export { LANGS, LANG_NAMES, LOCALES, REVIEWED_LANGS, currentLang, currentLocale, currentRegion, setRegion, type Lang } from "./state";
 
 type Dict = Record<string, string>;
 
@@ -28,6 +28,7 @@ const LOADERS: Record<Lang, () => Promise<{ default: Dict }>> = {
   sv: () => import("./locales/sv/index"),
   da: () => import("./locales/da/index"),
   nb: () => import("./locales/nb/index"),
+  nl: () => import("./locales/nl/index"),
 };
 
 const STORAGE_KEY = "meterbook.lang";
@@ -106,7 +107,7 @@ function readStored(): Lang | null {
   }
 }
 
-/** Saved choice, else the browser languages, else German. */
+/** Saved choice, else the browser languages, else English. */
 export function detectLanguage(): Lang {
   const stored = readStored();
   if (stored) return stored;
@@ -117,7 +118,7 @@ export function detectLanguage(): Lang {
     if (isLang(base)) return base;
     if (base === "no" || base === "nn") return "nb";
   }
-  return "de";
+  return "en";
 }
 
 async function load(lang: Lang): Promise<void> {
@@ -130,7 +131,7 @@ async function load(lang: Lang): Promise<void> {
 
 /** Load the initial language; call before the first render. */
 export function initI18n(): Promise<void> {
-  return load(detectLanguage()).catch(() => load("de"));
+  return load(detectLanguage()).catch(() => load("en"));
 }
 
 /** Switch language, remember the choice. */

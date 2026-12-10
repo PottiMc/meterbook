@@ -31,7 +31,6 @@
   "postal_code": "PLZ",
   "locality": "Ort",
   "country": "Land",
-  "country_hint": "Ländercode, z. B. DE, AT, CH",
   "local_note": "Die Angaben bleiben lokal in deiner Meterbook-Datenbank.",
 
   "meters.empty": "Noch keine Zähler. Lege unten den ersten an.",
@@ -72,5 +71,12 @@
   "exceptions.add": "Ausnahmezeitraum hinzufügen",
   "error.name_missing": "Bitte einen Namen für das Objekt angeben.",
   "error.living_area": "Wohnfläche: bitte eine positive Zahl angeben.",
-  "error.persons": "Personen im Haushalt: ganze Zahl zwischen 1 und 99."
+  "error.persons": "Personen im Haushalt: ganze Zahl zwischen 1 und 99.",
+
+  "country_none": "Bitte wählen",
+  "country_group_adapted": "Mit Länderprofil",
+  "country_group_other": "Weitere Länder",
+  "country_hint_none": "Das Land bestimmt Steuersätze, Einheiten, Vertragsfelder sowie das Zahlen- und Datumsformat.",
+  "country_hint_profile": "Steuersätze, Einheiten und Vertragsfelder passen sich an dieses Land an.",
+  "country_hint_generic": "Für dieses Land gibt es noch kein Profil: Verträge starten ohne Vorgaben, alle Felder bleiben sichtbar."
 }

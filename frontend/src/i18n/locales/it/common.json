@@ -86,5 +86,13 @@
   "not_found.to_overview": "Vai alla panoramica",
   "not_found.to_contracts": "Vai ai contratti",
   "example": "es. {example}",
-  "quoted": "«{text}»"
+  "quoted": "«{text}»",
+
+  "rate.1": "Fascia 1 (picco)",
+  "rate.2": "Fascia 2 (fuori picco)",
+  "rate.3": "Fascia 3",
+  "rate.4": "Fascia 4",
+  "rate.5": "Fascia 5",
+  "rate.6": "Fascia 6",
+  "unit_kgal": "1.000 gal"
 }

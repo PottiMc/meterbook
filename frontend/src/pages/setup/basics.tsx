@@ -22,7 +22,8 @@ import {
   STANDARDS,
   type Choice,
 } from "../../lib/household";
-import { currencyOptions, fromForm, OBJECT_TYPES, objectTypeLabel, toForm, type PropertyForm } from "../../lib/propertyForm";
+import { CountryCurrencyFields } from "../../components/CountryCurrencyFields";
+import { fromForm, OBJECT_TYPES, objectTypeLabel, toForm, type PropertyForm } from "../../lib/propertyForm";
 import { FormContext, Group, NumField, OptionCards, SelectField } from "../household/form";
 import { rich } from "../meter/rich";
 import { t } from "../../i18n";
@@ -142,6 +143,12 @@ export function PropertyStep({ property, next, back, onCreated }: StepProps & { 
       <StepHead icon="building" title={property ? t("setup.property.title_edit") : t("setup.property.title_new")} lead={t("setup.property.lead")} />
       <section className="card pad">
         <div className="form-grid">
+          <CountryCurrencyFields country={f.country} currency={f.currency} onChange={(patch) => setF((prev) => ({ ...prev, ...patch }))} />
+        </div>
+      </section>
+
+      <section className="card pad">
+        <div className="form-grid">
           <label className="field field-wide">
             <span>{t("common.name")}</span>
             <input value={f.title} onChange={(e) => set("title", e.target.value)} placeholder={t("property.name_placeholder")} required autoFocus={!property} />
@@ -176,21 +183,6 @@ export function PropertyStep({ property, next, back, onCreated }: StepProps & { 
           <label className="field">
             <span>{t("property.locality")}</span>
             <input autoComplete="address-level2" value={f.locality} onChange={(e) => set("locality", e.target.value)} />
-          </label>
-          <label className="field">
-            <span>{t("property.country")}</span>
-            <input value={f.country} maxLength={2} onChange={(e) => set("country", e.target.value)} placeholder="DE" />
-            <small className="hint">{t("property.country_hint")}</small>
-          </label>
-          <label className="field">
-            <span>{t("property.currency")}</span>
-            <select value={f.currency} onChange={(e) => set("currency", e.target.value)}>
-              {currencyOptions(f.currency).map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
           </label>
         </div>
         <p className="hint">{t("property.local_note")}</p>

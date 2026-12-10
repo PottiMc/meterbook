@@ -76,14 +76,38 @@ export const isWater = (kind: string) => kind === "water_cold" || kind === "wate
 /** Typical calorific value × z-number of natural gas in kWh per m³ (same value as the backend, domain/setup.py). */
 export const GAS_KWH_PER_M3 = 10.5;
 
-const isCubicMetre = (unit: string) => ["m³", "m3", "cbm"].includes(unit.trim().toLowerCase());
+/** Typical kWh per gas meter unit (m³, 100 cubic feet, cubic foot). */
+const GAS_KWH_PER_UNIT: Record<string, number> = {
+  "m³": GAS_KWH_PER_M3,
+  m3: GAS_KWH_PER_M3,
+  cbm: GAS_KWH_PER_M3,
+  smc: GAS_KWH_PER_M3,
+  ccf: 30.4,
+  hcf: 30.4,
+  "ft³": 0.304,
+};
 
 /**
- * Default energy factor (energy units per meter unit) for a new meter: gas metered in m³ is billed
- * per kWh, so it gets the typical calorific value; everything else counts 1:1.
+ * Default energy factor (kWh per meter unit) for a new meter: gas metered by volume gets the typical
+ * calorific value (the household model and kWh prices need it); everything else counts 1:1.
  */
 export function defaultEnergyFactor(kind: string, unit: string = kindInfo(kind).defaultUnit): number {
-  return kind === "gas" && isCubicMetre(unit) ? GAS_KWH_PER_M3 : 1;
+  return kind === "gas" ? (GAS_KWH_PER_UNIT[unit.trim().toLowerCase()] ?? 1) : 1;
+}
+
+/** Unit of a new meter of this kind in the property's country (gallons and ccf in the US). */
+export function defaultUnitFor(kind: string, profile: { water_unit: string; gas_unit: string }): string {
+  if (kind === "water_cold" || kind === "water_hot") return profile.water_unit;
+  if (kind === "gas") return profile.gas_unit;
+  return kindInfo(kind).defaultUnit;
+}
+
+/** Label of a contract price unit: the kind's usual unit, the meter unit, or the named unit. */
+export function priceUnitLabel(kind: string, priceUnit: string | null | undefined, meterUnit?: string): string {
+  if (!priceUnit) return isWater(kind) || kind === "oil" ? meterUnit || kindInfo(kind).priceUnit : kindInfo(kind).priceUnit;
+  if (priceUnit === "meter") return meterUnit || kindInfo(kind).defaultUnit;
+  if (priceUnit === "kgal") return t("common.unit_kgal");
+  return priceUnit;
 }
 
 /** Whether the energy factor matters for this kind/unit (meter unit differs from the price unit). */

@@ -1,11 +1,22 @@
 import { Link } from "react-router-dom";
 import { useContracts } from "../api/hooks";
-import { METER_KINDS, type ContractOut } from "../api/types";
+import { EXTRA_REGISTERS, METER_KINDS, type ContractOut, type CountryProfile } from "../api/types";
 import { Icon, KindBadge } from "../components/Icon";
 import { EmptyState, ErrorBox, Loading } from "../components/ui";
-import { advanceOn, basePriceGrossYearly, currentContractId, notablePriceChange, unitPriceGross, unitPriceNtGross, wasteWaterAdvanceOn } from "../lib/contracts";
+import {
+  advanceOn,
+  basePriceGrossYearly,
+  currentContractId,
+  notablePriceChange,
+  ratesOf,
+  registerPriceGross,
+  unitPriceGross,
+  unitPriceNtGross,
+  wasteWaterAdvanceOn,
+} from "../lib/contracts";
+import { rateName, rateOfRegister, useCountryProfile } from "../lib/countries";
 import { addDays, daysInclusive, fmtDate, fmtMoney0, fmtNumber, minorUnit, todayISO } from "../lib/format";
-import { advanceInterval, kindInfo } from "../lib/kinds";
+import { advanceInterval, kindInfo, priceUnitLabel } from "../lib/kinds";
 import { useCurrentProperty } from "../lib/property";
 import { t } from "../i18n";
 
@@ -14,10 +25,48 @@ function period(c: ContractOut): string {
   return `${c.start ? fmtDate(c.start) : "…"} – ${c.end ? fmtDate(c.end) : t("contracts.open_ended")}`;
 }
 
-const priceUnit = (kind: string, currency: string) => {
-  const u = kindInfo(kind).priceUnit;
+const priceUnit = (c: ContractOut, currency: string) => {
+  const u = priceUnitLabel(c.kind, c.price_unit);
   return u ? `${minorUnit(currency)}/${u}` : minorUnit(currency);
 };
+
+const netMetered = (c: ContractOut) => c.feed_in_mode === "net_metering";
+
+/** Unit price as shown in the list: the price, or how a net-metered feed-in is credited. */
+function UnitPrice({ c, currency, big }: { c: ContractOut; currency: string; big?: boolean }) {
+  if (netMetered(c)) return <span className={big ? "ccard-mid" : undefined}>{t("contracts.net_metering_short")}</span>;
+  return (
+    <>
+      <span className={big ? "ccard-big" : undefined}>{fmtNumber(unitPriceGross(c), 2)}</span>{" "}
+      {big ? <span className="muted small">{priceUnit(c, currency)}</span> : <small className="muted">{priceUnit(c, currency)}</small>}
+    </>
+  );
+}
+
+/** Further rates (2–6) and tiers of a contract, one short line each. */
+function RateLines({ c, currency, profile }: { c: ContractOut; currency: string; profile: CountryProfile }) {
+  const rates = ratesOf(c);
+  const minor = minorUnit(currency);
+  const lines: string[] = [];
+  const nt = unitPriceNtGross(c);
+  if (rates >= 2 && nt !== null) lines.push(t("contracts.rate_price_line", { name: rateName(profile, 2), price: fmtNumber(nt, 2), minor }));
+  for (const r of EXTRA_REGISTERS) {
+    if (rateOfRegister(r) > rates) continue;
+    const price = registerPriceGross(c, r);
+    if (price !== null) lines.push(t("contracts.rate_price_line", { name: rateName(profile, rateOfRegister(r)), price: fmtNumber(price, 2), minor }));
+  }
+  const tiers = c.price_tiers?.length ?? 0;
+  if (tiers > 0) lines.push(t("contracts.tiered", { n: tiers }));
+  return (
+    <>
+      {lines.map((line) => (
+        <span key={line} className="muted small block">
+          {line}
+        </span>
+      ))}
+    </>
+  );
+}
 
 /** Term progress and the cancellation deadline of a contract. */
 function term(c: ContractOut, today: string) {
@@ -33,10 +82,9 @@ function term(c: ContractOut, today: string) {
   return { progress, ended, daysLeft, deadline };
 }
 
-function CurrentCard({ c, currency }: { c: ContractOut; currency: string }) {
+function CurrentCard({ c, currency, profile }: { c: ContractOut; currency: string; profile: CountryProfile }) {
   const today = todayISO();
   const info = kindInfo(c.kind);
-  const nt = unitPriceNtGross(c);
   const change = notablePriceChange(c);
   const tm = term(c, today);
   return (
@@ -50,8 +98,8 @@ function CurrentCard({ c, currency }: { c: ContractOut; currency: string }) {
       </div>
       <div className="ccard-prices">
         <div>
-          <span className="ccard-big">{fmtNumber(unitPriceGross(c), 2)}</span> <span className="muted small">{priceUnit(c.kind, currency)}</span>
-          {nt !== null && <span className="muted small block">{t("contracts.nt_price", { price: fmtNumber(nt, 2), minor: minorUnit(currency) })}</span>}
+          <UnitPrice c={c} currency={currency} big />
+          <RateLines c={c} currency={currency} profile={profile} />
         </div>
         <div>
           <span className="ccard-mid">{fmtMoney0(basePriceGrossYearly(c), currency)}</span>
@@ -122,7 +170,7 @@ function ContractRow({ c, currency, hint }: { c: ContractOut; currency: string; 
         </span>
         <span className="nav-row-value">
           <span>
-            {fmtNumber(unitPriceGross(c), 2)} <small className="muted">{priceUnit(c.kind, currency)}</small>
+            <UnitPrice c={c} currency={currency} />
           </span>
           <span className="muted small">{t("contracts.amount_per_year", { amount: fmtMoney0(basePriceGrossYearly(c), currency) })}</span>
         </span>
@@ -135,6 +183,7 @@ function ContractRow({ c, currency, hint }: { c: ContractOut; currency: string; 
 export function Contracts() {
   const { current } = useCurrentProperty();
   const { data, isLoading, error } = useContracts(current?.id);
+  const { profile } = useCountryProfile(current?.country);
 
   if (!current) {
     return (
@@ -190,7 +239,7 @@ export function Contracts() {
                 <Icon name="plus" size={18} />
               </Link>
             </h2>
-            {cur && <CurrentCard c={cur} currency={current.currency} />}
+            {cur && <CurrentCard c={cur} currency={current.currency} profile={profile} />}
             {upcoming.length > 0 && (
               <ul className="nav-list card">
                 {upcoming.map((c) => (

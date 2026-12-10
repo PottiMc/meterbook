@@ -86,5 +86,13 @@
   "not_found.to_overview": "Ir al resumen",
   "not_found.to_contracts": "Ir a los contratos",
   "example": "p. ej. {example}",
-  "quoted": "«{text}»"
+  "quoted": "«{text}»",
+
+  "rate.1": "Tarifa 1 (punta)",
+  "rate.2": "Tarifa 2 (valle)",
+  "rate.3": "Tarifa 3",
+  "rate.4": "Tarifa 4",
+  "rate.5": "Tarifa 5",
+  "rate.6": "Tarifa 6",
+  "unit_kgal": "1000 gal"
 }

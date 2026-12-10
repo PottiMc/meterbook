@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { useProperties } from "../api/hooks";
 import type { PropertyOut } from "../api/types";
+import { setRegion } from "../i18n";
 
 const STORAGE_KEY = "meterbook.property";
 
@@ -39,6 +40,8 @@ export function PropertyProvider({ children }: { children: ReactNode }) {
   const value = useMemo<PropertyContextValue>(() => {
     const properties = data ?? [];
     const current = properties.find((p) => p.id === selected) ?? properties[0];
+    // numbers and dates follow the property's country (en-US, de-CH …); set before the children render
+    setRegion(current?.country);
     return { properties, current, isLoading, error, select };
   }, [data, selected, isLoading, error, select]);
 

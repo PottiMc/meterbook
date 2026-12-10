@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "i18n", "locales");
 const SOURCE = "de";
-const LANGS = ["de", "en", "fr", "it", "es", "pt", "pl", "sv", "da", "nb"];
+const LANGS = ["de", "en", "fr", "it", "es", "pt", "pl", "sv", "da", "nb", "nl"];
 
 const problems = [];
 const report = (msg) => problems.push(msg);

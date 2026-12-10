@@ -82,5 +82,6 @@ def range_result(
         start=start,
         end=end,
         consumption=series.total(start, end),
-        costs=costs_for_range(series.values, billed_by, start, end, meter.energy_factor, energy_only),
+        costs=costs_for_range(series.values, billed_by, start, end, meter.energy_factor, energy_only,
+                              meter.register, meter_unit=meter.unit),
     )

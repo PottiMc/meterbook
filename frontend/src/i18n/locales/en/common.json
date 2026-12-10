@@ -86,5 +86,13 @@
   "not_found.to_overview": "Go to overview",
   "not_found.to_contracts": "Go to contracts",
   "example": "e.g. {example}",
-  "quoted": "“{text}”"
+  "quoted": "“{text}”",
+
+  "rate.1": "Rate 1 (peak)",
+  "rate.2": "Rate 2 (off-peak)",
+  "rate.3": "Rate 3",
+  "rate.4": "Rate 4",
+  "rate.5": "Rate 5",
+  "rate.6": "Rate 6",
+  "unit_kgal": "1,000 gal"
 }

@@ -6,6 +6,8 @@ import { Icon } from "../../components/Icon";
 import { ConfirmButton, ErrorBox, Switch } from "../../components/ui";
 import { t, tField } from "../../i18n";
 import { fmtDate, fmtNumber, todayISO } from "../../lib/format";
+import { fmtDelta } from "../../lib/setup";
+import { fmtTempRound } from "../../lib/temperature";
 import {
   byTime,
   CHARGING_DAYS,
@@ -481,16 +483,16 @@ function HeatingForm({ h, i, draft, update, single = false }: { h: HeatingIO; i:
         <div className="form-grid">
           <NumField
             label={t("household.heat.room_temp")}
-            unit="°C"
+            temperature
             value={h.room_temp}
             onChange={(v) => set({ room_temp: v })}
             placeholder="20"
             path={`${p}.room_temp`}
-            hint={t("household.heat.room_temp_hint")}
+            hint={t("household.heat.room_temp_hint", { delta: fmtDelta(1) })}
           />
           <NumField
             label={t("household.heat.limit")}
-            unit="°C"
+            temperature
             value={h.heating_limit}
             onChange={(v) => set({ heating_limit: v })}
             placeholder="15"
@@ -544,7 +546,7 @@ function HeatingForm({ h, i, draft, update, single = false }: { h: HeatingIO; i:
             <div className="form-grid">
               <NumField
                 label={t("household.cooling_from")}
-                unit="°C"
+                temperature
                 value={h.cooling_limit}
                 onChange={(v) => set({ cooling_limit: v })}
                 placeholder="24"
@@ -644,14 +646,14 @@ function HotWaterForm({ w, i, draft, update, single = false }: { w: HotWaterIO; 
           <span>{instant ? t("household.hw.instant_note") : t("household.hw.boiler_note")}</span>
         </p>
       )}
-      <Group title={t("household.hw.usage_title")} hint={t("household.hw.usage_note", { litres: WATER_LITRES_PER_PERSON_DE })}>
+      <Group title={t("household.hw.usage_title")} hint={t("household.hw.usage_note", { litres: WATER_LITRES_PER_PERSON_DE, temp: fmtTempRound(45) })}>
         <OptionCards legend={t("household.hw.usage_legend")} hideLegend choices={USAGE_CHOICES} value={w.usage} onChange={(v) => set({ usage: v })} cols={3} path={`${p}.usage`} />
         <NumField
           label={t("household.hw.own")}
           unit={t("household.unit.l_person_day")}
           value={w.litres_per_person}
           onChange={(v) => set({ litres_per_person: v })}
-          placeholder={t("household.hw.own_placeholder", { value: HOT_WATER_LITRES[w.usage] ?? 40 })}
+          placeholder={t("household.hw.own_placeholder", { value: HOT_WATER_LITRES[w.usage] ?? 40, temp: fmtTempRound(45) })}
           path={`${p}.litres_per_person`}
         />
       </Group>
@@ -792,7 +794,7 @@ export function PoolSection({ draft, update }: SectionProps) {
             {pool.heating !== "none" && (
               <NumField
                 label={t("household.pool.target_temp")}
-                unit="°C"
+                temperature
                 value={pool.target_temp}
                 onChange={(v) => set({ target_temp: v ?? 26 })}
                 required
@@ -981,7 +983,7 @@ export function CoolingSection({ draft, update }: SectionProps) {
             <NumField label={t("household.cool.seer")} value={c.seer} onChange={(v) => set({ seer: v ?? 5 })} required path="cooling.seer" hint={t("household.cool.seer_hint")} />
             <NumField
               label={t("household.cooling_from")}
-              unit="°C"
+              temperature
               value={c.limit_temp}
               onChange={(v) => set({ limit_temp: v ?? 24 })}
               required

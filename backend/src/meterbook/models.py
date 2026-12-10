@@ -165,6 +165,17 @@ class Contract(Base):
     cap_contingent: Mapped[float | None]
     cap_start: Mapped[date | None] = mapped_column(Date)
     cap_end: Mapped[date | None] = mapped_column(Date)
+    # unit of the unit price: None = the kind's usual one (kWh, meter unit for water); "meter", therm, kgal …
+    price_unit: Mapped[str | None] = mapped_column(String(10))
+    base_price_per_day: Mapped[bool] = mapped_column(Boolean, default=False)  # base and power price per day
+    power_kw: Mapped[float | None]  # contracted / billed power
+    power_price: Mapped[float] = mapped_column(Float, default=0.0)  # per kW and base price period
+    credit_yearly: Mapped[float] = mapped_column(Float, default=0.0)  # recurring credit per year, gross
+    waste_water_share: Mapped[float] = mapped_column(Float, default=1.0)  # share of the water billed as waste water
+    price_tiers: Mapped[list | None] = mapped_column(JSON)  # [{"up_to": 30, "price_ct": 150}, …]
+    tier_period: Mapped[str] = mapped_column(String(10), default="year")  # year | month
+    register_prices: Mapped[dict | None] = mapped_column(JSON)  # {"r3": 25.1, …}: unit prices of rates 3–6
+    feed_in_mode: Mapped[str] = mapped_column(String(20), default="tariff")  # tariff | net_metering
     notes: Mapped[str | None] = mapped_column(Text)
     source_key: Mapped[str | None] = mapped_column(String(100))
 
@@ -188,6 +199,9 @@ class ContractPriceChange(Base):
     advance_amount: Mapped[float | None]
     tax_rate: Mapped[float | None]
     waste_water_advance_amount: Mapped[float | None]
+    power_price: Mapped[float | None]
+    credit_yearly: Mapped[float | None]
+    register_prices: Mapped[dict | None] = mapped_column(JSON)  # only the rates that change
 
     contract: Mapped[Contract] = relationship(back_populates="price_changes")
 

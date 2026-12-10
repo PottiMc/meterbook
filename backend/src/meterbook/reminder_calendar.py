@@ -10,27 +10,11 @@ from __future__ import annotations
 
 from datetime import date, datetime, time, timedelta, timezone
 
+from . import reminder_texts
 from .domain import reminder_dates
 from .ha.reminders import MeterSchedule
 
-TEXTS = {
-    "de": {
-        "calendar": "Meterbook – Ablesetermine",
-        "read": "Zähler ablesen: {name}",
-        "every": "Ablesen alle {days} Tage.",
-        "fixed": "Stichtag für die Ablesung.",
-        "last": "Zuletzt abgelesen am {date}.",
-        "never": "Noch nie abgelesen.",
-    },
-    "en": {
-        "calendar": "Meterbook – reading dates",
-        "read": "Read meter: {name}",
-        "every": "Read every {days} days.",
-        "fixed": "Fixed reading day.",
-        "last": "Last read on {date}.",
-        "never": "Never read so far.",
-    },
-}
+TEXTS = reminder_texts.CALENDAR
 
 
 def _escape(text: str) -> str:
@@ -62,8 +46,9 @@ def _alarm(at: time) -> list[str]:
 
 
 def build(schedules: list[MeterSchedule], lang: str, today: date, alarm_at: time,
-          property_title: str | None = None, now: datetime | None = None) -> str:
-    texts = TEXTS["de" if lang == "de" else "en"]
+          property_title: str | None = None, now: datetime | None = None, country: str | None = None) -> str:
+    lang = reminder_texts.language(lang)
+    texts = TEXTS[lang]
     stamp = (now or datetime.now(timezone.utc)).astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     name = texts["calendar"] + (f" ({property_title})" if property_title else "")
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Meterbook//Reading reminders//EN", "CALSCALE:GREGORIAN",
@@ -78,7 +63,7 @@ def build(schedules: list[MeterSchedule], lang: str, today: date, alarm_at: time
         ])
 
     for s in schedules:
-        last = (texts["last"].format(date=s.last_reading.date().strftime("%d.%m.%Y" if lang == "de" else "%Y-%m-%d"))
+        last = (texts["last"].format(date=reminder_texts.fmt_date(s.last_reading.date(), lang, country))
                 if s.last_reading else texts["never"])
         summary = texts["read"].format(name=s.name)
         if s.interval_days > 0:

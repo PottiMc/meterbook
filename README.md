@@ -42,18 +42,26 @@ replaced.</sub>
 - **Meters:** electricity, PV feed-in, heat pump, cold and hot water, gas (m³ converted to kWh with
   calorific value and z-number), heat, oil and free meters with any unit. Rising meters, level
   gauges that fall and get refilled, and meters with individual consumption values.
-- **Special meters:** submeters (e.g. a heat pump measured behind the main meter), two-rate meters
-  (day and night register), garden water meters deducted from waste water, virtual meters with a
+- **Special meters:** submeters (e.g. a heat pump measured behind the main meter), multi-rate
+  meters (up to six time-of-use registers: day/night, HP/HC, F1–F3, P1–P6 …), garden water meters deducted from waste water, virtual meters with a
   formula over other meters (`[2] - [5]`, `[7] / [5]`). Replaced meters are chained, so statistics
   run across the replacement.
 - **Readings:** enter all meters in one go, pull them daily from Home Assistant, or import them.
   Suspicious values go to a review list first.
 - **Reading reminders** for meters read by hand: every n days and/or on fixed reading days (e.g.
   31 December), as a Home Assistant notification or as a calendar file (ICS) for any calendar app.
-- **Contracts:** base price, unit price (gross or net plus tax), meter costs, price changes within
-  a contract, night-rate price, fixed, percentage and first-year bonuses, price cap with relief
-  contingent, waste water price, advance payment schedule (e.g. 11 instalments), cancellation
-  reminder.
+- **Contracts:** standing charge per year, month or day, unit price (gross or net plus tax) per
+  kWh, MWh, therm, MJ or per meter unit (m³, gallons, ccf), meter costs, price changes within a
+  contract, up to six time-of-use prices, tiered prices, power charge per kW, recurring credit,
+  fixed, percentage and first-year bonuses, price cap with relief contingent, waste water by volume
+  (with a billable share), as a fixed amount or included, advance payment schedule (e.g. 11
+  instalments), net metering for feed-in, cancellation reminder.
+- **Country of the property:** the country sets tax rates, units, number and date formats, °C or
+  °F, the name of the supply point ID (market location, EAN, MPAN, POD, CUPS …) and which contract
+  fields are shown. Profiles exist for DE, AT, CH, FR, BE, NL, LU, GB, IE, IT, ES, PT, PL, CZ, DK,
+  SE, NO, FI, US, CA and AU; other countries start without defaults and show every field. The
+  profile only suggests: tax rates are defaults to check, and "show all fields" reveals everything
+  in any country.
 - **Analysis:** day, week, month, year, contract period or custom range; month-by-month comparison
   with previous years, consumption heatmap, cost breakdown, advance payment balance (refund or
   back payment) and recommended advance, weather-adjusted comparison.
@@ -67,8 +75,8 @@ replaced.</sub>
   export as JSON that can be restored again.
 - **Setup assistant** on first start; installable as a web app (PWA), light and dark theme,
   built for phones first.
-- **Languages:** German and English; French, Italian, Spanish, Portuguese, Polish, Swedish, Danish
-  and Norwegian are machine translations (marked as such in the app).
+- **Languages:** German and English; French, Italian, Spanish, Portuguese, Polish, Swedish, Danish,
+  Norwegian and Dutch are machine translations (marked as such in the app).
 
 ## Installation
 
@@ -182,8 +190,24 @@ Under *More → Import*:
   with a daily share of the relief contingent, base price and meter costs pro rata, first-year bonus
   spread over the first 365 contract days. The newest contract keeps running after its end date
   until a successor is entered.
-- Contracts can change prices from a date on, have a night-rate price for two-rate meters, fixed,
-  percentage and one-off bonuses, a waste water base price and months without advance payment.
+- Contracts can change prices from a date on, have prices for up to six time-of-use registers,
+  fixed, percentage and one-off bonuses, a waste water base price and months without advance
+  payment.
+- Price units: the meter unit is converted to the unit of the price (kWh via the energy factor, then
+  MWh, MJ or therm; m³ to gallons or ccf). "Per meter unit" bills the meter value directly, e.g. gas
+  per m³ or Smc.
+- Tiered prices: the tier limits per year or month are spread evenly over the days, so every day
+  is billed on its own; above the last tier the unit price applies. Tiers apply to single-rate
+  consumption and cannot change within a contract (enter a new contract instead).
+- Standing charge and power charge (price per kW × contracted kW) are billed per day, per month or
+  per n months, spread over the days; a recurring credit (e.g. the Dutch energy tax reduction) is
+  spread over the year.
+- Waste water is billed on the water volume times a share (e.g. 95 %), as a fixed amount per year,
+  or not at all when it is included in the water price.
+- Net metering: a feed-in contract can credit exported kWh at the unit price of the electricity
+  contract in force instead of a fixed rate. Surpluses beyond consumption are not valued separately.
+- Not modelled: dynamic (hourly) prices and levies outside the unit and standing charge (e.g. an
+  electricity tax on the total); include these in the prices.
 - Submeters can either have their own contracts (e.g. a separate heat pump tariff) or use the unit
   price of the parent meter's contracts without base price. In the second case their costs are
   already part of the parent's costs.

@@ -2,6 +2,7 @@ import { apiUrl } from "../lib/base";
 import { t, tMsg } from "../i18n";
 import type {
   ContractIn,
+  CountriesOut,
   CsvCommitOut,
   CsvPreviewOut,
   HAEntity,
@@ -152,6 +153,8 @@ function query(params: Record<string, string | undefined | null>): string {
 }
 
 export const api = {
+  // country profiles (static per version)
+  countries: () => get<CountriesOut>("/countries"),
   // properties
   properties: () => get<PropertyOut[]>("/properties"),
   property: (id: number) => get<PropertyOut>(`/properties/${id}`),
@@ -253,7 +256,7 @@ export const api = {
   readingPlan: (propertyId: number) => get<ReadingPlan>(`/properties/${propertyId}/reading-plan`),
   /** calendar file of the reading dates; "de" texts in German, else English */
   readingPlanIcsUrl: (propertyId: number, lang: string) =>
-    apiUrl(`/properties/${propertyId}/reading-plan.ics?lang=${lang === "de" ? "de" : "en"}`),
+    apiUrl(`/properties/${propertyId}/reading-plan.ics?lang=${encodeURIComponent(lang)}`),
 
   // household setup & weather
   setup: (propertyId: number) => get<PropertySetupOut>(`/properties/${propertyId}/setup`),

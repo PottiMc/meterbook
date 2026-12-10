@@ -125,9 +125,9 @@ several heat pumps one after another, each day uses the meter kind of the one ac
 - Gas heating, gas hot water, gas cooking → gas meter.
 - Household and pool → water on the water meter (the household value includes hot water). A garden
   meter is deducted from waste water but not modelled.
-- **Two-rate meters (day and night register):** both registers see the whole house, only split by
-  time of day. The model is calibrated once on day + night; each register gets its measured share
-  per calendar month (night storage heating and HP tariffs charge more at night in winter). Fitted
+- **Multi-rate meters (e.g. day and night register, up to six registers):** all registers see the
+  whole house, only split by time of use. The model is calibrated once on the sum of all registers;
+  each register gets its measured share per calendar month (night storage heating and HP tariffs charge more at night in winter). Fitted
   separately, each register would learn the whole house with meaningless factors (in the synthetic
   night-storage test the night register learnt "household 0.20, heating 0.83").
 

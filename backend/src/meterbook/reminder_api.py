@@ -60,7 +60,8 @@ def reading_plan_calendar(property_id: int, lang: str = "de", session: Session =
     today = date.today()
     plan = [s for s in reminders.schedules(session, property_id, today)
             if not s.automatic and (s.interval_days > 0 or s.dates)]
-    body = reminder_calendar.build(plan, lang, today, settings.reminder_time(session), prop.title)
+    body = reminder_calendar.build(plan, lang, today, settings.reminder_time(session), prop.title,
+                                  country=prop.country)
     return Response(body, media_type="text/calendar; charset=utf-8", headers={
         "Content-Disposition": 'attachment; filename="meterbook-reading-dates.ics"',
         "Cache-Control": "no-store",

@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 
 from .. import models
 from ..domain import reminder_dates
+from .. import reminder_texts
 from ..messages import Msg, of_exception
 from . import settings
 from .client import HAClient, HAError, supervisor_token
@@ -33,30 +34,7 @@ log = logging.getLogger("meterbook.ha")
 ADDON_HOST = re.compile(r"^([a-z0-9]+)-(meterbook)$")
 TARGET = re.compile(r"^[a-z0-9_]+(\.[a-z0-9_]+)?$")
 
-TEXTS = {
-    "de": {
-        "title": "Zählerstände ablesen",
-        "title_property": "Zählerstände ablesen – {property}",
-        "intro": "Bitte ablesen:",
-        "last": "zuletzt {date}",
-        "never": "noch nie abgelesen",
-        "fixed": "Stichtag {date}",
-        "open": "Meterbook öffnen",
-        "test_title": "Meterbook: Test der Erinnerung",
-        "test_none": "Die Erinnerung kommt hier an. Zurzeit ist kein Zähler fällig.",
-    },
-    "en": {
-        "title": "Time to read your meters",
-        "title_property": "Time to read your meters – {property}",
-        "intro": "Please read:",
-        "last": "last {date}",
-        "never": "never read",
-        "fixed": "reading day {date}",
-        "open": "Open Meterbook",
-        "test_title": "Meterbook: reminder test",
-        "test_none": "The reminder arrives here. No meter is due at the moment.",
-    },
-}
+TEXTS = reminder_texts.NOTIFICATION
 
 
 @dataclass(frozen=True)
@@ -150,25 +128,26 @@ def due_meters(session: Session, property_id: int, today: date) -> list[MeterSch
 
 
 def language(client: HAClient) -> str:
-    """German or English, after Home Assistant's language."""
+    """The reminder language after Home Assistant's language (English if Meterbook has no texts for it)."""
     try:
-        lang = str(client.config().get("language") or "de")
+        lang = str(client.config().get("language") or "en")
     except HAError:
-        return "de"
-    return "de" if lang.lower().startswith("de") else "en"
+        return "en"
+    return reminder_texts.language(lang)
 
 
-def _date(day: date, lang: str) -> str:
-    return day.strftime("%d.%m.%Y") if lang == "de" else day.isoformat()
+def _date(day: date, lang: str, country: str | None = None) -> str:
+    return reminder_texts.fmt_date(day, lang, country)
 
 
-def compose(due: list[DueMeter], lang: str, property_title: str | None = None) -> tuple[str, str]:
-    texts = TEXTS[lang]
+def compose(due: list[DueMeter], lang: str, property_title: str | None = None,
+            country: str | None = None) -> tuple[str, str]:
+    texts = TEXTS[reminder_texts.language(lang)]
     title = texts["title_property"].format(property=property_title) if property_title else texts["title"]
     items = []
     for d in due:
-        notes = [texts["fixed"].format(date=_date(d.due_since, lang))] if d.reason == "date" and d.due_since else []
-        notes.append(texts["last"].format(date=_date(d.last_reading.date(), lang)) if d.last_reading else texts["never"])
+        notes = [texts["fixed"].format(date=_date(d.due_since, lang, country))] if d.reason == "date" and d.due_since else []
+        notes.append(texts["last"].format(date=_date(d.last_reading.date(), lang, country)) if d.last_reading else texts["never"])
         items.append(f"{d.name} ({', '.join(notes)})")
     return title, f"{texts['intro']} {', '.join(items)}"
 
@@ -291,7 +270,7 @@ def run(session: Session, client: HAClient, props: list[models.Property], now_lo
             if not new and (repeat == 0 or (today - sent).days < repeat):
                 continue
         lang = lang or language(client)
-        title, text = compose(due, lang, prop.title if several else None)
+        title, text = compose(due, lang, prop.title if several else None, prop.country)
         channel, errors = send(client, target, tag(prop.id), title, text, link(session), lang)
         results.append(ReminderResult(prop.id, ids, channel, errors))
         # also after a failure: the next attempt follows tomorrow, not every few minutes
@@ -308,7 +287,7 @@ def send_test(session: Session, client: HAClient, prop: models.Property, today: 
     due = due_meters(session, prop.id, today)
     lang = language(client)
     if due:
-        title, text = compose(due, lang, prop.title)
+        title, text = compose(due, lang, prop.title, prop.country)
         title = f"{TEXTS[lang]['test_title']} · {title}"
     else:
         title, text = TEXTS[lang]["test_title"], TEXTS[lang]["test_none"]

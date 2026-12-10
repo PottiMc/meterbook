@@ -2,11 +2,12 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useMeters, usePropertyMutations } from "../api/hooks";
 import type { PropertyOut } from "../api/types";
+import { CountryCurrencyFields } from "../components/CountryCurrencyFields";
 import { Icon, KindBadge } from "../components/Icon";
 import { Badge, ConfirmButton, EmptyState, ErrorBox, Loading, SectionHeader } from "../components/ui";
 import { describeFormula, isRatioFormula } from "../lib/formula";
 import { kindInfo, meterLook } from "../lib/kinds";
-import { currencyOptions, fromForm, OBJECT_TYPES, objectTypeLabel, toForm, type PropertyForm } from "../lib/propertyForm";
+import { fromForm, OBJECT_TYPES, objectTypeLabel, toForm, type PropertyForm } from "../lib/propertyForm";
 import { useCurrentProperty } from "../lib/property";
 import { MeterCreateForm } from "./meter/MeterCreateForm";
 import { t } from "../i18n";
@@ -63,17 +64,15 @@ function PropertyFormCard({ property, onSaved }: { property?: PropertyOut; onSav
             <span>{t("property.household_size")}</span>
             <input inputMode="numeric" value={f.household_size} onChange={(e) => set("household_size", e.target.value)} />
           </label>
-          <label className="field">
-            <span>{t("property.currency")}</span>
-            <select value={f.currency} onChange={(e) => set("currency", e.target.value)}>
-              {currencyOptions(f.currency).map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
-            <small className="hint">{t("property.currency_hint")}</small>
-          </label>
+          <CountryCurrencyFields
+            country={f.country}
+            currency={f.currency}
+            currencyHint={t("property.currency_hint")}
+            onChange={(patch) => {
+              setSaved(false);
+              setF((prev) => ({ ...prev, ...patch }));
+            }}
+          />
         </div>
       </section>
 
@@ -91,11 +90,6 @@ function PropertyFormCard({ property, onSaved }: { property?: PropertyOut; onSav
           <label className="field">
             <span>{t("property.locality")}</span>
             <input autoComplete="address-level2" value={f.locality} onChange={(e) => set("locality", e.target.value)} />
-          </label>
-          <label className="field">
-            <span>{t("property.country")}</span>
-            <input value={f.country} maxLength={2} onChange={(e) => set("country", e.target.value)} placeholder="DE" />
-            <small className="hint">{t("property.country_hint")}</small>
           </label>
         </div>
         <p className="hint form-note">{t("property.local_note")}</p>

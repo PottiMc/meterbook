@@ -1,6 +1,7 @@
 import { useId, type KeyboardEvent } from "react";
 import { MONTHS_LONG, MONTHS_SHORT } from "../lib/kinds";
 import { fmtNumber } from "../lib/format";
+import { toTempDisplay } from "../lib/temperature";
 import { axisText, barPath, HatchDef, niceScale, tempScale, useWidth } from "./charts";
 import { t } from "../i18n";
 
@@ -141,8 +142,11 @@ export function MonthCompareChart({ year, cur, prev, color, unit, selected, onSe
   );
 }
 
-/** Thin temperature line over the bars with its own °C axis on the right. */
-function TempOverlay({ temps, values, x, top, base, right }: { temps: { t: number | null; est: boolean }[]; values: number[]; x: (i: number) => number; top: number; base: number; right: number }) {
+/** Thin temperature line over the bars with its own temperature axis on the right. */
+function TempOverlay({ temps: tempsC, values: valuesC, x, top, base, right }: { temps: { t: number | null; est: boolean }[]; values: number[]; x: (i: number) => number; top: number; base: number; right: number }) {
+  // drawn in the property's unit (°C or °F)
+  const temps = tempsC.map((p) => ({ ...p, t: p.t === null ? null : toTempDisplay(p.t) }));
+  const values = valuesC.map(toTempDisplay);
   const { min, max, step } = tempScale(values);
   const y = (v: number) => base - ((v - min) / (max - min)) * (base - top);
   const ticks: number[] = [];

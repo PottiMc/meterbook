@@ -1,0 +1,19 @@
+{
+  "title": "Controlelijst",
+  "subtitle": "Opvallende waarden bevestigen of verwerpen",
+  "explain": "Bij het ophalen uit Home Assistant controleert Meterbook elke waarde: daalt de meterstand of is het verbruik per dag ongewoon hoog, dan komt de waarde hier terecht.",
+  "explain_strong": "Zulke waarden tellen in geen enkele analyse mee totdat je ze bevestigt.",
+  "no_property": "Nog geen object aangemaakt.",
+  "empty.title": "Alles gecontroleerd",
+  "empty.text": "Er wacht op dit moment geen waarde op je bevestiging. Nieuwe opvallende waarden verschijnen hier automatisch.",
+  "waiting": "{n, plural, one {# waarde wacht} other {# waarden wachten}} op je beslissing",
+  "enter_number": "Voer een getal in.",
+  "new_value": "Nieuwe waarde",
+  "before": "Daarvoor",
+  "no_valid_reading": "geen geldige meterstand",
+  "corrected_value": "Gecorrigeerde meterstand ({unit})",
+  "save_accept": "Opslaan & overnemen",
+  "reject": "Verwerpen",
+  "correct": "Corrigeren",
+  "accept": "Overnemen"
+}

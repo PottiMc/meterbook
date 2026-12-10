@@ -34,7 +34,8 @@ class FakeHA:
             return httpx.Response(401)
         path = unquote(request.url.path)
         if path == "/api/config":
-            return httpx.Response(200, json={"version": "2026.11.1", "time_zone": "Europe/Berlin", "location_name": "Test"})
+            return httpx.Response(200, json={"version": "2026.11.1", "time_zone": "Europe/Berlin", "location_name": "Test",
+                                                 "language": "de"})
         if path == "/api/states" and request.method == "GET":
             return httpx.Response(200, json=list(self.states.values()))
         if path.startswith("/api/states/"):

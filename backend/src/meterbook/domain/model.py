@@ -30,9 +30,20 @@ class Tariff(StrEnum):
 
 
 class Register(StrEnum):
+    """Time-of-use register of a meter. ``ht`` is rate 1, ``nt`` rate 2, ``r3`` … ``r6`` further rates
+    (France Tempo, Italy F1–F3, Spain P1–P3); the country names them (HT/NT, HP/HC, F1 …)."""
+
     SINGLE = "single"
-    HT = "ht"  # high tariff (day) register of a two-rate meter
-    NT = "nt"  # low tariff (night) register: billed with the contract's NT price
+    HT = "ht"  # rate 1: high tariff (day) register of a two-rate meter
+    NT = "nt"  # rate 2: low tariff (night) register, billed with the contract's NT price
+    R3 = "r3"
+    R4 = "r4"
+    R5 = "r5"
+    R6 = "r6"
+
+
+TIME_OF_USE = (Register.HT, Register.NT, Register.R3, Register.R4, Register.R5, Register.R6)
+EXTRA_REGISTERS = ("r3", "r4", "r5", "r6")  # rates with a price in Contract.register_prices
 
 
 class Direction(StrEnum):
@@ -55,6 +66,19 @@ class PriceCap:
     contingent: float  # energy units per cap period that get the reduced price
     start: date
     end: date  # inclusive
+
+
+@dataclass(frozen=True)
+class PriceTier:
+    """Block of a tiered price: consumption up to ``up_to`` price units per tier period costs ``price_ct``.
+
+    Consumption above the last tier is billed at the contract's unit price. The limits are spread
+    evenly over the days of the period (a yearly 30 m³ block is 30/365 m³ a day), so a day's cost
+    does not depend on the days before it.
+    """
+
+    up_to: float
+    price_ct: float
 
 
 AdvanceStream = Literal["water", "waste_water"]
@@ -86,6 +110,9 @@ class PriceChange:
     advance_amount: float | None = None  # per payment from the first due date on valid_from
     tax_rate: float | None = None  # VAT for unit and base price (e.g. reduced rate in 2020)
     waste_water_advance_amount: float | None = None  # per waste water payment from valid_from on
+    power_price: float | None = None  # per kW and base price period
+    credit_yearly: float | None = None  # recurring credit per year, gross
+    register_prices: tuple[tuple[str, float], ...] | None = None  # rates 3–6 that change (others unchanged)
 
 
 @dataclass(frozen=True)
@@ -127,6 +154,20 @@ class Contract:
     waste_water_advance_first_due: date | None = None
     price_cap: PriceCap | None = None
     price_changes: tuple[PriceChange, ...] = ()
+    # unit the unit price refers to; None: the kind's usual one (kWh for energy, the meter unit for
+    # water). "meter" bills the meter unit itself (gas per m³ or Smc), others convert (therm, kgal …)
+    price_unit: str | None = None
+    base_price_per_day: bool = False  # base and power price are per day (United Kingdom, Spain)
+    power_kw: float | None = None  # contracted or billed power (kW or kVA)
+    power_price: float = 0.0  # per kW and base price period (per day with base_price_per_day)
+    credit_yearly: float = 0.0  # recurring credit per year, gross (Netherlands: energy tax reduction)
+    waste_water_share: float = 1.0  # share of the water volume billed as waste water (England: 0.95)
+    price_tiers: tuple[PriceTier, ...] = ()  # lower blocks; above the last one the unit price applies
+    tier_period: str = "year"  # year | month: the period the tier limits refer to
+    register_prices: tuple[tuple[str, float], ...] = ()  # unit prices of rates 3–6 ("r3", …)
+    feed_in_mode: str = "tariff"  # feed-in: tariff (own payout) | net_metering (electricity price)
+    # net metering: the electricity contracts whose unit price a feed-in kWh is credited at
+    net_metering_contracts: tuple[Contract, ...] = ()
 
     def covers(self, day: date) -> bool:
         if self.start is not None and day < self.start:
@@ -151,19 +192,61 @@ class Contract:
         rate = self._effective(day, "tax_rate", self.tax_rate)
         return self.tax_rate if rate is None else rate
 
+    def register_price(self, day: date | None, register: str) -> float | None:
+        """Net or gross (as entered) unit price of rate 3–6 on a day, ``None`` if it has none."""
+        value = dict(self.register_prices).get(register)
+        if day is not None:
+            for change in sorted(self.price_changes, key=lambda c: c.valid_from):
+                if change.valid_from <= day and change.register_prices:
+                    value = dict(change.register_prices).get(register, value)
+        return value
+
     def unit_price_on(self, day: date | None = None, register: Register = Register.SINGLE) -> float:
-        """Gross unit price in cent on a day (NT price for the NT register if set)."""
+        """Gross unit price in cent on a day (the rate's price for registers 2–6 if set).
+
+        A net-metered feed-in contract credits the unit price of the electricity contract in force.
+        """
+        if self.feed_in_mode == "net_metering" and self.net_metering_contracts:
+            source = in_force(day or date.today(), list(self.net_metering_contracts))
+            return source.unit_price_on(day) if source is not None else 0.0
         price = self._effective(day, "unit_price_ct", self.unit_price_ct) or 0.0
         if register == Register.NT:
             nt = self._effective(day, "unit_price_nt_ct", self.unit_price_nt_ct)
             if nt is not None:
                 price = nt
+        elif register in EXTRA_REGISTERS:
+            own = self.register_price(day, register)
+            if own is not None:
+                price = own
         return self._gross(price, self.unit_price_gross, self.tax_rate_on(day))
 
-    def base_price_yearly_on(self, day: date | None = None) -> float:
-        months = self.base_price_period_months or 12
+    def tier_prices_on(self, day: date | None = None) -> list[tuple[float, float]]:
+        """(limit per tier period, gross price in cent) of the tiers, lowest limit first."""
+        tax = self.tax_rate_on(day)
+        return [(t.up_to, self._gross(t.price_ct, self.unit_price_gross, tax))
+                for t in sorted(self.price_tiers, key=lambda t: t.up_to)]
+
+    def _fixed_gross(self, day: date | None) -> float:
+        """Base price plus power price per base price period (per day or per period months), gross."""
         base = self._effective(day, "base_price", self.base_price) or 0.0
-        return self._gross(base, self.base_price_gross, self.tax_rate_on(day)) * 12 / months
+        power = (self._effective(day, "power_price", self.power_price) or 0.0) * (self.power_kw or 0.0)
+        return self._gross(base + power, self.base_price_gross, self.tax_rate_on(day))
+
+    def base_price_daily_on(self, day: date, year_days: int) -> float:
+        """Gross base and power price of one day."""
+        if self.base_price_per_day:
+            return self._fixed_gross(day)
+        return self.base_price_yearly_on(day) / year_days
+
+    def base_price_yearly_on(self, day: date | None = None) -> float:
+        """Gross base and power price per year (a daily price times 365)."""
+        if self.base_price_per_day:
+            return self._fixed_gross(day) * 365
+        months = self.base_price_period_months or 12
+        return self._fixed_gross(day) * 12 / months
+
+    def credit_yearly_on(self, day: date | None = None) -> float:
+        return self._effective(day, "credit_yearly", self.credit_yearly) or 0.0
 
     @property
     def unit_price_gross_ct(self) -> float:
@@ -206,6 +289,23 @@ class Contract:
     @property
     def waste_water_gross_ct(self) -> float:
         return self.waste_water_price_on(None)
+
+
+def in_force(day: date, contracts: list[Contract]) -> Contract | None:
+    """Contract in force on a day.
+
+    On overlapping boundary days the later contract wins. After the end of the
+    newest contract it keeps running (contracts renew until a successor is
+    entered). Before the first contract there is none.
+    """
+    covering = [c for c in contracts if c.covers(day)]
+    if covering:
+        return max(covering, key=lambda c: c.start or date.min)
+    ended = [c for c in contracts if c.end is not None and c.end < day]
+    if not ended:
+        return None
+    newest = max(contracts, key=lambda c: c.start or date.min)
+    return newest if newest.end is not None and newest.end < day else None
 
 
 @dataclass

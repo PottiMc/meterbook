@@ -31,7 +31,6 @@
   "postal_code": "Postnr",
   "locality": "Ort",
   "country": "Land",
-  "country_hint": "Landskod, t.ex. DE, AT, CH",
   "local_note": "Uppgifterna stannar lokalt i din Meterbook-databas.",
 
   "meters.empty": "Inga mätare än. Lägg till den första nedan.",
@@ -72,5 +71,12 @@
   "exceptions.add": "Lägg till undantagsperiod",
   "error.name_missing": "Ange ett namn på bostaden.",
   "error.living_area": "Boyta: ange ett positivt tal.",
-  "error.persons": "Personer i hushållet: ett heltal mellan 1 och 99."
+  "error.persons": "Personer i hushållet: ett heltal mellan 1 och 99.",
+
+  "country_none": "Välj",
+  "country_group_adapted": "Med landsprofil",
+  "country_group_other": "Övriga länder",
+  "country_hint_none": "Landet bestämmer skattesatser, enheter, avtalsfält samt tal- och datumformat.",
+  "country_hint_profile": "Skattesatser, enheter och avtalsfält anpassas till detta land.",
+  "country_hint_generic": "Det finns ännu ingen profil för detta land: avtal börjar utan förval och alla fält förblir synliga."
 }

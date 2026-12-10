@@ -8,7 +8,8 @@ import { TemperatureChart } from "../../components/TemperatureChart";
 import { ErrorBox, Loading, SectionHeader } from "../../components/ui";
 import { currentLocale, t, tField } from "../../i18n";
 import { fmtDate, fmtInput, fmtMonthYear, fmtNumber, parseDecimal, todayISO } from "../../lib/format";
-import { fmtTemp, weatherService } from "../../lib/setup";
+import { fmtDelta, fmtTemp, weatherService } from "../../lib/setup";
+import { fmtTempDiff } from "../../lib/temperature";
 import { OptionCards } from "./form";
 
 const numStr = (v: number | null | undefined) => fmtInput(v, 6);
@@ -218,7 +219,7 @@ export function WeatherCard({ propertyId, data }: { propertyId: number; data: Pr
           <Icon name="thermometer" size={16} />
           <span>
             {t("household.weather.ha_diff", {
-              diff: `${haDiff > 0 ? "+" : "−"}${fmtNumber(Math.abs(haDiff), 1)}`,
+              diff: fmtDelta(haDiff),
               dir: haDiff > 0 ? "warmer" : "colder",
               service: service.key,
             })}
@@ -365,7 +366,7 @@ export function TemperatureCard({ propertyId, data }: { propertyId: number; data
             <span className="muted small">{t("household.temp.normal", { value: fmtTemp(p.t_normal) })}</span>
             {diff !== null && p.kind !== "normal" && Math.abs(diff) >= 0.1 && (
               <span className={`trend-chip tone-${diff > 0 ? "warn" : "info"}`}>
-                {t("household.temp.diff", { diff: fmtNumber(Math.abs(diff), 1), dir: diff > 0 ? "warmer" : "colder" })}
+                {t("household.temp.diff", { diff: fmtTempDiff(Math.abs(diff)), dir: diff > 0 ? "warmer" : "colder" })}
               </span>
             )}
           </div>

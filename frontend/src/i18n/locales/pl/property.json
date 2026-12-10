@@ -31,7 +31,6 @@
   "postal_code": "Kod pocztowy",
   "locality": "Miejscowość",
   "country": "Kraj",
-  "country_hint": "Kod kraju, np. PL, DE, AT",
   "local_note": "Dane pozostają lokalnie w twojej bazie Meterbook.",
 
   "meters.empty": "Brak liczników. Dodaj pierwszy poniżej.",
@@ -72,5 +71,12 @@
   "exceptions.add": "Dodaj okres wyjątkowy",
   "error.name_missing": "Podaj nazwę nieruchomości.",
   "error.living_area": "Powierzchnia mieszkalna: podaj liczbę dodatnią.",
-  "error.persons": "Osoby w gospodarstwie: liczba całkowita od 1 do 99."
+  "error.persons": "Osoby w gospodarstwie: liczba całkowita od 1 do 99.",
+
+  "country_none": "Wybierz",
+  "country_group_adapted": "Z profilem kraju",
+  "country_group_other": "Pozostałe kraje",
+  "country_hint_none": "Kraj określa stawki podatku, jednostki, pola umów oraz format liczb i dat.",
+  "country_hint_profile": "Stawki podatku, jednostki i pola umów dopasowują się do tego kraju.",
+  "country_hint_generic": "Dla tego kraju nie ma jeszcze profilu: umowy zaczynają się bez wartości domyślnych, wszystkie pola pozostają widoczne."
 }

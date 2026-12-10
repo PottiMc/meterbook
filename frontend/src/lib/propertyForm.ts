@@ -2,6 +2,7 @@
 
 import type { PropertyIn, PropertyOut } from "../api/types";
 import { currentLang, currentLocale, t, type TKey } from "../i18n";
+import { suggestCountry } from "./countries";
 import { fmtNumber, parseDecimal } from "./format";
 
 /** Object types as they are stored. Only the display is translated, see `objectTypeLabel`. */
@@ -25,7 +26,7 @@ const OBJECT_TYPE_ALIASES: Record<string, string> = {
   APARTMENT: "apartment",
   FLAT: "apartment",
 };
-export const CURRENCIES = ["EUR", "CHF", "GBP", "USD", "DKK", "PLN", "CZK", "SEK", "NOK"];
+export const CURRENCIES = ["EUR", "CHF", "GBP", "USD", "CAD", "AUD", "DKK", "PLN", "CZK", "SEK", "NOK"];
 
 /** Currency choices with their name in the active language ("CHF – Swiss Franc"); keeps an unlisted `current`. */
 export function currencyOptions(current?: string): { code: string; label: string }[] {
@@ -47,9 +48,12 @@ export function currencyOptions(current?: string): { code: string; label: string
   });
 }
 
-/** Currency suggested for a new property: the one of the UI language's country, else the euro. */
+/** Currency suggested for a new property before a country is chosen: the UI language's, else the euro. */
 const LANG_CURRENCY: Partial<Record<string, string>> = { da: "DKK", sv: "SEK", nb: "NOK", pl: "PLN" };
-export const defaultCurrency = (): string => LANG_CURRENCY[currentLang()] ?? "EUR";
+const COUNTRY_CURRENCY: Partial<Record<string, string>> = {
+  CH: "CHF", LI: "CHF", GB: "GBP", US: "USD", CA: "CAD", AU: "AUD", DK: "DKK", PL: "PLN", CZ: "CZK", SE: "SEK", NO: "NOK",
+};
+export const defaultCurrency = (): string => COUNTRY_CURRENCY[suggestCountry()] ?? LANG_CURRENCY[currentLang()] ?? "EUR";
 
 export type PropertyForm = Record<
   "title" | "object_type" | "living_area" | "household_size" | "street" | "postal_code" | "locality" | "country" | "currency",
@@ -65,7 +69,8 @@ export function toForm(p: PropertyOut | undefined): PropertyForm {
     street: p?.street ?? "",
     postal_code: p?.postal_code ?? "",
     locality: p?.locality ?? "",
-    country: p?.country ?? "DE",
+    // a new property starts with the browser's country; an existing one keeps what it has
+    country: p ? (p.country ?? "") : suggestCountry(),
     currency: p?.currency ?? defaultCurrency(),
   };
 }

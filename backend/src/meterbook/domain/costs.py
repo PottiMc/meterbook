@@ -6,7 +6,8 @@ import calendar
 from dataclasses import dataclass
 from datetime import date, timedelta
 
-from .model import Contract, Register
+from .model import Contract, Register, in_force
+from .units import billing_factor
 
 
 @dataclass
@@ -34,20 +35,8 @@ def days_in_year(year: int) -> int:
 
 
 def contract_on(day: date, contracts: list[Contract]) -> Contract | None:
-    """Contract in force on a day.
-
-    On overlapping boundary days the later contract wins. After the end of the
-    newest contract it keeps running (contracts renew until a successor is
-    entered). Before the first contract there is none.
-    """
-    covering = [c for c in contracts if c.covers(day)]
-    if covering:
-        return max(covering, key=lambda c: c.start or date.min)
-    ended = [c for c in contracts if c.end is not None and c.end < day]
-    if not ended:
-        return None
-    newest = max(contracts, key=lambda c: c.start or date.min)
-    return newest if newest.end is not None and newest.end < day else None
+    """Contract in force on a day (see :func:`meterbook.domain.model.in_force`)."""
+    return in_force(day, contracts)
 
 
 def _cap_period_days(contract: Contract) -> int:
@@ -60,6 +49,32 @@ def _in_first_year(contract: Contract, day: date) -> bool:
     return contract.start is not None and contract.start <= day < contract.start + timedelta(days=365)
 
 
+def _tier_period_days(contract: Contract, day: date) -> int:
+    if contract.tier_period == "month":
+        return calendar.monthrange(day.year, day.month)[1]
+    return days_in_year(day.year)
+
+
+def _energy_cost(contract: Contract, day: date, units: float, price: float, offset: float = 0.0) -> float:
+    """Cost of ``units`` at the unit price ``price`` (currency per unit) or, with tiers, block by block.
+
+    ``offset``: units of the day already billed (by a price cap) that fill the lowest blocks first.
+    """
+    if not contract.price_tiers:
+        return units * price
+    period_days = _tier_period_days(contract, day)
+    cost, lower, left = 0.0, offset, units
+    for limit, tier_price in contract.tier_prices_on(day):
+        room = max(0.0, limit / period_days - lower)
+        take = min(left, room)
+        cost += take * tier_price / 100
+        left -= take
+        lower = max(lower, limit / period_days)
+        if left <= 0:
+            return cost
+    return cost + left * price
+
+
 def day_cost(
     day: date,
     consumption: float,
@@ -68,36 +83,50 @@ def day_cost(
     energy_only: bool = False,
     register: Register = Register.SINGLE,
     waste_water_volume: float | None = None,
+    meter_unit: str | None = None,
 ) -> DayCost:
     """Costs of one day.
 
     ``energy_only`` is used for submeters billed through their parent meter: only
     the unit price counts (base price, meter costs, bonus and the price cap
     contingent belong to the parent meter). ``waste_water_volume`` overrides the
-    volume for the waste water price (main meter minus garden meters).
+    volume for the waste water price (main meter minus garden meters). The meter's
+    unit and energy factor give the price units of the consumption (kWh of gas, 1,000
+    gallons of water …).
     """
     cost = DayCost()
     if contract is None:
         return cost
-    energy_units = consumption * energy_factor
+    factor = billing_factor(contract.kind.value, meter_unit, energy_factor, contract.price_unit)
+    energy_units = consumption * factor
     price = contract.unit_price_on(day, register) / 100
+    tiered = bool(contract.price_tiers) and register in (Register.SINGLE, Register.HT) \
+        and contract.feed_in_mode != "net_metering"
     if energy_only:
-        cost.energy = energy_units * price
+        cost.energy = _energy_cost(contract, day, energy_units, price) if tiered else energy_units * price
         return cost
     cap = contract.price_cap
-    if cap and cap.start <= day <= cap.end and cap.reduced_price_ct / 100 < price:
+    if cap and cap.start <= day <= cap.end and (tiered or cap.reduced_price_ct / 100 < price):
         daily_contingent = cap.contingent / _cap_period_days(contract)
         capped = min(energy_units, daily_contingent)
-        cost.energy = capped * cap.reduced_price_ct / 100 + (energy_units - capped) * price
+        rest = energy_units - capped
+        cost.energy = capped * cap.reduced_price_ct / 100 + (
+            _energy_cost(contract, day, rest, price, capped) if tiered else rest * price)
     else:
-        cost.energy = energy_units * price
+        cost.energy = _energy_cost(contract, day, energy_units, price) if tiered else energy_units * price
     year_days = days_in_year(day.year)
     volume = consumption if waste_water_volume is None else waste_water_volume
+    # waste water counts the volume (not the energy factor), converted to the price unit if one is set
+    volume_factor = billing_factor(contract.kind.value, meter_unit, 1.0, contract.price_unit)
     cost.waste_water = (
-        volume * contract.waste_water_price_on(day) / 100 + contract.waste_water_base_price_on(day) / year_days
+        volume * volume_factor * contract.waste_water_share * contract.waste_water_price_on(day) / 100
+        + contract.waste_water_base_price_on(day) / year_days
     )
-    cost.base = contract.base_price_yearly_on(day) / year_days
+    cost.base = contract.base_price_daily_on(day, year_days)
     cost.meter = contract.meter_costs_yearly / year_days
+    credit = contract.credit_yearly_on(day)
+    if credit:
+        cost.bonus -= credit / year_days
     if _in_first_year(contract, day):
         if contract.bonus_first_year:
             cost.bonus -= contract.bonus_first_year / 365
@@ -117,6 +146,7 @@ def costs_for_range(
     energy_only: bool = False,
     register: Register = Register.SINGLE,
     waste_water_daily: dict[date, float] | None = None,
+    meter_unit: str | None = None,
 ) -> DayCost:
     """Sum of day costs for the inclusive range. Base price counts every contract day."""
     total = DayCost()
@@ -125,7 +155,8 @@ def costs_for_range(
         consumption = daily.get(day, 0.0)
         volume = waste_water_daily.get(day, consumption) if waste_water_daily is not None else None
         total.add(
-            day_cost(day, consumption, contract_on(day, contracts), energy_factor, energy_only, register, volume)
+            day_cost(day, consumption, contract_on(day, contracts), energy_factor, energy_only, register, volume,
+                     meter_unit)
         )
         day += timedelta(days=1)
     return total

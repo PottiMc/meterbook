@@ -53,7 +53,8 @@ export interface PropertyOut extends PropertyIn {
 export const TARIFFS = ["own", "parent"] as const;
 export type Tariff = (typeof TARIFFS)[number];
 
-export const TARIFF_REGISTERS = ["single", "ht", "nt"] as const;
+/** time-of-use register: ht = rate 1, nt = rate 2, r3 … r6 = further rates (Tempo, F1–F3, P1–P3) */
+export const TARIFF_REGISTERS = ["single", "ht", "nt", "r3", "r4", "r5", "r6"] as const;
 export type TariffRegister = (typeof TARIFF_REGISTERS)[number];
 
 export interface MeterBase {
@@ -180,7 +181,26 @@ export interface PriceChange {
   tax_rate?: number | null;
   /** new separate waste water advance per payment (water contracts) */
   waste_water_advance_amount?: number | null;
+  /** new price per kW and base price period */
+  power_price?: number | null;
+  /** new recurring credit per year, gross */
+  credit_yearly?: number | null;
+  /** new unit prices of rates 3–6 (only the ones that change) */
+  register_prices?: Partial<Record<ExtraRegister, number>> | null;
 }
+
+export const EXTRA_REGISTERS = ["r3", "r4", "r5", "r6"] as const;
+export type ExtraRegister = (typeof EXTRA_REGISTERS)[number];
+
+/** block of a tiered price: up to `up_to` price units per tier period at `price_ct` */
+export interface PriceTier {
+  up_to: number;
+  price_ct: number;
+}
+
+/** units a contract price can refer to; "meter" = the meter's own unit (gas per m³ or Smc) */
+export const PRICE_UNITS = ["kWh", "MWh", "MJ", "therm", "meter", "m³", "l", "gal", "kgal", "ccf"] as const;
+export type PriceUnit = (typeof PRICE_UNITS)[number];
 
 export interface ContractBase {
   kind: MeterKind | string;
@@ -232,10 +252,66 @@ export interface ContractBase {
   cap_contingent: number | null;
   cap_start: ISODate | null;
   cap_end: ISODate | null;
+  /** unit of the unit price; null = the kind's usual one (kWh, the meter unit for water) */
+  price_unit: PriceUnit | string | null;
+  /** base and power price are per day */
+  base_price_per_day: boolean;
+  /** contracted or billed power (kW/kVA) */
+  power_kw: number | null;
+  /** per kW and base price period */
+  power_price: number;
+  /** recurring credit per year, gross */
+  credit_yearly: number;
+  /** share of the water volume billed as waste water (0–1) */
+  waste_water_share: number;
+  /** lower price blocks; above the last one the unit price applies */
+  price_tiers: PriceTier[];
+  tier_period: "year" | "month";
+  /** unit prices of rates 3–6 */
+  register_prices: Partial<Record<ExtraRegister, number>>;
+  /** feed-in: fixed payout or credited at the electricity price */
+  feed_in_mode: "tariff" | "net_metering";
   notes: string | null;
 }
 
+/** tax rates may be left empty on input: the backend takes the country's usual rate */
 export type ContractIn = ContractBase;
+
+/** How utilities are usually billed in a country (backend domain/countries.py). */
+export interface CountryProfile {
+  /** ISO 3166-1 alpha-2, "" for the generic profile */
+  code: string;
+  currency: string;
+  /** usual tax rates (fractions) per contract kind, plus water and waste_water */
+  tax: Record<string, number>;
+  advances: boolean;
+  waste_water_advance: boolean;
+  bonuses: boolean;
+  price_cap: boolean;
+  waste_water: "volume" | "fixed" | "included";
+  waste_water_share: number;
+  gas_price_unit: string;
+  heat_price_unit: string;
+  water_unit: string;
+  gas_unit: string;
+  water_price_unit: string | null;
+  base_price_period_months: number;
+  base_price_per_day: boolean;
+  power_price: boolean;
+  tiers: boolean;
+  credit_yearly: boolean;
+  feed_in: "tariff" | "net_metering";
+  /** names of the time-of-use rates, rate 1 first; empty = generic names */
+  registers: string[];
+  location_id: string;
+  temperature: "C" | "F";
+  cancellation: boolean;
+}
+
+export interface CountriesOut {
+  profiles: CountryProfile[];
+  generic: CountryProfile;
+}
 
 export interface ContractOut extends ContractBase {
   id: number;

@@ -125,9 +125,9 @@ mehrere Wärmepumpen nacheinander, gilt an jedem Tag die Zählerart der dann akt
 - Gasheizung, Gas-Warmwasser, Gas-Kochen → Gaszähler.
 - Haushalt und Pool → Wasser am Wasserzähler (der Haushaltswert enthält das Warmwasser). Ein
   Gartenzähler wird vom Abwasser abgezogen, aber nicht modelliert.
-- **Zweitarif (HT- und NT-Zähler):** Beide Register sehen das ganze Haus, nur nach Tageszeit
-  getrennt. Das Modell wird einmal auf HT + NT kalibriert; jedes Register bekommt seinen gemessenen
-  Anteil je Kalendermonat (Nachtspeicher und WP-Tarife laden im Winter nachts mehr). Würde jedes
+- **Mehrtarif (z. B. HT- und NT-Zähler, bis zu sechs Zählwerke):** Alle Register sehen das ganze
+  Haus, nur nach Tarifzeit getrennt. Das Modell wird einmal auf die Summe aller Register kalibriert;
+  jedes Register bekommt seinen gemessenen Anteil je Kalendermonat (Nachtspeicher und WP-Tarife laden im Winter nachts mehr). Würde jedes
   Register allein kalibriert, lernte es das ganze Haus mit unsinnigen Faktoren (im synthetischen
   Test mit Nachtspeicherheizung NT: „Haushalt 0,20, Heizung 0,83“).
 

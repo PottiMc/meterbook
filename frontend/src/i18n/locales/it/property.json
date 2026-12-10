@@ -31,7 +31,6 @@
   "postal_code": "CAP",
   "locality": "Località",
   "country": "Paese",
-  "country_hint": "Codice paese, es. DE, AT, CH",
   "local_note": "I dati restano in locale nel tuo database Meterbook.",
 
   "meters.empty": "Ancora nessun contatore. Aggiungi il primo qui sotto.",
@@ -72,5 +71,12 @@
   "exceptions.add": "Aggiungi periodo anomalo",
   "error.name_missing": "Inserisci un nome per l'immobile.",
   "error.living_area": "Superficie abitabile: inserisci un numero positivo.",
-  "error.persons": "Persone in casa: numero intero tra 1 e 99."
+  "error.persons": "Persone in casa: numero intero tra 1 e 99.",
+
+  "country_none": "Scegli",
+  "country_group_adapted": "Con profilo paese",
+  "country_group_other": "Altri paesi",
+  "country_hint_none": "Il paese determina aliquote IVA, unità, campi del contratto e il formato di numeri e date.",
+  "country_hint_profile": "Aliquote IVA, unità e campi del contratto si adattano a questo paese.",
+  "country_hint_generic": "Per questo paese non esiste ancora un profilo: i contratti partono senza valori predefiniti e tutti i campi restano visibili."
 }

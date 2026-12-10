@@ -3,6 +3,7 @@ import type { WeatherPoint } from "../api/types";
 import { t } from "../i18n";
 import { fmtMonthYear } from "../lib/format";
 import { MONTHS_SHORT } from "../lib/kinds";
+import { toTempDisplay } from "../lib/temperature";
 import { tempScale, useWidth } from "./charts";
 
 const H = 200;
@@ -15,7 +16,7 @@ const estimated = (p: WeatherPoint | undefined) => !!p && p.kind !== "measured";
  * against the long-term normal (grey dashed). Tap/hover/arrow keys select a month.
  */
 export function TemperatureChart({
-  points,
+  points: pointsC,
   year,
   selected,
   onSelect,
@@ -26,6 +27,9 @@ export function TemperatureChart({
   onSelect: (i: number) => void;
 }) {
   const [ref, width] = useWidth<HTMLDivElement>();
+  // drawn in the property's unit (°C or °F)
+  const conv = (v: number | null | undefined) => (v === null || v === undefined ? v : toTempDisplay(v));
+  const points = pointsC.map((p) => (p ? { ...p, t_mean: conv(p.t_mean) ?? null, t_normal: conv(p.t_normal) ?? null } : p));
   const values = points.flatMap((p) => [p?.t_mean, p?.t_normal]).filter((v): v is number => v !== null && v !== undefined);
   const { min, max, step } = tempScale(values);
   const plotW = Math.max(120, width - PAD.left - PAD.right);

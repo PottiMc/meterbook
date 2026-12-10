@@ -5,14 +5,15 @@ import { Link } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { api } from "../../api/client";
 import { useHaConnection, useHaMutations, useHaSettings, useInvalidateMeterData, useMeters, useSetup, useSetupMutations } from "../../api/hooks";
-import type { MeterIn, MeterKind, MeterOut, PropertyOut, PropertySetupOut } from "../../api/types";
+import type { CountryProfile, MeterIn, MeterKind, MeterOut, PropertyOut, PropertySetupOut } from "../../api/types";
+import { useCountryProfile } from "../../lib/countries";
 import { HaSensorPicker } from "../../components/HaSensorPicker";
 import { Icon, KindBadge } from "../../components/Icon";
 import { PropertyHaCard } from "../../components/PropertyHaCard";
 import { ErrorBox, Loading, Switch } from "../../components/ui";
 import { fmtInput, fmtNumber, fromLocalInput, nowLocalInput, parseDecimal, todayISO } from "../../lib/format";
 import { isHeatPump, summaries } from "../../lib/household";
-import { defaultDirection, kindInfo, meterLook } from "../../lib/kinds";
+import { defaultDirection, defaultEnergyFactor, defaultUnitFor, kindInfo, meterLook } from "../../lib/kinds";
 import { useCurrentProperty } from "../../lib/property";
 import { objectTypeLabel } from "../../lib/propertyForm";
 import { t, type TKey } from "../../i18n";
@@ -32,14 +33,15 @@ const METER_CHOICES: { kind: MeterKind; hint: TKey }[] = [
   { kind: "oil", hint: "setup.meters.hint.oil" },
 ];
 
-function meterBody(kind: string, extra: Partial<MeterIn> = {}): MeterIn {
+function meterBody(kind: string, profile: CountryProfile, extra: Partial<MeterIn> = {}): MeterIn {
   const info = kindInfo(kind);
+  const unit = defaultUnitFor(kind, profile);
   return {
     kind,
     name: info.defaultName,
-    unit: info.defaultUnit,
+    unit,
     direction: defaultDirection(kind),
-    energy_factor: 1,
+    energy_factor: defaultEnergyFactor(kind, unit),
     share: 1,
     successor_id: null,
     retired: false,
@@ -88,6 +90,8 @@ export function MetersStep(props: StepProps) {
 
 function MetersForm({ propertyId, next, back, meters, setup }: StepProps & { meters: MeterOut[]; setup: PropertySetupOut | undefined }) {
   const invalidate = useInvalidateMeterData();
+  const { properties } = useCurrentProperty();
+  const { profile } = useCountryProfile(properties.find((p) => p.id === propertyId)?.country);
   const active = meters.filter((m) => !m.retired && !m.formula);
   const existing = (kind: string) => active.filter((m) => m.kind === kind);
   const [picked, setPicked] = useState<Set<string>>(() => new Set([...suggested(setup)].filter((k) => existing(k).length === 0)));
@@ -113,7 +117,7 @@ function MetersForm({ propertyId, next, back, meters, setup }: StepProps & { met
           const main = [...existing("electricity"), ...created.filter((m) => m.kind === "electricity")].find((m) => m.parent_id === null);
           if (main) extra = { parent_id: main.id, tariff: "parent" };
         }
-        const m = await api.createMeter(propertyId!, meterBody(kind, extra));
+        const m = await api.createMeter(propertyId!, meterBody(kind, profile, extra));
         created.push(m);
         const value = values[kind]?.trim() ? parseDecimal(values[kind]!) : null;
         if (value !== null) await api.createReading(m.id, { at: fromLocalInput(nowLocalInput()), value });

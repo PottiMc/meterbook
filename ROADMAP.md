@@ -24,6 +24,11 @@ open items can still change. Ideas and requests are welcome as issues.
   (export and restore), long-term statistics for the Home Assistant energy dashboard, add-on
   repository with prebuilt images (amd64, aarch64), automatic backups with integrity check, web app
   (PWA), OpenAPI description.
+- **Country profiles:** country of a property with defaults for tax rates, units, number and date
+  formats and °C/°F; contract fields shown per country; up to six time-of-use rates, tiered prices,
+  power charge, standing charge per day, price units (MWh, therm, MJ, per m³, gallons, ccf), waste
+  water share or fixed amount, recurring credit, net metering; reminders in all languages; Dutch
+  interface.
 
 ## Planned
 
@@ -38,7 +43,9 @@ open items can still change. Ideas and requests are welcome as issues.
 
 ### Tariffs and costs
 
-- Tiered unit prices and separate price components (e.g. grid fees).
+- Separate price components (e.g. grid fees) and levies on the total (e.g. an electricity tax).
+- Tiered prices that change within a contract; tiers for time-of-use rates.
+- Net metering with a separate rate for yearly surpluses.
 - PV self-consumption covering part of the heat pump: optional cost share by grid consumption
   instead of the full tariff.
 

@@ -3,6 +3,7 @@ import type { Validity } from "../../api/types";
 import { Icon } from "../../components/Icon";
 import { t } from "../../i18n";
 import { fmtInput, fmtNumber, parseDecimal } from "../../lib/format";
+import { fromTempDisplay, tempUnit, toTempDisplay } from "../../lib/temperature";
 import type { Choice, Errors } from "../../lib/household";
 
 /* ---------- form context: errors by path, fields report text they cannot parse ---------- */
@@ -83,7 +84,14 @@ export function OptionCards({
 
 /* ---------- number field (locale decimal mark, keeps what the user types) ---------- */
 
-const show = (v: number | null | undefined, scale: number) => (v === null || v === undefined ? "" : fmtInput(Math.round(v * scale * 1e6) / 1e6, 6));
+const show = (v: number | null | undefined, scale: number, temperature = false) =>
+  v === null || v === undefined ? "" : fmtInput(Math.round((temperature ? toTempDisplay(v) : v) * scale * 1e6) / 1e6, 6);
+
+/** A °C placeholder ("20") in the display unit. */
+const tempPlaceholder = (p: string) => {
+  const v = parseDecimal(p);
+  return v === null ? p : fmtNumber(Math.round(toTempDisplay(v)), 0);
+};
 
 export function NumField({
   label,
@@ -97,6 +105,7 @@ export function NumField({
   integer = false,
   scale = 1,
   wide = false,
+  temperature = false,
 }: {
   label: ReactNode;
   value: number | null | undefined;
@@ -111,16 +120,18 @@ export function NumField({
   /** shown = stored × scale (e.g. 100 for percent) */
   scale?: number;
   wide?: boolean;
+  /** a temperature stored in °C, shown and typed in the property's unit (°C or °F) */
+  temperature?: boolean;
 }) {
   const id = useId();
-  const [text, setText] = useState(() => show(value, scale));
+  const [text, setText] = useState(() => show(value, scale, temperature));
   const [local, setLocal] = useState<string | null>(null);
   // follow outside changes (discard, presets) unless the text already means that value
   useEffect(() => {
     const parsed = text.trim() ? parseDecimal(text) : null;
-    const current = parsed === null ? null : parsed / scale;
+    const current = parsed === null ? null : temperature ? fromTempDisplay(parsed / scale) : parsed / scale;
     const same = current === null ? value === null || value === undefined : value !== null && value !== undefined && Math.abs(current - value) < 1e-9;
-    if (!same && local === null) setText(show(value, scale));
+    if (!same && local === null) setText(show(value, scale, temperature));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, scale]);
   const error = useFieldError(path, local);
@@ -136,7 +147,7 @@ export function NumField({
     if (v === null) return setLocal(t("household.form.enter_number"));
     if (integer && !Number.isInteger(v)) return setLocal(t("household.form.enter_integer"));
     setLocal(null);
-    onChange(v / scale);
+    onChange(temperature ? fromTempDisplay(v / scale) : v / scale);
   };
 
   return (
@@ -147,14 +158,14 @@ export function NumField({
           id={id}
           inputMode={integer ? "numeric" : "decimal"}
           value={text}
-          placeholder={placeholder}
+          placeholder={temperature && placeholder ? tempPlaceholder(placeholder) : placeholder}
           onChange={(e) => change(e.target.value)}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-err` : hint ? `${id}-hint` : undefined}
           data-path={path}
           autoComplete="off"
         />
-        {unit && <span className="unit" aria-hidden="true">{unit}</span>}
+        {(temperature || unit) && <span className="unit" aria-hidden="true">{temperature ? tempUnit() : unit}</span>}
       </div>
       {error ? (
         <span className="field-error" id={`${id}-err`}>

@@ -25,6 +25,11 @@ der offenen Punkte kann sich noch ändern. Ideen und Wünsche gern als Issue.
   Sicherung als JSON (Export und Wiederherstellung), Langzeitstatistik für das Energie-Dashboard von
   Home Assistant, Add-on-Repository mit fertigen Images (amd64, aarch64), automatische
   Datensicherung mit Integritätsprüfung, Web-App (PWA), OpenAPI-Beschreibung.
+- **Länderprofile:** Land des Objekts mit Vorgaben für Steuersätze, Einheiten, Zahlen- und
+  Datumsformat sowie °C/°F; Vertragsfelder je Land; bis zu sechs Zeittarife, Staffelpreise,
+  Leistungspreis, Grundpreis pro Tag, Preiseinheiten (MWh, Therm, MJ, je m³, Gallonen, ccf),
+  Abwasseranteil oder fester Abwasserbetrag, wiederkehrende Gutschrift, Saldierung; Erinnerungen in
+  allen Sprachen; niederländische Oberfläche.
 
 ## Geplant
 
@@ -39,7 +44,10 @@ der offenen Punkte kann sich noch ändern. Ideen und Wünsche gern als Issue.
 
 ### Tarife und Kosten
 
-- Gestaffelte Arbeitspreise und getrennte Preisbestandteile (z. B. Netzentgelt).
+- Getrennte Preisbestandteile (z. B. Netzentgelt) und Abgaben auf den Gesamtbetrag (z. B. eine
+  Stromsteuer).
+- Staffelpreise, die sich innerhalb eines Vertrags ändern; Staffeln für Zeittarife.
+- Saldierung mit eigenem Preis für Jahresüberschüsse.
 - PV-Eigenstrom deckt einen Teil der Wärmepumpe: wahlweise Kosten anteilig nach Netzbezug statt
   zum vollen Tarif.
 

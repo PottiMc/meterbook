@@ -154,5 +154,8 @@
 
   "ha.reminder_target_invalid": "“{target}” er ingen notify-tjeneste (f.eks. notify.mobile_app_telefon)",
   "ha.reminder_link_invalid": "Linket skal starte med /, http:// eller https://",
-  "ha.statistics_import_failed": "Statistikken {statistic} kunne ikke skrives: {error}"
+  "ha.statistics_import_failed": "Statistikken {statistic} kunne ikke skrives: {error}",
+
+  "contract.tiers_same_limit": "To pristrin har samme grænse",
+  "property.country_invalid": "Landet skal være en kode på to bogstaver (ISO 3166)"
 }

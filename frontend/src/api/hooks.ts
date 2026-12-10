@@ -19,6 +19,7 @@ import type {
 } from "./types";
 
 export const keys = {
+  countries: ["countries"] as const,
   properties: ["properties"] as const,
   meters: (propertyId: number) => ["meters", propertyId] as const,
   meter: (id: number) => ["meter", id] as const,
@@ -449,3 +450,7 @@ export function useHaConnectionMutations(propertyId: number) {
     test: useMutation({ mutationFn: () => api.haTest(propertyId) }),
   };
 }
+
+/** Country profiles: usual tax rates, units and contract fields per country. They only change with a new version. */
+export const useCountries = () =>
+  useQuery({ queryKey: keys.countries, queryFn: api.countries, staleTime: Infinity, gcTime: Infinity });

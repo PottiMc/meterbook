@@ -10,6 +10,8 @@ import { fmtDate, fmtInput, parseDecimal } from "../../lib/format";
 import { analyzeFormula, normalizeFormula } from "../../lib/formula";
 import { DIRECTION_LABELS, isWater, kindInfo } from "../../lib/kinds";
 import { safeUrl } from "../../lib/url";
+import { locationIdLabel, rateOfRegister, useCountryProfile } from "../../lib/countries";
+import { useCurrentProperty } from "../../lib/property";
 import {
   FormulaEditor,
   GardenCheck,
@@ -36,6 +38,8 @@ export function SettingsTab({ meter }: { meter: MeterOut }) {
   const { data: meters } = useMeters(meter.property_id);
   const { data: contracts } = useContracts(meter.property_id);
   const { update, remove } = useMeterMutations();
+  const { properties } = useCurrentProperty();
+  const { profile } = useCountryProfile(properties.find((p) => p.id === meter.property_id)?.country);
   const [model] = useForecastModels([meter.id]);
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -195,7 +199,7 @@ export function SettingsTab({ meter }: { meter: MeterOut }) {
                 <input value={f.meter_number} onChange={(e) => set("meter_number", e.target.value)} />
               </label>
               <label className="field">
-                <span>{t("meter.settings.market_location")}</span>
+                <span>{locationIdLabel(profile)}</span>
                 <input value={f.market_location_id} onChange={(e) => set("market_location_id", e.target.value)} />
               </label>
             </>
@@ -233,7 +237,7 @@ export function SettingsTab({ meter }: { meter: MeterOut }) {
           <label className="field">
             <span>{t("meter.settings.energy_factor")}</span>
             <input inputMode="decimal" value={f.energy_factor} onChange={(e) => set("energy_factor", e.target.value)} />
-            <small className="hint">{t("meter.settings.energy_factor_hint")}</small>
+            <small className="hint">{f.kind === "gas" ? t("meter.settings.energy_factor_hint_gas") : t("meter.settings.energy_factor_hint")}</small>
           </label>
           <label className="field">
             <span>{t("meter.settings.share")}</span>
@@ -398,9 +402,9 @@ export function SettingsTab({ meter }: { meter: MeterOut }) {
       {!f.virtual && (hasRegisterChoice(f.kind) || f.tariff_register !== "single") && (
         <section className="card pad form-section">
           <SectionHeader icon="clock" title={t("meter.settings.two_rate")} />
-          <RegisterChoice name="register" value={f.tariff_register} onChange={(v) => set("tariff_register", v)} />
+          <RegisterChoice name="register" value={f.tariff_register} onChange={(v) => set("tariff_register", v)} profile={profile} />
           <RegisterHint />
-          {f.tariff_register === "nt" && !(parent && f.tariff === "parent") && (
+          {rateOfRegister(f.tariff_register) >= 2 && !(parent && f.tariff === "parent") && (
             <p className="note note-warn">
               <Icon name="warning" size={16} />
               <span>{t("meter.settings.nt_tip")}</span>

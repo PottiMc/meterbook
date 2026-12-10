@@ -6,7 +6,9 @@ import { Icon } from "../../components/Icon";
 import { ErrorBox } from "../../components/ui";
 import { t } from "../../i18n";
 import { analyzeFormula, normalizeFormula } from "../../lib/formula";
-import { defaultDirection, DIRECTION_LABELS, isWater, kindInfo } from "../../lib/kinds";
+import { defaultDirection, defaultEnergyFactor, defaultUnitFor, DIRECTION_LABELS, isWater, kindInfo } from "../../lib/kinds";
+import { useCountryProfile } from "../../lib/countries";
+import { useCurrentProperty } from "../../lib/property";
 import {
   FormulaEditor,
   GardenCheck,
@@ -21,6 +23,8 @@ import {
 export function MeterCreateForm({ propertyId }: { propertyId: number }) {
   const { data: meters } = useMeters(propertyId);
   const { create } = useMeterMutations();
+  const { properties } = useCurrentProperty();
+  const { profile } = useCountryProfile(properties.find((p) => p.id === propertyId)?.country);
   const [virtual, setVirtual] = useState(false);
   const [formula, setFormula] = useState("");
   const [kind, setKind] = useState<string>("electricity");
@@ -47,7 +51,8 @@ export function MeterCreateForm({ propertyId }: { propertyId: number }) {
     const next = kindInfo(k);
     // only replace values the user hasn't customised
     if (!name.trim() || name === old.defaultName) setName(next.defaultName);
-    if (!unit.trim() || unit === old.defaultUnit) setUnit(next.defaultUnit);
+    const oldUnit = defaultUnitFor(kind, profile);
+    if (!unit.trim() || unit === oldUnit || unit === old.defaultUnit) setUnit(defaultUnitFor(k, profile));
     if (direction === defaultDirection(kind)) setDirection(defaultDirection(k));
     // "Sonstiges" is often something without a price (km, mm, °C)
     if (k === "other") setCosts(false);
@@ -78,7 +83,7 @@ export function MeterCreateForm({ propertyId }: { propertyId: number }) {
       name: name.trim(),
       unit: unit.trim(),
       direction: virtual ? "rising" : direction,
-      energy_factor: 1,
+      energy_factor: virtual ? 1 : defaultEnergyFactor(kind, unit.trim()),
       share: 1,
       successor_id: null,
       retired: false,
@@ -203,7 +208,7 @@ export function MeterCreateForm({ propertyId }: { propertyId: number }) {
       {!virtual && hasRegisterChoice(kind) && (
         <details className="subsection collapsible-inline" open={register !== "single"}>
           <summary>{t("meter.create.two_rate")}</summary>
-          <RegisterChoice name="new-register" value={register} onChange={setRegister} />
+          <RegisterChoice name="new-register" value={register} onChange={setRegister} profile={profile} />
           <RegisterHint />
         </details>
       )}

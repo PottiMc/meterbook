@@ -154,5 +154,8 @@
 
   "ha.reminder_target_invalid": "„{target}“ ist kein notify-Dienst (z. B. notify.mobile_app_handy)",
   "ha.reminder_link_invalid": "Der Link muss mit /, http:// oder https:// beginnen",
-  "ha.statistics_import_failed": "Statistik {statistic} konnte nicht geschrieben werden: {error}"
+  "ha.statistics_import_failed": "Statistik {statistic} konnte nicht geschrieben werden: {error}",
+
+  "contract.tiers_same_limit": "Zwei Preisstufen haben dieselbe Grenze",
+  "property.country_invalid": "Das Land muss ein zweistelliger Code sein (ISO 3166)"
 }

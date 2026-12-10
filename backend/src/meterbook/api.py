@@ -24,7 +24,9 @@ from .db import data_dir
 from .domain.costs import DayCost
 from .domain.formula import FormulaError
 from .domain.formula import parse as parse_formula
-from .domain.model import Direction, MeterKind
+from .domain import countries
+from .domain.model import EXTRA_REGISTERS, Direction, MeterKind, Register
+from .domain.units import PRICE_UNITS
 from .domain import reminder_dates
 from .domain.periods import Period
 from .domain.service import Bucket, MeterStatistics
@@ -168,6 +170,25 @@ def _get(session: Session, model, obj_id: int):
 # --- properties -----------------------------------------------------------
 
 
+@router.get("/countries")
+def list_countries():
+    """Country profiles: usual tax rates, price units and contract fields per country (see domain/countries.py)."""
+    data = countries.all_profiles()
+    return {"profiles": data.profiles, "generic": data.generic}
+
+
+def _country(value: str | None) -> str | None:
+    code = (value or "").strip().upper()
+    if not code:
+        return None
+    if code == "UK":
+        code = "GB"
+    if not re.fullmatch(r"[A-Z]{2}", code):
+        raise HTTPException(422, Msg("property.country_invalid", "The country must be a two-letter code (ISO 3166)",
+                                     value=value))
+    return code
+
+
 @router.get("/properties", response_model=list[PropertyOut])
 def list_properties(session: Session = Depends(get_session)):
     return session.scalars(select(models.Property).order_by(models.Property.id)).all()
@@ -175,7 +196,9 @@ def list_properties(session: Session = Depends(get_session)):
 
 @router.post("/properties", response_model=PropertyOut, status_code=201)
 def create_property(body: PropertyIn, session: Session = Depends(get_session)):
-    prop = models.Property(source="manual", **body.model_dump())
+    data = body.model_dump()
+    data["country"] = _country(data.get("country"))
+    prop = models.Property(source="manual", **data)
     session.add(prop)
     session.commit()
     return prop
@@ -189,7 +212,9 @@ def get_property(property_id: int, session: Session = Depends(get_session)):
 @router.put("/properties/{property_id}", response_model=PropertyOut)
 def update_property(property_id: int, body: PropertyIn, session: Session = Depends(get_session)):
     prop = _get(session, models.Property, property_id)
-    for key, value in body.model_dump().items():
+    data = body.model_dump()
+    data["country"] = _country(data.get("country"))
+    for key, value in data.items():
         setattr(prop, key, value)
     session.commit()
     return prop
@@ -456,7 +481,7 @@ def _check_links(session: Session, property_id: int, meter_id: int | None, data:
     if data.get("direction") is not None and data["direction"] not in DIRECTIONS:
         raise _invalid_choice("direction", data["direction"], DIRECTIONS)
     for key, allowed in (("tariff", ("own", "parent")), ("temperature_dependent", ("auto", "yes", "no")),
-                         ("tariff_register", ("single", "ht", "nt"))):
+                         ("tariff_register", tuple(r.value for r in Register))):
         if data.get(key) not in (None, *allowed):
             raise _invalid_choice(key, data[key], allowed)
     if data.get("room_id") is not None:
@@ -852,7 +877,8 @@ def _check_contract(body: ContractIn) -> None:
                                          f"Price change from {c.valid_from:%Y-%m-%d} is not within the "
                                          "contract", date=c.valid_from))
         values = (c.unit_price_ct, c.unit_price_nt_ct, c.base_price, c.waste_water_price_ct,
-                  c.waste_water_base_price, c.advance_amount, c.tax_rate, c.waste_water_advance_amount)
+                  c.waste_water_base_price, c.advance_amount, c.tax_rate, c.waste_water_advance_amount,
+                  c.power_price, c.credit_yearly, *(c.register_prices or {}).values())
         if any(v is not None and not math.isfinite(v) for v in values):
             raise HTTPException(422, Msg("contract.price_change_invalid_number",
                                          f"Price change from {c.valid_from:%Y-%m-%d}: invalid number",
@@ -864,14 +890,42 @@ def _check_contract(body: ContractIn) -> None:
     if any(m < 1 or m > 12 for m in body.advance_skip_months or []):
         raise HTTPException(422, Msg("contract.skip_months_range",
                                      "Months without an advance payment must be between 1 and 12"))
+    if body.price_unit not in (None, "", *PRICE_UNITS):
+        raise _invalid_choice("price_unit", body.price_unit, PRICE_UNITS)
+    if body.tier_period not in ("year", "month"):
+        raise _invalid_choice("tier_period", body.tier_period, ("year", "month"))
+    if body.feed_in_mode not in ("tariff", "net_metering"):
+        raise _invalid_choice("feed_in_mode", body.feed_in_mode, ("tariff", "net_metering"))
+    for registers in [body.register_prices, *(c.register_prices or {} for c in body.price_changes)]:
+        for key in registers:
+            if key not in EXTRA_REGISTERS:
+                raise _invalid_choice("register_prices", key, EXTRA_REGISTERS)
+    limits = [t.up_to for t in body.price_tiers]
+    if len(limits) != len(set(limits)):
+        raise HTTPException(422, Msg("contract.tiers_same_limit", "Two price tiers have the same limit"))
+
+
+def _contract_data(body: ContractIn, country: str | None) -> tuple[dict, list[dict]]:
+    """Column values of a contract body; empty tax rates get the country's usual rate."""
+    data = body.model_dump()
+    changes = data.pop("price_changes")
+    if data.get("tax_rate") is None:
+        data["tax_rate"] = countries.tax_rate(country, body.kind)
+    if data.get("waste_water_tax_rate") is None:
+        data["waste_water_tax_rate"] = countries.tax_rate(country, body.kind, waste_water=True)
+    data["price_unit"] = data.get("price_unit") or None
+    data["price_tiers"] = sorted(data["price_tiers"], key=lambda t: t["up_to"]) or None
+    data["register_prices"] = data["register_prices"] or None
+    for c in changes:
+        c["register_prices"] = c.get("register_prices") or None
+    return data, changes
 
 
 @router.post("/properties/{property_id}/contracts", response_model=ContractOut, status_code=201)
 def create_contract(property_id: int, body: ContractIn, session: Session = Depends(get_session)):
-    _get(session, models.Property, property_id)
+    prop = _get(session, models.Property, property_id)
     _check_contract(body)
-    data = body.model_dump()
-    changes = data.pop("price_changes")
+    data, changes = _contract_data(body, prop.country)
     contract = models.Contract(property_id=property_id, **data)
     contract.price_changes = [models.ContractPriceChange(**c) for c in changes]
     session.add(contract)
@@ -888,8 +942,7 @@ def get_contract(contract_id: int, session: Session = Depends(get_session)):
 def update_contract(contract_id: int, body: ContractIn, session: Session = Depends(get_session)):
     contract = _get(session, models.Contract, contract_id)
     _check_contract(body)
-    data = body.model_dump()
-    changes = data.pop("price_changes")
+    data, changes = _contract_data(body, contract.property.country)
     for key, value in data.items():
         setattr(contract, key, value)
     contract.price_changes = [models.ContractPriceChange(**c) for c in changes]

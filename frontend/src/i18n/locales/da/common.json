@@ -86,5 +86,13 @@
   "not_found.to_overview": "Til oversigten",
   "not_found.to_contracts": "Til aftalerne",
   "example": "fx {example}",
-  "quoted": "»{text}«"
+  "quoted": "»{text}«",
+
+  "rate.1": "Tarif 1 (højlast)",
+  "rate.2": "Tarif 2 (lavlast)",
+  "rate.3": "Tarif 3",
+  "rate.4": "Tarif 4",
+  "rate.5": "Tarif 5",
+  "rate.6": "Tarif 6",
+  "unit_kgal": "1.000 gal"
 }

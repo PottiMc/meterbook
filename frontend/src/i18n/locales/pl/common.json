@@ -86,5 +86,13 @@
   "not_found.to_overview": "Do przeglądu",
   "not_found.to_contracts": "Do umów",
   "example": "np. {example}",
-  "quoted": "„{text}”"
+  "quoted": "„{text}”",
+
+  "rate.1": "Strefa 1 (szczytowa)",
+  "rate.2": "Strefa 2 (pozaszczytowa)",
+  "rate.3": "Strefa 3",
+  "rate.4": "Strefa 4",
+  "rate.5": "Strefa 5",
+  "rate.6": "Strefa 6",
+  "unit_kgal": "1000 gal"
 }

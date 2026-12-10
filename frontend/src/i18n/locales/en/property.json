@@ -31,7 +31,6 @@
   "postal_code": "Postcode",
   "locality": "Town/city",
   "country": "Country",
-  "country_hint": "Country code, e.g. DE, AT, CH",
   "local_note": "This information stays local in your Meterbook database.",
 
   "meters.empty": "No meters yet. Add the first one below.",
@@ -72,5 +71,12 @@
   "exceptions.add": "Add exception period",
   "error.name_missing": "Please enter a name for the property.",
   "error.living_area": "Living area: please enter a positive number.",
-  "error.persons": "People in the household: a whole number between 1 and 99."
+  "error.persons": "People in the household: a whole number between 1 and 99.",
+
+  "country_none": "Please choose",
+  "country_group_adapted": "With a country profile",
+  "country_group_other": "Other countries",
+  "country_hint_none": "The country sets tax rates, units, contract fields and the number and date format.",
+  "country_hint_profile": "Tax rates, units and contract fields adapt to this country.",
+  "country_hint_generic": "There is no profile for this country yet: contracts start without defaults and all fields stay visible."
 }

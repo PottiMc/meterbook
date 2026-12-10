@@ -31,7 +31,6 @@
   "postal_code": "Código postal",
   "locality": "Localidade",
   "country": "País",
-  "country_hint": "Código do país, p. ex. DE, AT, CH",
   "local_note": "Estes dados ficam guardados localmente na sua base de dados do Meterbook.",
 
   "meters.empty": "Ainda sem contadores. Crie o primeiro abaixo.",
@@ -72,5 +71,12 @@
   "exceptions.add": "Adicionar período de exceção",
   "error.name_missing": "Indica um nome para o imóvel.",
   "error.living_area": "Área habitável: indica um número positivo.",
-  "error.persons": "Pessoas no agregado: número inteiro entre 1 e 99."
+  "error.persons": "Pessoas no agregado: número inteiro entre 1 e 99.",
+
+  "country_none": "Escolha",
+  "country_group_adapted": "Com perfil de país",
+  "country_group_other": "Outros países",
+  "country_hint_none": "O país define as taxas de imposto, as unidades, os campos do contrato e o formato de números e datas.",
+  "country_hint_profile": "As taxas de imposto, as unidades e os campos do contrato adaptam-se a este país.",
+  "country_hint_generic": "Ainda não há perfil para este país: os contratos começam sem predefinições e todos os campos ficam visíveis."
 }

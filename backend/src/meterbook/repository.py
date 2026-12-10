@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import dataclasses
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
@@ -87,11 +89,39 @@ def to_domain_contract(row: models.Contract) -> dm.Contract:
             dm.PriceChange(
                 p.valid_from, p.unit_price_ct, p.unit_price_nt_ct, p.base_price,
                 p.waste_water_price_ct, p.waste_water_base_price, p.advance_amount, p.tax_rate,
-                p.waste_water_advance_amount,
+                p.waste_water_advance_amount, p.power_price, p.credit_yearly,
+                _register_prices(p.register_prices) if p.register_prices else None,
             )
             for p in row.price_changes
         ),
+        price_unit=row.price_unit or None,
+        base_price_per_day=bool(row.base_price_per_day),
+        power_kw=row.power_kw,
+        power_price=row.power_price or 0.0,
+        credit_yearly=row.credit_yearly or 0.0,
+        waste_water_share=1.0 if row.waste_water_share is None else row.waste_water_share,
+        price_tiers=tuple(
+            dm.PriceTier(float(t["up_to"]), float(t["price_ct"]))
+            for t in (row.price_tiers or []) if t.get("up_to") is not None and t.get("price_ct") is not None
+        ),
+        tier_period=row.tier_period or "year",
+        register_prices=_register_prices(row.register_prices),
+        feed_in_mode=row.feed_in_mode or "tariff",
     )
+
+
+def _register_prices(raw: dict | None) -> tuple[tuple[str, float], ...]:
+    return tuple(sorted((k, float(v)) for k, v in (raw or {}).items() if k in dm.EXTRA_REGISTERS and v is not None))
+
+
+def with_net_metering(contracts: list[dm.Contract]) -> list[dm.Contract]:
+    """Give net-metered feed-in contracts the electricity contracts whose price they credit."""
+    electricity = tuple(c for c in contracts if c.kind == dm.MeterKind.ELECTRICITY)
+    return [
+        dataclasses.replace(c, net_metering_contracts=electricity)
+        if c.kind == dm.MeterKind.ELECTRICITY_FEED_IN and c.feed_in_mode == "net_metering" else c
+        for c in contracts
+    ]
 
 
 def load_property_domain(session: Session, property_id: int) -> tuple[list[dm.Meter], list[dm.Contract]]:
@@ -115,7 +145,8 @@ def load_property_domain(session: Session, property_id: int) -> tuple[list[dm.Me
         .where(models.Contract.property_id == property_id)
         .options(selectinload(models.Contract.price_changes))
     ).all()
-    return [to_domain_meter(m, readings=readings[m.id]) for m in meters], [to_domain_contract(c) for c in contracts]
+    return ([to_domain_meter(m, readings=readings[m.id]) for m in meters],
+            with_net_metering([to_domain_contract(c) for c in contracts]))
 
 
 def save_import(session: Session, result: ImportResult, source: str = "ehwplus") -> models.Property:

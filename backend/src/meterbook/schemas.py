@@ -44,7 +44,7 @@ class PropertyIn(BaseModel):
     street: str | None = None
     postal_code: str | None = None
     locality: str | None = None
-    country: str | None = "DE"
+    country: str | None = Field(None, description="ISO 3166-1 alpha-2; decides the usual tax rates and fields")
     currency: str = "EUR"
 
     @field_validator("object_type")
@@ -231,6 +231,17 @@ class PriceChangeIO(BaseModel):
     advance_amount: float | None = Field(None, description="New advance per payment, same schedule")
     tax_rate: float | None = Field(None, description="VAT for unit and base price as fraction, 0.05 = 5 %")
     waste_water_advance_amount: float | None = Field(None, description="New waste water advance per payment")
+    power_price: float | None = Field(None, description="New price per kW and base price period")
+    credit_yearly: float | None = Field(None, description="New recurring credit per year, gross")
+    register_prices: dict[str, float] | None = Field(
+        None, description="New unit prices of rates 3–6 (r3 … r6) in cent; rates left out stay unchanged")
+
+
+class PriceTierIO(BaseModel):
+    model_config = FINITE
+
+    up_to: float = Field(gt=0, description="Upper limit of the block in price units per tier period")
+    price_ct: float = Field(description="Price in cent per price unit inside the block")
 
 
 class ContractBase(BaseModel):
@@ -256,7 +267,7 @@ class ContractBase(BaseModel):
     bonus_once: float = 0.0
     bonus_once_date: date | None = Field(None, description="Date of the one-off bonus (default: contract start)")
     tax_rate: float = Field(0.19, description="Fraction, 0.19 = 19 %")
-    waste_water_price_ct: float = Field(0.0, description="Cent per m³")
+    waste_water_price_ct: float = Field(0.0, description="Cent per price unit of water (m³ unless price_unit)")
     waste_water_gross: bool = True
     waste_water_tax_rate: float = 0.0
     waste_water_base_price: float = Field(0.0, description="Gross per year")
@@ -275,11 +286,40 @@ class ContractBase(BaseModel):
     cap_contingent: float | None = Field(None, description="Energy units per cap period at the reduced price")
     cap_start: date | None = None
     cap_end: date | None = None
+    price_unit: str | None = Field(
+        None, description="Unit of the unit price: empty = kWh for energy, the meter unit for water; "
+                          "meter (per meter unit, e.g. gas per m³), kWh, MWh, MJ, therm, m³, l, gal, kgal, ccf")
+    base_price_per_day: bool = Field(False, description="Base and power price are per day")
+    power_kw: float | None = Field(None, ge=0, description="Contracted or billed power (kW/kVA)")
+    power_price: float = Field(0.0, description="Price per kW and base price period")
+    credit_yearly: float = Field(0.0, description="Recurring credit per year, gross")
+    waste_water_share: float = Field(1.0, ge=0, le=1, description="Share of the water volume billed as waste water")
+    price_tiers: list[PriceTierIO] = Field(
+        default_factory=list, description="Tiered prices: lower blocks; above the last one the unit price applies")
+    tier_period: str = Field("year", description="year | month: period of the tier limits")
+    register_prices: dict[str, float] = Field(
+        default_factory=dict, description="Unit prices of rates 3–6 (r3 … r6) in cent")
+    feed_in_mode: str = Field("tariff", description="Feed-in: tariff | net_metering (credited at the electricity price)")
     notes: str | None = None
+
+    # stored as NULL in older rows
+    @field_validator("price_tiers", mode="before")
+    @classmethod
+    def _tiers_none(cls, value: Any) -> Any:
+        return [] if value is None else value
+
+    @field_validator("register_prices", mode="before")
+    @classmethod
+    def _registers_none(cls, value: Any) -> Any:
+        return {} if value is None else value
 
 
 class ContractIn(ContractBase):
     model_config = FINITE
+
+    # empty: the usual rate of the property's country (see domain/countries.py)
+    tax_rate: float | None = Field(None, description="Fraction, 0.19 = 19 %; empty = the country's usual rate")
+    waste_water_tax_rate: float | None = Field(None, description="Fraction; empty = the country's usual rate")
 
 
 class ContractOut(ContractBase, ORM):
