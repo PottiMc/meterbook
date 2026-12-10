@@ -100,6 +100,10 @@ Meterbook sichert seine Datenbank zusätzlich selbst (täglich, vor Updates und 
 Updates erscheinen in Home Assistant wie bei jedem anderen Add-on; Meterbook sichert seine Datenbank,
 bevor eine neue Version sie ändert.
 
+**Beta-Kanal:** Testversionen laufen als eigenes Add-on „Meterbook Beta“ neben dem stabilen, mit
+eigenen Daten und Sensoren. Repository: `https://github.com/PottiMc/meterbook#beta`. Details:
+[docs/release-channels.de.md](docs/release-channels.de.md).
+
 **Lokales Add-on** (um Änderungen aus den Quellen auszuprobieren): `python scripts/build_addon.py`
 erzeugt `build/addon/meterbook`; diesen Ordner in die Freigabe `addons` von Home Assistant kopieren
 (Samba- oder SSH-Add-on), dann *Add-on-Store → ⋮ → Nach Updates suchen* und „Meterbook“ bei den

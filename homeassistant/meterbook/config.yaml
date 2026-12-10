@@ -1,7 +1,7 @@
-name: Meterbook
-version: "0.6.1"
+name: Meterbook Beta
+version: "0.7.0-beta.1"
 slug: meterbook
-description: Meter readings, contracts, costs and forecasts – with a daily pull from Home Assistant
+description: Beta channel – test versions before they are released; own data, own sensors (meterbook_beta_…)
 url: https://github.com/PottiMc/meterbook
 # Prebuilt by .github/workflows/images.yml for every release tag (v<version>). scripts/build_addon.py
 # removes this line for a local add-on, which Home Assistant then builds from the sources.
@@ -10,11 +10,16 @@ arch:
   - amd64
   - aarch64
 startup: application
+# Beta channel (branch beta): marked experimental, and its sensors, statistics and notifications in
+# Home Assistant are named meterbook_beta_… so it can run next to the stable add-on.
+stage: experimental
+environment:
+  METERBOOK_INSTANCE: beta
 boot: auto
 ingress: true
 ingress_port: 8099
 panel_icon: mdi:gauge
-panel_title: Meterbook
+panel_title: Meterbook Beta
 homeassistant_api: true
 # Reached only through ingress (no ports): the app answers only the Supervisor's proxy 172.30.32.2.
 # The Supervisor restarts the add-on when the health check (database answers) fails.

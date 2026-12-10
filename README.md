@@ -95,6 +95,10 @@ database by itself (daily, before updates and imports; *More → Backups*).
 Updates appear in Home Assistant like those of any other add-on; Meterbook backs up its database
 before a new version changes it.
 
+**Beta channel:** test versions run as a separate add-on "Meterbook Beta" next to the stable one,
+with their own data and sensors. Repository: `https://github.com/PottiMc/meterbook#beta`. Details:
+[docs/release-channels.md](docs/release-channels.md).
+
 **Local add-on** (to try out changes from the sources): `python scripts/build_addon.py` creates
 `build/addon/meterbook`; copy it to the `addons` share of Home Assistant (Samba or SSH add-on),
 then *Add-on Store → ⋮ → Check for updates* and install "Meterbook" from the local add-ons. Home

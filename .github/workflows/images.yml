@@ -1,6 +1,8 @@
 # Tests on every push and pull request; for a release tag (v<version>) also the images:
 #   ghcr.io/<owner>/meterbook-amd64:<version>, …-aarch64:<version>   Home Assistant add-on
 #   ghcr.io/<owner>/meterbook:<version> and :latest                    standalone (both platforms)
+# A beta tag (v0.7.0-beta.1, from branch beta) gets the same images but never :latest; see
+# docs/release-channels.md.
 # Release: add the version to homeassistant/meterbook/CHANGELOG.md, set the same version in
 # homeassistant/meterbook/config.yaml and backend/src/meterbook/__init__.py, push, then tag:
 # git tag v0.5.0 && git push origin v0.5.0
@@ -8,7 +10,7 @@ name: Tests and images
 
 on:
   push:
-    branches: [main]
+    branches: [main, beta]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
@@ -101,6 +103,8 @@ jobs:
           IMAGE: ghcr.io/${{ steps.version.outputs.owner }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          docker buildx imagetools create \
-            -t "$IMAGE/meterbook:$VERSION" -t "$IMAGE/meterbook:latest" \
+          # a pre-release (0.7.0-beta.1) never becomes :latest
+          tags=(-t "$IMAGE/meterbook:$VERSION")
+          case "$VERSION" in *-*) ;; *) tags+=(-t "$IMAGE/meterbook:latest") ;; esac
+          docker buildx imagetools create "${tags[@]}" \
             "$IMAGE/meterbook-amd64:$VERSION" "$IMAGE/meterbook-aarch64:$VERSION"

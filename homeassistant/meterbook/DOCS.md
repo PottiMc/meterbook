@@ -5,6 +5,12 @@ It opens in the Home Assistant sidebar.
 
 German documentation: [README.de.md](https://github.com/PottiMc/meterbook/blob/main/README.de.md).
 
+## Beta channel
+
+This is the add-on of the beta channel when it is called "Meterbook Beta": a test version with its
+own data, whose sensors and statistics are named `meterbook_beta_…`. It can run next to the stable
+add-on. Details: [release channels](https://github.com/PottiMc/meterbook/blob/beta/docs/release-channels.md).
+
 ## Getting started
 
 Start the add-on and open **Meterbook** in the sidebar. A setup assistant asks for the property,

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0-beta.1
+
+Beta channel: test version for beta testers, installed next to the stable add-on.
+
+- Beta add-on "Meterbook Beta" with its own data; its sensors, statistics and notifications in Home
+  Assistant are named `meterbook_beta_…` and do not touch those of the stable add-on.
+- Fix: the add-on now shuts down cleanly when it is stopped or updated (the Supervisor no longer
+  warns that it does not handle SIGTERM).
+
 ## 0.6.1
 
 - Fix: the add-on did not start on older x86-64 CPUs and in virtual machines with a basic CPU
