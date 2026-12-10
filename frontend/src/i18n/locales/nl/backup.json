@@ -4,7 +4,7 @@
   "title": "Back-up",
   "sub": "Back-ups van de database maken, downloaden en terugzetten",
   "auto.title": "Automatische back-ups",
-  "auto.text": "Meterbook maakt dagelijks een back-up van de database, en ook vóór elke update, vóór het verwijderen van een object en vóór elke import. De back-ups staan in de gegevensmap van de add-on en horen daarmee bij elke Home Assistant-back-up.",
+  "auto.text": "Meterbook maakt dagelijks een back-up van de database, en ook vóór elke update, vóór het verwijderen van een object en vóór elke import. De back-ups staan in de gegevensmap van de app en horen daarmee bij elke Home Assistant-back-up.",
   "unavailable": "In deze installatie zijn geen back-ups mogelijk.",
   "create": "Nu back-up maken",
   "created": "Back-up “{name}” gemaakt.",
@@ -34,7 +34,7 @@
   "kind.upload": "Geüpload",
   "notice.title": "De database was beschadigd.",
   "notice.restored": "Meterbook heeft de back-up van {date} hersteld ({problem}). Het beschadigde bestand staat als “{file}” in de gegevensmap.",
-  "notice.no_backup": "Er was geen back-up, dus Meterbook is met een lege database begonnen ({problem}). Het beschadigde bestand staat als “{file}” in de gegevensmap; zet een Home Assistant-back-up van de add-on terug.",
+  "notice.no_backup": "Er was geen back-up, dus Meterbook is met een lege database begonnen ({problem}). Het beschadigde bestand staat als “{file}” in de gegevensmap; zet een Home Assistant-back-up van de app terug.",
   "notice.open": "Naar back-up",
   "notice.dismiss": "Begrepen",
 

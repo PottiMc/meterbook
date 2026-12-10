@@ -4,7 +4,7 @@
   "title": "Datensicherung",
   "sub": "Sicherungen der Datenbank erstellen, herunterladen und zurückspielen",
   "auto.title": "Automatische Sicherungen",
-  "auto.text": "Meterbook sichert die Datenbank täglich, vor jedem Update, vor dem Löschen eines Objekts und vor jedem Import. Die Sicherungen liegen im Datenordner des Add-ons und sind damit Teil jeder Home-Assistant-Sicherung.",
+  "auto.text": "Meterbook sichert die Datenbank täglich, vor jedem Update, vor dem Löschen eines Objekts und vor jedem Import. Die Sicherungen liegen im Datenordner der App und sind damit Teil jeder Home-Assistant-Sicherung.",
   "unavailable": "In dieser Installation sind keine Sicherungen möglich.",
   "create": "Jetzt sichern",
   "created": "Sicherung „{name}“ erstellt.",
@@ -34,7 +34,7 @@
   "kind.upload": "Hochgeladen",
   "notice.title": "Datenbank war beschädigt.",
   "notice.restored": "Meterbook hat den Stand der Sicherung vom {date} wiederhergestellt ({problem}). Die beschädigte Datei liegt als „{file}“ im Datenordner.",
-  "notice.no_backup": "Es gab keine Sicherung, Meterbook hat mit einer leeren Datenbank begonnen ({problem}). Die beschädigte Datei liegt als „{file}“ im Datenordner; spiele eine Home-Assistant-Sicherung des Add-ons zurück.",
+  "notice.no_backup": "Es gab keine Sicherung, Meterbook hat mit einer leeren Datenbank begonnen ({problem}). Die beschädigte Datei liegt als „{file}“ im Datenordner; spiele eine Home-Assistant-Sicherung der App zurück.",
   "notice.open": "Zur Datensicherung",
   "notice.dismiss": "Verstanden",
 

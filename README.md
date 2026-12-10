@@ -6,8 +6,8 @@ Self-hosted meter reading and utility cost tracker with first-class Home Assista
 
 Meterbook keeps your meter readings, supply contracts and advance payments in one place, works out
 consumption and costs for any period, and forecasts the rest of the year from a model of your
-household and the weather. It runs as a Home Assistant add-on or as a standalone Docker container.
-All data stays on your own machine.
+household and the weather. It runs as a Home Assistant app (formerly add-on) or as a standalone
+Docker container. All data stays on your own machine.
 
 > **Status:** early development. Stages 1 to 4 and the first part of stage 5 are done (see
 > [ROADMAP.md](ROADMAP.md)).
@@ -80,28 +80,28 @@ replaced.</sub>
 
 ## Installation
 
-### Home Assistant add-on (recommended)
+### Home Assistant app (recommended)
 
-The add-on runs inside Home Assistant, opens in the sidebar (ingress) and uses the Supervisor's
-access, so no token is needed. Only users logged in to Home Assistant get in; the add-on opens no
+The app runs inside Home Assistant, opens in the sidebar (ingress) and uses the Supervisor's
+access, so no token is needed. Only users logged in to Home Assistant get in; the app opens no
 port of its own. Its data is part of the Home Assistant backups, and Meterbook also backs up its
 database by itself (daily, before updates and imports; *More → Backups*).
 
-1. In Home Assistant open *Settings → Add-ons → Add-on Store → ⋮ → Repositories* and add
+1. In Home Assistant open *Settings → Apps → Install app → ⋮ → Repositories* and add
    `https://github.com/PottiMc/meterbook`.
 2. Install "Meterbook" (prebuilt for amd64 and aarch64, e.g. Raspberry Pi 4/5), start it and open
    it from the sidebar.
 
-Updates appear in Home Assistant like those of any other add-on; Meterbook backs up its database
-before a new version changes it.
+Updates appear in Home Assistant like those of any other app, with the changelog; Meterbook backs
+up its database before a new version changes it.
 
-**Beta channel:** test versions run as a separate add-on "Meterbook Beta" next to the stable one,
+**Beta channel:** test versions run as a separate app "Meterbook Beta" next to the stable one,
 with their own data and sensors. Repository: `https://github.com/PottiMc/meterbook#beta`. Details:
 [docs/release-channels.md](docs/release-channels.md).
 
-**Local add-on** (to try out changes from the sources): `python scripts/build_addon.py` creates
-`build/addon/meterbook`; copy it to the `addons` share of Home Assistant (Samba or SSH add-on),
-then *Add-on Store → ⋮ → Check for updates* and install "Meterbook" from the local add-ons. Home
+**Local app** (to try out changes from the sources): `python scripts/build_addon.py` creates
+`build/addon/meterbook`; copy it to the `addons` share of Home Assistant (Samba or SSH app),
+then *Install app → ⋮ → Check for updates* and install "Meterbook" from the local apps. Home
 Assistant builds it on the device, which takes a few minutes.
 
 ### Docker (standalone)
@@ -125,7 +125,7 @@ it from other devices, put a reverse proxy with authentication in front of it.
 
 ## Connecting Home Assistant
 
-As an add-on, Meterbook is connected automatically. As a standalone container, open
+As an app, Meterbook is connected automatically. As a standalone container, open
 *More → Home Assistant* and enter the URL of your Home Assistant and a long-lived access token
 (Home Assistant: your profile → *Security* → *Long-lived access tokens*). The token is stored
 write-only.
@@ -156,7 +156,7 @@ token) or none. On a meter's settings page you pick the sensor that provides its
   consumption and costs of every meter as external statistics (`meterbook:meter_<id>_consumption`,
   `…_costs`) into Home Assistant, including the whole history from the readings. They can be
   chosen in the energy dashboard, also for meters without a sensor. This needs a connection with
-  administrator rights (as an add-on it has them).
+  administrator rights (as an app it has them).
 
 ## Import
 

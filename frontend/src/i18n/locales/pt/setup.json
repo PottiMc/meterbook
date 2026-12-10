@@ -51,7 +51,7 @@
   "welcome.target_new_hint": "Por exemplo um segundo apartamento ou uma casa de férias.",
   "welcome.import": "Já tens dados da app EHW+ ou de uma folha de cálculo? <link>Importa-os primeiro</link> – o resto podes completar aqui depois.",
   "welcome.restore_title": "Já usa o Meterbook noutro lado?",
-  "welcome.restore_text": "Recupere tudo de uma cópia, p. ex. do suplemento normal para o beta: lá em <b>Mais → Cópias de segurança</b> «Descarregar JSON», depois escolha aqui o ficheiro. Contadores, leituras, contratos e agregado voltam a estar lá.",
+  "welcome.restore_text": "Recupere tudo de uma cópia, p. ex. do Meterbook para o Meterbook Beta: lá em <b>Mais → Cópias de segurança</b> «Descarregar JSON», depois escolha aqui o ficheiro. Contadores, leituras, contratos e agregado voltam a estar lá.",
   "welcome.start": "Começar",
   "property.title_edit": "O teu imóvel",
   "property.title_new": "O que estás a configurar?",

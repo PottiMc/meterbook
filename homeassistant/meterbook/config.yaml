@@ -1,28 +1,31 @@
 name: Meterbook Beta
-version: "0.7.0-beta.4"
+version: "0.7.0"
 slug: meterbook
 description: Beta channel – test versions before they are released; own data, own sensors (meterbook_beta_…)
 url: https://github.com/PottiMc/meterbook
 # Prebuilt by .github/workflows/images.yml for every release tag (v<version>). scripts/build_addon.py
-# removes this line for a local add-on, which Home Assistant then builds from the sources.
+# removes this line for a local app, which Home Assistant then builds from the sources.
 image: ghcr.io/pottimc/meterbook-{arch}
 arch:
   - amd64
   - aarch64
 startup: application
 # Beta channel (branch beta): marked experimental, and its sensors, statistics and notifications in
-# Home Assistant are named meterbook_beta_… so it can run next to the stable add-on.
+# Home Assistant are named meterbook_beta_… so it can run next to the stable app.
 stage: experimental
 environment:
   METERBOOK_INSTANCE: beta
 boot: auto
+# Seconds the Supervisor waits after SIGTERM (stop, restart, update) before it kills the app; the
+# app needs at most about 15 (meterbook/serve.py) and then ends with exit code 0.
+timeout: 30
 ingress: true
 ingress_port: 8099
 panel_icon: mdi:gauge
 panel_title: Meterbook Beta
 homeassistant_api: true
 # Reached only through ingress (no ports): the app answers only the Supervisor's proxy 172.30.32.2.
-# The Supervisor restarts the add-on when the health check (database answers) fails.
+# The Supervisor restarts the app when the health check (database answers) fails.
 watchdog: http://[HOST]:[PORT:8099]/api/health
 # Hot backup: right before it, a consistent copy of the database goes to /data/backups and the WAL
 # is folded into the database file (a plain file copy of a live SQLite database can be torn).

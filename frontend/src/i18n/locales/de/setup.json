@@ -51,7 +51,7 @@
   "welcome.target_new_hint": "Zum Beispiel eine zweite Wohnung oder ein Ferienhaus.",
   "welcome.import": "Du hast schon Daten aus der App EHW+ oder einer Tabelle? <link>Importiere sie zuerst</link> – den Rest kannst du danach hier ergänzen.",
   "welcome.restore_title": "Meterbook schon woanders genutzt?",
-  "welcome.restore_text": "Übernimm alles aus einer Sicherung, z. B. vom normalen ins Beta-Add-on: dort unter <b>Mehr → Datensicherung</b> „JSON herunterladen“, dann hier die Datei wählen. Zähler, Ablesungen, Verträge und Haushalt sind danach wieder da.",
+  "welcome.restore_text": "Übernimm alles aus einer Sicherung, z. B. von Meterbook zu Meterbook Beta: dort unter <b>Mehr → Datensicherung</b> „JSON herunterladen“, dann hier die Datei wählen. Zähler, Ablesungen, Verträge und Haushalt sind danach wieder da.",
   "welcome.start": "Los geht’s",
   "property.title_edit": "Dein Objekt",
   "property.title_new": "Was richtest du ein?",

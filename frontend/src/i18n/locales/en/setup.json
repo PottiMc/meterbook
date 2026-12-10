@@ -51,7 +51,7 @@
   "welcome.target_new_hint": "For example a second flat or a holiday home.",
   "welcome.import": "Already have data from the EHW+ app or a spreadsheet? <link>Import it first</link> – you can add the rest here afterwards.",
   "welcome.restore_title": "Used Meterbook somewhere else?",
-  "welcome.restore_text": "Take everything over from a backup, e.g. from the regular to the beta add-on: there, under <b>More → Backups</b>, choose “Download JSON”, then pick the file here. Meters, readings, contracts and household are back afterwards.",
+  "welcome.restore_text": "Take everything over from a backup, e.g. from Meterbook to Meterbook Beta: there, under <b>More → Backups</b>, choose “Download JSON”, then pick the file here. Meters, readings, contracts and household are back afterwards.",
   "welcome.start": "Let’s go",
   "property.title_edit": "Your property",
   "property.title_new": "What are you setting up?",
