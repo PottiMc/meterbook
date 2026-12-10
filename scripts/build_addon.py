@@ -1,11 +1,11 @@
-"""Assemble a self-contained Home Assistant add-on folder in build/addon/meterbook.
+"""Assemble a self-contained Home Assistant app folder in build/addon/meterbook.
 
-Home Assistant builds local add-ons with the add-on folder as Docker context, so
+Home Assistant builds local apps with the app folder as Docker context, so
 the folder must contain the sources. Copy the result to the `addons` share of
-your Home Assistant (Samba or SSH add-on): /addons/meterbook, then
-Settings → Add-ons → Add-on Store → ⋮ → Check for updates → "Meterbook" (local).
+your Home Assistant (Samba or SSH app): /addons/meterbook, then
+Settings → Apps → Install app → ⋮ → Check for updates → "Meterbook" (local).
 
-The published add-on (repository in Home Assistant's add-on store) uses prebuilt images instead;
+The published app (repository in Home Assistant's app store) uses prebuilt images instead;
 this folder is for trying out changes before a release.
 
 Usage: python scripts/build_addon.py

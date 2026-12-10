@@ -6,8 +6,8 @@ Selbst gehostete App für Zählerstände und Nebenkosten, eng an Home Assistant 
 
 Meterbook verwaltet Zählerstände, Lieferverträge und Abschläge an einem Ort, berechnet Verbrauch und
 Kosten für jeden Zeitraum und rechnet das restliche Jahr mit einem Modell aus Haushalt und Wetter
-hoch. Es läuft als Home-Assistant-Add-on oder als eigenständiger Docker-Container. Alle Daten
-bleiben auf dem eigenen Rechner.
+hoch. Es läuft als Home-Assistant-App (früher Add-on) oder als eigenständiger Docker-Container.
+Alle Daten bleiben auf dem eigenen Rechner.
 
 > **Stand:** frühe Entwicklung. Die Etappen 1 bis 4 und der erste Teil von Etappe 5 sind umgesetzt
 > (siehe [ROADMAP.de.md](ROADMAP.de.md)). Das Datenmodell kann sich noch ändern; bitte Sicherungen anlegen.
@@ -84,30 +84,30 @@ Vertragsdaten sind ersetzt. Die Oberfläche gibt es auch auf Deutsch.</sub>
 
 ## Installation
 
-### Home-Assistant-Add-on (empfohlen)
+### Home-Assistant-App (empfohlen)
 
-Das Add-on läuft in Home Assistant, öffnet sich in der Seitenleiste (Ingress) und nutzt den Zugang
+Die App läuft in Home Assistant, öffnet sich in der Seitenleiste (Ingress) und nutzt den Zugang
 des Supervisors; ein Token ist nicht nötig. Hinein kommt nur, wer in Home Assistant angemeldet
-ist; das Add-on öffnet keinen eigenen Port. Die Daten sind Teil der Home-Assistant-Backups, und
+ist; die App öffnet keinen eigenen Port. Die Daten sind Teil der Home-Assistant-Backups, und
 Meterbook sichert seine Datenbank zusätzlich selbst (täglich, vor Updates und Importen;
 *Mehr → Datensicherung*).
 
-1. In Home Assistant *Einstellungen → Add-ons → Add-on-Store → ⋮ → Repositories* öffnen und
+1. In Home Assistant *Einstellungen → Apps → App installieren → ⋮ → Repositories* öffnen und
    `https://github.com/PottiMc/meterbook` hinzufügen.
 2. „Meterbook“ installieren (fertig gebaut für amd64 und aarch64, z. B. Raspberry Pi 4/5), starten
    und über die Seitenleiste öffnen.
 
-Updates erscheinen in Home Assistant wie bei jedem anderen Add-on; Meterbook sichert seine Datenbank,
-bevor eine neue Version sie ändert.
+Updates erscheinen in Home Assistant wie bei jeder anderen App, mit Änderungsprotokoll; Meterbook
+sichert seine Datenbank, bevor eine neue Version sie ändert.
 
-**Beta-Kanal:** Testversionen laufen als eigenes Add-on „Meterbook Beta“ neben dem stabilen, mit
+**Beta-Kanal:** Testversionen laufen als eigene App „Meterbook Beta“ neben dem stabilen, mit
 eigenen Daten und Sensoren. Repository: `https://github.com/PottiMc/meterbook#beta`. Details:
 [docs/release-channels.de.md](docs/release-channels.de.md).
 
-**Lokales Add-on** (um Änderungen aus den Quellen auszuprobieren): `python scripts/build_addon.py`
+**Lokale App** (um Änderungen aus den Quellen auszuprobieren): `python scripts/build_addon.py`
 erzeugt `build/addon/meterbook`; diesen Ordner in die Freigabe `addons` von Home Assistant kopieren
-(Samba- oder SSH-Add-on), dann *Add-on-Store → ⋮ → Nach Updates suchen* und „Meterbook“ bei den
-lokalen Add-ons installieren. Home Assistant baut es dann auf dem Gerät, das dauert einige Minuten.
+(Samba- oder SSH-App), dann *App installieren → ⋮ → Nach Updates suchen* und „Meterbook“ bei den
+lokalen Apps installieren. Home Assistant baut es dann auf dem Gerät, das dauert einige Minuten.
 
 ### Docker (eigenständig)
 
@@ -130,7 +130,7 @@ erreichbar. Für andere Geräte einen Reverse Proxy mit Anmeldung davorschalten.
 
 ## Home Assistant verbinden
 
-Als Add-on ist Meterbook automatisch verbunden. Als eigenständiger Container unter
+Als App ist Meterbook automatisch verbunden. Als eigenständiger Container unter
 *Mehr → Home Assistant* die Adresse von Home Assistant und ein langlebiges Zugangstoken eintragen
 (in Home Assistant: eigenes Profil → *Sicherheit*, ganz unten bei den langlebigen Tokens). Das
 Token wird nur gespeichert, nie wieder angezeigt.
@@ -163,7 +163,7 @@ Token) oder keine. In den Einstellungen eines Zählers wählst du den Sensor, de
   und Kosten jedes Zählers je Tag als externe Statistik (`meterbook:meter_<id>_consumption`,
   `…_costs`) in Home Assistant, samt der ganzen Vorgeschichte aus den Ablesungen. Sie lassen sich im
   Energie-Dashboard auswählen, auch für Zähler ohne Sensor. Dafür braucht die Verbindung
-  Administratorrechte (als Add-on hat sie die).
+  Administratorrechte (als App hat sie die).
 
 ## Import
 

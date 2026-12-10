@@ -123,9 +123,12 @@ class Database:
         from . import __version__, backup, models  # noqa: F401  (models: register tables)
 
         existed = "setting" in inspect(self.engine).get_table_names()
-        if existed and backup_before_migration and self._stored_version() != __version__:
-            # migrations below change an existing database: keep the state before them
-            backup.create_safely(self.engine, "update")
+        stored = self._stored_version() if existed else None
+        if existed and stored != __version__:
+            logging.getLogger("meterbook").info("Update from %s to %s", stored or "an older version", __version__)
+            if backup_before_migration:
+                # migrations below change an existing database: keep the state before them
+                backup.create_safely(self.engine, "update")
         Base.metadata.create_all(self.engine)
         self._add_missing_columns()
         self._migrate_values()

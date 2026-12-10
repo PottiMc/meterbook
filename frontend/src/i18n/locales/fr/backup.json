@@ -4,7 +4,7 @@
   "title": "Sauvegardes",
   "sub": "Créer, télécharger et restaurer des sauvegardes de la base de données",
   "auto.title": "Sauvegardes automatiques",
-  "auto.text": "Meterbook sauvegarde la base de données chaque jour, avant chaque mise à jour, avant la suppression d'un bien et avant chaque import. Les sauvegardes se trouvent dans le dossier de données de l'add-on et font donc partie de chaque sauvegarde Home Assistant.",
+  "auto.text": "Meterbook sauvegarde la base de données chaque jour, avant chaque mise à jour, avant la suppression d'un bien et avant chaque import. Les sauvegardes se trouvent dans le dossier de données de l'application et font donc partie de chaque sauvegarde Home Assistant.",
   "unavailable": "Les sauvegardes ne sont pas possibles dans cette installation.",
   "create": "Sauvegarder maintenant",
   "created": "Sauvegarde « {name} » créée.",
@@ -34,7 +34,7 @@
   "kind.upload": "Téléversée",
   "notice.title": "La base de données était endommagée.",
   "notice.restored": "Meterbook a restauré la sauvegarde du {date} ({problem}). Le fichier endommagé est conservé sous « {file} » dans le dossier de données.",
-  "notice.no_backup": "Aucune sauvegarde n'existait, Meterbook a démarré avec une base vide ({problem}). Le fichier endommagé est conservé sous « {file} » dans le dossier de données ; restaurez une sauvegarde Home Assistant de l'add-on.",
+  "notice.no_backup": "Aucune sauvegarde n'existait, Meterbook a démarré avec une base vide ({problem}). Le fichier endommagé est conservé sous « {file} » dans le dossier de données ; restaurez une sauvegarde Home Assistant de l'application.",
   "notice.open": "Ouvrir les sauvegardes",
   "notice.dismiss": "Compris",
 

@@ -1,22 +1,20 @@
 # Changelog
 
-## 0.7.0-beta.4
+## 0.7.0
 
-- Household model on the meter page: instead of "the model explains 90 % of the variation" it now
-  says "Forecast accuracy 80 % · about 1.8 kWh difference per day". The accuracy is 100 % minus the
-  mean deviation per day relative to the mean day.
-  With a PV system it is measured against the grid draw, not the household load.
+Home Assistant now calls add-ons "apps"; Meterbook does so too.
 
-## 0.7.0-beta.3
-
-- Moving to another installation, e.g. from the stable to the beta add-on: the setup assistant and
-  the welcome page offer "Take over from a backup". Export the JSON backup in the old installation
-  (More → Backups → Download JSON), pick the file here, and meters, readings, contracts and
-  household are all there. Before, the file had to be uploaded and then restored from the backup
-  list, which the setup assistant did not lead to.
-
-## 0.7.0-beta.2
-
+- Stopping, restarting and updating the app end cleanly with exit code 0: the app no longer shows
+  the state "error" after a normal stop, and the Supervisor no longer warns that it does not handle
+  SIGTERM. Requests still running get a few seconds; a background job still busy (daily pull,
+  statistics, weather) is dropped and runs again after the next start. The Supervisor waits up to
+  30 seconds before it ends the app.
+- The app log shows the start with the version, an update from one version to the next, the backup
+  taken before the update and the stop.
+- Description of the app on its page in Home Assistant.
+- Moving to another installation: the setup assistant and the welcome page offer "Take over from a
+  backup". Download the JSON backup in the old installation (More → Backups → Download JSON), pick
+  the file here, and meters, readings, contracts and household are all there.
 - New meters without older readings: "≈ … a year" on the overview is now an estimate for a whole
   year (the next 12 months). Before, it was only the time from the first reading to 31 December, so
   a meter set up on 10 December showed just the rest of December as its yearly consumption. That
@@ -24,15 +22,14 @@
 - Detail page: periods that begin with the first reading show their real span ("2026 · from
   10.12.", "December 2026 · from 10.12.", "10.12.2026 – 31.12.2026"), and the costs card names the
   estimate for a whole year with its range.
-
-## 0.7.0-beta.1
-
-Beta channel: test version for beta testers, installed next to the stable add-on.
-
-- Beta add-on "Meterbook Beta" with its own data; its sensors, statistics and notifications in Home
-  Assistant are named `meterbook_beta_…` and do not touch those of the stable add-on.
-- Fix: the add-on now shuts down cleanly when it is stopped or updated (the Supervisor no longer
-  warns that it does not handle SIGTERM).
+- Household model on the meter page: instead of "the model explains 90 % of the variation" it now
+  says "Forecast accuracy 80 % · about 1.8 kWh difference per day". The accuracy is 100 % minus the
+  mean deviation per day relative to the mean day. With a PV system it is measured against the
+  grid draw, not the household load.
+- Beta channel: "Meterbook Beta" can be installed next to Meterbook from
+  `https://github.com/PottiMc/meterbook#beta`, with its own data; its sensors, statistics and
+  notifications are named `meterbook_beta_…`.
+- The first start of this version backs up the database.
 
 ## 0.6.1
 

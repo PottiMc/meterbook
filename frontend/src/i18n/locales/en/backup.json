@@ -4,7 +4,7 @@
   "title": "Backups",
   "sub": "Create, download and restore backups of the database",
   "auto.title": "Automatic backups",
-  "auto.text": "Meterbook backs up the database every day, before every update, before a property is deleted and before every import. The backups are stored in the add-on's data folder, so every Home Assistant backup includes them.",
+  "auto.text": "Meterbook backs up the database every day, before every update, before a property is deleted and before every import. The backups are stored in the app's data folder, so every Home Assistant backup includes them.",
   "unavailable": "Backups are not possible in this installation.",
   "create": "Back up now",
   "created": "Backup “{name}” created.",
@@ -34,7 +34,7 @@
   "kind.upload": "Uploaded",
   "notice.title": "The database was damaged.",
   "notice.restored": "Meterbook restored the backup of {date} ({problem}). The damaged file is kept as “{file}” in the data folder.",
-  "notice.no_backup": "There was no backup, so Meterbook started with an empty database ({problem}). The damaged file is kept as “{file}” in the data folder; restore a Home Assistant backup of the add-on.",
+  "notice.no_backup": "There was no backup, so Meterbook started with an empty database ({problem}). The damaged file is kept as “{file}” in the data folder; restore a Home Assistant backup of the app.",
   "notice.open": "Open backups",
   "notice.dismiss": "Got it",
 

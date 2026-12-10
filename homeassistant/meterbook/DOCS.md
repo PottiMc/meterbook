@@ -7,19 +7,19 @@ German documentation: [README.de.md](https://github.com/PottiMc/meterbook/blob/m
 
 ## Beta channel
 
-This is the add-on of the beta channel when it is called "Meterbook Beta": a test version with its
+This is the app of the beta channel when it is called "Meterbook Beta": a test version with its
 own data, whose sensors and statistics are named `meterbook_beta_…`. It can run next to the stable
-add-on. Details: [release channels](https://github.com/PottiMc/meterbook/blob/beta/docs/release-channels.md).
+app. Details: [release channels](https://github.com/PottiMc/meterbook/blob/beta/docs/release-channels.md).
 
 ## Getting started
 
-Start the add-on and open **Meterbook** in the sidebar. A setup assistant asks for the property,
+Start the app and open **Meterbook** in the sidebar. A setup assistant asks for the property,
 the household and the meters. Existing data can be imported under **More → Import** (EHW+ JSON
 export or CSV).
 
 ## Connection to Home Assistant
 
-As an add-on, Meterbook needs no token: it uses the Supervisor's access automatically.
+As an app, Meterbook needs no token: it uses the Supervisor's access automatically.
 Under **More → Home Assistant** you set:
 
 - **Daily pull** (default 20:00): for every meter with a linked sensor, the reading at that time is
@@ -48,9 +48,9 @@ The sensor of a meter is chosen in the meter's settings.
 
 ## Data and backups
 
-All data is stored in the add-on's `/data` folder (SQLite) and included in Home Assistant backups.
+All data is stored in the app's `/data` folder (SQLite) and included in Home Assistant backups.
 Right before Home Assistant takes a backup, Meterbook writes a consistent copy of the database to
-`/data/backups`, so the backup holds a sound copy even while the add-on keeps running.
+`/data/backups`, so the backup holds a sound copy even while the app keeps running.
 
 Meterbook also backs up the database by itself: every day, before an update changes the database,
 before a property is deleted and before every import. Under **More → Backups** you can create,
@@ -61,18 +61,30 @@ Assistant, and restore it.
 **Export as JSON** saves all data in one readable file (without a token entered by hand). Uploaded
 under **More → Backups**, it can be restored like a database backup. In a new installation the
 first page of the setup assistant takes such a file over in one step (**Take over from a
-backup**), e.g. when moving from the stable to the beta add-on.
+backup**), e.g. when moving from Meterbook to Meterbook Beta.
 
 At every start the database is checked. If it is damaged, Meterbook moves it aside
 (`meterbook-damaged-<time>.sqlite`), restores the newest sound backup and shows a notice in the app.
 
+## Updates, stop and restart
+
+New versions appear under *Settings → Updates* with this changelog. When you tick **Create
+backup** in the update dialog, Home Assistant backs up the app first. Then the old version stops,
+the new one starts and, before it changes the database, keeps a copy of it under **More →
+Backups** ("Before update"). The app's log shows the start ("Meterbook 0.7.0 starting."), the
+update and the stop.
+
+Stopping, restarting and updating end the app cleanly: requests still running get a few seconds,
+and a background job (daily pull, statistics, weather) that is still busy is dropped and runs again
+after the next start. The app does not end up in the state "error" because it was stopped.
+
 ## Security
 
 - Meterbook is reached only through the Home Assistant sidebar (ingress), so only users logged in
-  to Home Assistant get in. The add-on opens no port of its own and refuses requests that do not
-  come from the ingress proxy, also from other add-ons.
+  to Home Assistant get in. The app opens no port of its own and refuses requests that do not
+  come from the ingress proxy, also from other apps.
 - Requests that change data are refused when a browser sends them from another website.
-- As an add-on, Meterbook talks to Home Assistant with the Supervisor's access; no token is stored.
+- As an app, Meterbook talks to Home Assistant with the Supervisor's access; no token is stored.
   A token entered for a property's own Home Assistant instance is kept in the database, is never
   shown again and is never sent to another address: changing the address needs the token again.
 

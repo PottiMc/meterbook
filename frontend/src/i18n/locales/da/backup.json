@@ -4,7 +4,7 @@
   "title": "Sikkerhedskopier",
   "sub": "Opret, download og gendan sikkerhedskopier af databasen",
   "auto.title": "Automatiske sikkerhedskopier",
-  "auto.text": "Meterbook tager en sikkerhedskopi af databasen hver dag, før hver opdatering, før en ejendom slettes og før hver import. Sikkerhedskopierne ligger i tilføjelsens datamappe og er derfor med i hver Home Assistant-sikkerhedskopi.",
+  "auto.text": "Meterbook tager en sikkerhedskopi af databasen hver dag, før hver opdatering, før en ejendom slettes og før hver import. Sikkerhedskopierne ligger i appens datamappe og er derfor med i hver Home Assistant-sikkerhedskopi.",
   "unavailable": "Sikkerhedskopier er ikke mulige i denne installation.",
   "create": "Tag sikkerhedskopi nu",
   "created": "Sikkerhedskopien “{name}” er oprettet.",
@@ -34,7 +34,7 @@
   "kind.upload": "Uploadet",
   "notice.title": "Databasen var beskadiget.",
   "notice.restored": "Meterbook har gendannet sikkerhedskopien fra {date} ({problem}). Den beskadigede fil er gemt som “{file}” i datamappen.",
-  "notice.no_backup": "Der fandtes ingen sikkerhedskopi, så Meterbook startede med en tom database ({problem}). Den beskadigede fil er gemt som “{file}” i datamappen; gendan en Home Assistant-sikkerhedskopi af tilføjelsen.",
+  "notice.no_backup": "Der fandtes ingen sikkerhedskopi, så Meterbook startede med en tom database ({problem}). Den beskadigede fil er gemt som “{file}” i datamappen; gendan en Home Assistant-sikkerhedskopi af appen.",
   "notice.open": "Åbn sikkerhedskopier",
   "notice.dismiss": "Forstået",
 

@@ -4,7 +4,7 @@
   "title": "Copias de seguridad",
   "sub": "Crear, descargar y restaurar copias de seguridad de la base de datos",
   "auto.title": "Copias automáticas",
-  "auto.text": "Meterbook hace una copia de la base de datos cada día, antes de cada actualización, antes de eliminar un inmueble y antes de cada importación. Las copias se guardan en la carpeta de datos del complemento y forman parte de cada copia de seguridad de Home Assistant.",
+  "auto.text": "Meterbook hace una copia de la base de datos cada día, antes de cada actualización, antes de eliminar un inmueble y antes de cada importación. Las copias se guardan en la carpeta de datos de la aplicación y forman parte de cada copia de seguridad de Home Assistant.",
   "unavailable": "En esta instalación no es posible hacer copias.",
   "create": "Copiar ahora",
   "created": "Copia «{name}» creada.",
@@ -34,7 +34,7 @@
   "kind.upload": "Subida",
   "notice.title": "La base de datos estaba dañada.",
   "notice.restored": "Meterbook ha restaurado la copia del {date} ({problem}). El archivo dañado se conserva como «{file}» en la carpeta de datos.",
-  "notice.no_backup": "No había ninguna copia, así que Meterbook empezó con una base de datos vacía ({problem}). El archivo dañado se conserva como «{file}» en la carpeta de datos; restaura una copia de Home Assistant del complemento.",
+  "notice.no_backup": "No había ninguna copia, así que Meterbook empezó con una base de datos vacía ({problem}). El archivo dañado se conserva como «{file}» en la carpeta de datos; restaura una copia de Home Assistant de la aplicación.",
   "notice.open": "Abrir copias",
   "notice.dismiss": "Entendido",
 

@@ -1,23 +1,26 @@
 name: Meterbook
-version: "0.6.1"
+version: "0.7.0"
 slug: meterbook
-description: Meter readings, contracts, costs and forecasts – with a daily pull from Home Assistant
+description: Meter readings, contracts and costs in one place – with forecasts, sensors and energy statistics for Home Assistant
 url: https://github.com/PottiMc/meterbook
 # Prebuilt by .github/workflows/images.yml for every release tag (v<version>). scripts/build_addon.py
-# removes this line for a local add-on, which Home Assistant then builds from the sources.
+# removes this line for a local app, which Home Assistant then builds from the sources.
 image: ghcr.io/pottimc/meterbook-{arch}
 arch:
   - amd64
   - aarch64
 startup: application
 boot: auto
+# Seconds the Supervisor waits after SIGTERM (stop, restart, update) before it kills the app; the
+# app needs at most about 15 (meterbook/serve.py) and then ends with exit code 0.
+timeout: 30
 ingress: true
 ingress_port: 8099
 panel_icon: mdi:gauge
 panel_title: Meterbook
 homeassistant_api: true
 # Reached only through ingress (no ports): the app answers only the Supervisor's proxy 172.30.32.2.
-# The Supervisor restarts the add-on when the health check (database answers) fails.
+# The Supervisor restarts the app when the health check (database answers) fails.
 watchdog: http://[HOST]:[PORT:8099]/api/health
 # Hot backup: right before it, a consistent copy of the database goes to /data/backups and the WAL
 # is folded into the database file (a plain file copy of a live SQLite database can be torn).
