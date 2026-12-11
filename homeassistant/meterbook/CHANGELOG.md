@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.2
+
+- Prices in euros everywhere: unit prices were entered and shown in cents ("32.15 ct/kWh") next to
+  amounts in euros. Contracts now show every price in the currency, unit prices as
+  "0.3215 €/kWh", the contract list and the EHW+ import preview too. Prices saved before show
+  converted (32.15 ct becomes 0.3215 €); nothing has to be entered again.
+- Amounts and prices have at least two decimals: "9.50 €" instead of "9.5 €". A field is tidied
+  when it is left.
+
 ## 0.8.1
 
 - Advance payments of a contract without a term (no start, no first due date) are counted. Before,
