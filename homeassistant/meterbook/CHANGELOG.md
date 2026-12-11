@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.1
+
+- Advance payments of a contract without a term (no start, no first due date) are counted. Before,
+  they were left out for every kind of meter: a heat pump tariff with 170 € a month showed "without
+  advance" on the overview. They are now due on the payment day (January as the first month); only
+  payments from the first reading on are set against costs.
+- A bonus for the first contract year (fixed or in %) needs the contract start, a one-off bonus its
+  date or the contract start: without them it was never credited, now the form says so. An EHW+
+  import names such a contract in its warnings.
+- Settings show the running version at the bottom ("Meterbook · Version 0.8.1").
+
 ## 0.8.0
 
 - Overview of new meters: when every meter with a tariff was set up this year, the cost card shows

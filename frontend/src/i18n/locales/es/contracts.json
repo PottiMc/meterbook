@@ -41,6 +41,8 @@
   "form.error.invalid_number": "Número no válido en el campo «{field}».",
   "form.error.name_missing": "Indica un nombre.",
   "form.error.end_before_start": "El fin del contrato es anterior al inicio.",
+  "form.error.bonus_needs_start": "Una bonificación del primer año de contrato necesita el inicio del contrato.",
+  "form.error.bonus_once_needs_date": "Una bonificación única necesita una fecha o el inicio del contrato.",
   "form.error.base_period": "El periodo de facturación del término fijo debe ser de al menos 1 mes.",
   "form.error.invalid_input": "Entrada no válida",
   "form.error.invalid_change": "Cambio de precio no válido",

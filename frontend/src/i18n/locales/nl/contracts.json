@@ -41,6 +41,8 @@
   "form.error.invalid_number": "Ongeldig getal in het veld “{field}”.",
   "form.error.name_missing": "Geef een naam op.",
   "form.error.end_before_start": "Het einde van het contract ligt vóór het begin.",
+  "form.error.bonus_needs_start": "Een bonus voor het eerste contractjaar heeft het begin van het contract nodig.",
+  "form.error.bonus_once_needs_date": "Een eenmalige bonus heeft een datum of het begin van het contract nodig.",
   "form.error.base_period": "De afrekenperiode van de vaste leveringskosten moet minstens 1 maand zijn.",
   "form.error.invalid_input": "Ongeldige invoer",
   "form.error.invalid_change": "Ongeldige prijswijziging",

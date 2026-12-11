@@ -218,9 +218,10 @@ Under *More → Import*:
 - Virtual meters use a formula over other meters. Sums and differences get a daily series with
   forecast and costs; ratios are evaluated on period totals.
 - Garden water meters are deducted from the main meter's waste water volume.
-- Advance payments: first due on the contract start (or a given date), then on the payment day
-  every n months. Balance = advances due in the period − projected costs (positive = refund); the
-  recommended advance covers the projected costs.
+- Advance payments: first due on the contract start (or a given date), then on the payment day every
+  n months. A contract without a term pays on its payment day as well (January as the first month);
+  only payments from the first reading on are set against costs. Balance = advances due in the
+  period − projected costs (positive = refund); the recommended advance covers the projected costs.
 
 ### Forecast
 

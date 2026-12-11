@@ -86,3 +86,9 @@ def test_statistics_over_chain(result):
 def test_rejects_other_files():
     with pytest.raises(ValueError):
         ehwplus.parse("{}")
+
+
+def test_bonus_without_contract_start_is_named():
+    warnings: list[str] = []
+    ehwplus._contract({"name": "Neukunde", "contractType": "ELECTRICITY", "bonusFirstYear": 100}, False, warnings)
+    assert any(getattr(w, "code", None) == "ehw.bonus_no_start" for w in warnings)

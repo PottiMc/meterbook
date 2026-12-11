@@ -233,6 +233,11 @@ def _contract(raw: dict[str, Any], litre_based: bool, warnings: list[str], curre
         advance_period_months=float(advance.get("periodInMonths") or 1),
         price_cap=cap,
     )
+    if contract.bonus_first_year and contract.start is None:
+        # without a start the contract runs since ever and has no first year to credit the bonus in
+        warnings.append(Msg("ehw.bonus_no_start",
+                            f"Contract “{name}”: the bonus is not credited, the contract has no start.",
+                            contract=name))
     if kind in (MeterKind.ELECTRICITY, MeterKind.GAS, MeterKind.HEAT_PUMP) and contract.base_price:
         if contract.base_price_gross_yearly < 30:
             warnings.append(

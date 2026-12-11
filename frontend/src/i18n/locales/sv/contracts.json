@@ -41,6 +41,8 @@
   "form.error.invalid_number": "Ogiltigt tal i fältet ”{field}”.",
   "form.error.name_missing": "Ange ett namn.",
   "form.error.end_before_start": "Avtalets slut ligger före början.",
+  "form.error.bonus_needs_start": "En bonus för avtalets första år kräver avtalets början.",
+  "form.error.bonus_once_needs_date": "En engångsbonus kräver ett datum eller avtalets början.",
   "form.error.base_period": "Den fasta avgiftens debiteringsperiod måste vara minst 1 månad.",
   "form.error.invalid_input": "Ogiltig inmatning",
   "form.error.invalid_change": "Ogiltig prisändring",

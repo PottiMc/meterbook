@@ -872,6 +872,13 @@ def _check_contract(body: ContractIn) -> None:
         _check_date(value, field, future_days=366 * 30)
     if body.start and body.end and body.end < body.start:
         raise HTTPException(422, Msg("contract.end_before_start", "The contract end is before the start"))
+    # a contract without start runs since ever: these bonuses would silently never be credited
+    if (body.bonus_first_year or body.bonus_percent) and not body.start:
+        raise HTTPException(422, Msg("contract.bonus_needs_start",
+                                     "A bonus for the first contract year needs the contract start"))
+    if body.bonus_once and not (body.bonus_once_date or body.start):
+        raise HTTPException(422, Msg("contract.bonus_once_needs_date",
+                                     "A one-off bonus needs its date or the contract start"))
     dates = [c.valid_from for c in body.price_changes]
     if len(dates) != len(set(dates)):
         raise HTTPException(422, Msg("contract.price_change_same_day", "Two price changes on the same day"))

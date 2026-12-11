@@ -41,6 +41,8 @@
   "form.error.invalid_number": "Ugyldig tall i feltet «{field}».",
   "form.error.name_missing": "Oppgi et navn.",
   "form.error.end_before_start": "Avtaleslutt ligger før start.",
+  "form.error.bonus_needs_start": "En bonus for det første avtaleåret krever avtalens start.",
+  "form.error.bonus_once_needs_date": "En engangsbonus krever en dato eller avtalens start.",
   "form.error.base_period": "Avregningsperioden for fastleddet må være minst 1 måned.",
   "form.error.invalid_input": "Ugyldig inndata",
   "form.error.invalid_change": "Ugyldig prisendring",

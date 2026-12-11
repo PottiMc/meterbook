@@ -14,6 +14,9 @@ from .costs import contract_on
 from .model import ADVANCE_STREAMS, AdvanceStream, Contract
 from .periods import add_months
 
+# schedule anchor of a contract without start and first due date (any year before readings will do)
+_NO_TERM_YEAR = 2000
+
 
 def _on_day(year: int, month: int, day: int) -> date:
     return date(year, month, min(day, calendar.monthrange(year, month)[1]))
@@ -36,11 +39,14 @@ def due_dates(contract: Contract, until: date, stream: AdvanceStream = "water") 
 
     The first payment is due on the schedule's first due date or, if unset, on the
     contract start. Later payments fall on the schedule's day every period months.
+    A contract without either (entered without a term) runs since ever: its payments
+    fall on the schedule's day with January as the first month, like the contract form
+    assumes; only those from the first reading on are set against costs.
     """
-    if not _has_advance(contract, stream) or contract.start is None:
+    if not _has_advance(contract, stream):
         return []
     schedule = contract.schedule(stream)
-    first = schedule.first_due or contract.start
+    first = schedule.first_due or contract.start or _on_day(_NO_TERM_YEAR, 1, schedule.day or 1)
     period = max(1, round(schedule.period_months or 1))
     dates: list[date] = []
     current = first
@@ -60,7 +66,7 @@ def payments_per_year(contract: Contract, stream: AdvanceStream = "water") -> fl
     """
     schedule = contract.schedule(stream)
     period = max(1, round(schedule.period_months or 1))
-    first = schedule.first_due or contract.start or date(2000, 1, 1)
+    first = schedule.first_due or contract.start or date(_NO_TERM_YEAR, 1, 1)
     # one full cycle: 12 payments every ``period`` months hit every reachable month equally often
     paid = sum(1 for k in range(12) if (first.month - 1 + k * period) % 12 + 1 not in schedule.skip_months)
     return paid / period
