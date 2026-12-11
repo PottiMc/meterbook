@@ -16,6 +16,8 @@
   "setup.continue": "Fortsæt opsætning",
   "setup.start": "Start guiden",
 
+  "version": "Version {version}",
+
   "ha.connected": "forbundet",
   "ha.not_connected": "ikke forbundet",
   "ha.sub": "Hent målerstande automatisk, og send værdier tilbage",

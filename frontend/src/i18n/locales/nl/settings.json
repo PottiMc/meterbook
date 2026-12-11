@@ -16,6 +16,8 @@
   "setup.continue": "Installatie voortzetten",
   "setup.start": "Assistent starten",
 
+  "version": "Versie {version}",
+
   "ha.connected": "verbonden",
   "ha.not_connected": "niet verbonden",
   "ha.sub": "Meterstanden automatisch ophalen en waarden terugmelden",

@@ -16,6 +16,8 @@
   "setup.continue": "Fortsett oppsettet",
   "setup.start": "Start veiviseren",
 
+  "version": "Versjon {version}",
+
   "ha.connected": "tilkoblet",
   "ha.not_connected": "ikke tilkoblet",
   "ha.sub": "Hent målerstander automatisk og send verdier tilbake",
