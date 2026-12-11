@@ -41,6 +41,8 @@
   "form.error.invalid_number": "Ugyldigt tal i feltet ”{field}”.",
   "form.error.name_missing": "Angiv et navn.",
   "form.error.end_before_start": "Aftalens udløb ligger før start.",
+  "form.error.bonus_needs_start": "En bonus for det første aftaleår kræver aftalens start.",
+  "form.error.bonus_once_needs_date": "En engangsbonus kræver en dato eller aftalens start.",
   "form.error.base_period": "Afregningsperioden for den faste afgift skal være mindst 1 måned.",
   "form.error.invalid_input": "Ugyldigt input",
   "form.error.invalid_change": "Ugyldig prisændring",

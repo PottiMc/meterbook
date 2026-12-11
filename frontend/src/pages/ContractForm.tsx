@@ -129,6 +129,9 @@ function fromForm(s: FormState, currency: string): { body?: ContractIn; error?: 
   body.feed_in_mode = body.feed_in_mode === "net_metering" ? "net_metering" : "tariff";
   if (!body.name) return { error: t("contracts.form.error.name_missing") };
   if (body.start && body.end && body.end < body.start) return { error: t("contracts.form.error.end_before_start") };
+  // without a start the contract runs since ever: a first-year or one-off bonus would never be credited
+  if ((body.bonus_first_year || body.bonus_percent) && !body.start) return { error: t("contracts.form.error.bonus_needs_start") };
+  if (body.bonus_once && !body.bonus_once_date && !body.start) return { error: t("contracts.form.error.bonus_once_needs_date") };
   if (body.waste_water_share < 0 || body.waste_water_share > 1) return { error: t("contracts.form.error.share") };
   if (body.base_price_period_months <= 0) return { error: t("contracts.form.error.base_period") };
   return { body };

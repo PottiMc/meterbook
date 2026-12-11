@@ -41,6 +41,8 @@
   "form.error.invalid_number": "Número inválido no campo «{field}».",
   "form.error.name_missing": "Indique um nome.",
   "form.error.end_before_start": "O fim do contrato é anterior ao início.",
+  "form.error.bonus_needs_start": "Um bónus do primeiro ano do contrato precisa do início do contrato.",
+  "form.error.bonus_once_needs_date": "Um bónus único precisa de uma data ou do início do contrato.",
   "form.error.base_period": "O período de faturação do termo fixo tem de ser de pelo menos 1 mês.",
   "form.error.invalid_input": "Entrada inválida",
   "form.error.invalid_change": "Alteração de preço inválida",

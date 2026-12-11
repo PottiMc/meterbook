@@ -41,6 +41,8 @@
   "form.error.invalid_number": "Ungültige Zahl im Feld „{field}“.",
   "form.error.name_missing": "Bitte einen Namen angeben.",
   "form.error.end_before_start": "Das Vertragsende liegt vor dem Beginn.",
+  "form.error.bonus_needs_start": "Ein Bonus im ersten Vertragsjahr braucht den Vertragsbeginn.",
+  "form.error.bonus_once_needs_date": "Ein Einmalbonus braucht ein Datum oder den Vertragsbeginn.",
   "form.error.base_period": "Der Abrechnungszeitraum des Grundpreises muss mindestens 1 Monat sein.",
   "form.error.invalid_input": "Ungültige Eingabe",
   "form.error.invalid_change": "Ungültige Preisänderung",

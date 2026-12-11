@@ -82,6 +82,19 @@ def test_contract_crud(client, imported):
     assert client.delete(f"/api/contracts/{cid}").status_code == 204
 
 
+
+def test_contract_bonus_needs_a_start(client, imported):
+    # without a start the contract runs since ever: a first-year or one-off bonus would never be credited
+    url = f"/api/properties/{imported}/contracts"
+    base = {"kind": "heat_pump", "name": "WP", "unit_price_ct": 19.49, "advance_amount": 170}
+    assert client.post(url, json=base).status_code == 201  # without a term and bonus: fine
+    for bonus in ({"bonus_first_year": 50}, {"bonus_percent": 5}, {"bonus_once": 50}):
+        r = client.post(url, json=base | bonus)
+        assert r.status_code == 422
+        assert r.json()["detail_code"] in ("contract.bonus_needs_start", "contract.bonus_once_needs_date")
+        assert client.post(url, json=base | bonus | {"start": "2026-12-01"}).status_code == 201
+    assert client.post(url, json=base | {"bonus_once": 50, "bonus_once_date": "2027-01-15"}).status_code == 201
+
 def test_commit_rejects_bad_token(client):
     assert client.post("/api/import/ehwplus/commit", json={"token": "../../etc"}).status_code == 400
 

@@ -41,6 +41,8 @@
   "form.error.invalid_number": "Nieprawidłowa liczba w polu „{field}”.",
   "form.error.name_missing": "Podaj nazwę.",
   "form.error.end_before_start": "Koniec umowy jest przed jej początkiem.",
+  "form.error.bonus_needs_start": "Bonus za pierwszy rok umowy wymaga daty jej początku.",
+  "form.error.bonus_once_needs_date": "Bonus jednorazowy wymaga daty lub początku umowy.",
   "form.error.base_period": "Okres rozliczeniowy opłaty stałej musi wynosić co najmniej 1 miesiąc.",
   "form.error.invalid_input": "Nieprawidłowe dane",
   "form.error.invalid_change": "Nieprawidłowa zmiana ceny",

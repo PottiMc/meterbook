@@ -41,6 +41,8 @@
   "form.error.invalid_number": "Numero non valido nel campo «{field}».",
   "form.error.name_missing": "Inserisci un nome.",
   "form.error.end_before_start": "La fine del contratto è prima dell'inizio.",
+  "form.error.bonus_needs_start": "Un bonus per il primo anno di contratto richiede l'inizio del contratto.",
+  "form.error.bonus_once_needs_date": "Un bonus una tantum richiede una data o l'inizio del contratto.",
   "form.error.base_period": "Il periodo di fatturazione della quota fissa deve essere di almeno 1 mese.",
   "form.error.invalid_input": "Inserimento non valido",
   "form.error.invalid_change": "Variazione di prezzo non valida",

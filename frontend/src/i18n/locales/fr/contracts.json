@@ -41,6 +41,8 @@
   "form.error.invalid_number": "Nombre non valide dans le champ « {field} ».",
   "form.error.name_missing": "Veuillez indiquer un nom.",
   "form.error.end_before_start": "La fin du contrat est antérieure au début.",
+  "form.error.bonus_needs_start": "Un bonus pour la première année du contrat nécessite le début du contrat.",
+  "form.error.bonus_once_needs_date": "Un bonus unique nécessite une date ou le début du contrat.",
   "form.error.base_period": "La période de facturation de l'abonnement doit être d'au moins 1 mois.",
   "form.error.invalid_input": "Saisie non valide",
   "form.error.invalid_change": "Changement de prix non valide",

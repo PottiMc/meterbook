@@ -58,6 +58,27 @@ def test_quarterly_and_day_clamped_to_month_end():
     assert due_dates(c, date(2024, 12, 31)) == [date(2024, 1, 31), date(2024, 4, 30), date(2024, 7, 31), date(2024, 10, 31)]
 
 
+def test_contract_without_term_pays_on_its_advance_day():
+    # entered without start or first due date ("ohne Laufzeit"): monthly on the 15th, as ever
+    c = Contract(MeterKind.HEAT_PUMP, "WP", advance_amount=170, advance_day=15)
+    dates = due_dates(c, date(2026, 12, 31))
+    assert dates[-3:] == [date(2026, 10, 15), date(2026, 11, 15), date(2026, 12, 15)]
+    assert all(d.day == 15 for d in dates)
+
+
+def test_contract_without_term_counts_advances_from_the_first_reading():
+    meter = Meter("1", MeterKind.HEAT_PUMP, "Wärmepumpe", "kWh",
+                  readings=[Reading(datetime(2026, 12, 10, 13, 38), 2592)])
+    c = Contract(MeterKind.HEAT_PUMP, "WP", unit_price_ct=19.49, base_price=9.5, base_price_period_months=1,
+                 advance_amount=170, advance_day=15)
+    stats = MeterStatistics([meter], [c], "1", today=date(2026, 12, 11))
+    year = stats.bucket(date(2026, 1, 1), date(2026, 12, 31), "2026")
+    assert year is not None and year.advance_amount == 170
+    # the payment of 15.11. counts for 10.–14.12. (5 of 30 days), the one of 15.12. in full
+    assert year.advances_total == pytest.approx(170 * 5 / 30 + 170)
+    assert year.advances_paid == pytest.approx(170 * 5 / 30)
+
+
 def test_successor_schedule_replaces_predecessor_and_newest_keeps_running():
     a = Contract(EL, "A", start=date(2024, 1, 1), end=date(2024, 6, 30), advance_amount=100)
     b = Contract(EL, "B", start=date(2024, 7, 1), end=date(2024, 12, 31), advance_amount=80)
