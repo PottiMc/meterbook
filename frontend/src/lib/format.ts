@@ -96,29 +96,37 @@ export function currencySymbol(currency = "EUR"): string {
   return s;
 }
 
-/**
- * Hundredth of a currency, the unit unit prices are entered and stored in ("ct/kWh"). Names are
- * the usual abbreviations on price sheets, the same in every UI language.
- */
-const MINOR_UNITS: Record<string, string> = {
-  EUR: "ct",
-  CHF: "Rp.",
-  GBP: "p",
-  USD: "¢",
-  DKK: "øre",
-  NOK: "øre",
-  SEK: "öre",
-  PLN: "gr",
-  CZK: "hal.",
-};
-
-export function minorUnit(currency = "EUR"): string {
-  return MINOR_UNITS[currency] ?? `${currencySymbol(currency)}/100`;
+/** Params `{cur}` for texts with currency units ("Standing charge ({cur})", "{cur}/{unit}"). */
+export function currencyParams(currency = "EUR"): { cur: string; currency: string } {
+  return { cur: currencySymbol(currency), currency };
 }
 
-/** Params `{cur}` / `{minor}` for texts with currency units ("Standing charge ({cur})", "ct/{unit}"). */
-export function currencyParams(currency = "EUR"): { cur: string; minor: string; currency: string } {
-  return { cur: currencySymbol(currency), minor: minorUnit(currency), currency };
+/*
+ * Prices and amounts are shown and entered in whole currency units with at least two decimals
+ * ("9,50 €", "0,3215 €/kWh"). Unit prices are stored in hundredths ("unit_price_ct", "price_ct")
+ * as before: the form converts at the field, so prices saved earlier show unchanged in €.
+ */
+
+/** Stored hundredths ("32,15 ct") -> whole currency units (0.3215). */
+export const fromCents = (ct: number): number => ct / 100;
+
+/** Whole currency units -> stored hundredths, without float noise (0.3215 -> 32.15). */
+export const toCents = (major: number): number => Math.round(major * 100 * 1e6) / 1e6;
+
+/** An amount for an input field: at least two decimals ("9,50"); more only where the value has them. */
+export function fmtMoneyInput(value: number | null | undefined, maxDigits = 6): string {
+  if (value === null || value === undefined || Number.isNaN(value)) return "";
+  return nf(Math.min(2, maxDigits), maxDigits, false).format(value);
+}
+
+/** A unit price for an input field, from stored hundredths: 32.15 -> "0,3215", 30 -> "0,30". */
+export const fmtPriceInput = (ct: number | null | undefined): string =>
+  ct === null || ct === undefined || Number.isNaN(ct) ? "" : fmtMoneyInput(fromCents(ct), 8);
+
+/** A unit price for display, from stored hundredths: 32.15 -> "0,3215", 30 -> "0,30". */
+export function fmtUnitPrice(ct: number | null | undefined): string {
+  if (ct === null || ct === undefined || Number.isNaN(ct)) return "–";
+  return fmtNumber(fromCents(ct), 4, 2);
 }
 
 /** Icon for amounts: the euro sign only where the currency is the euro. */

@@ -15,7 +15,7 @@ import {
   wasteWaterAdvanceOn,
 } from "../lib/contracts";
 import { rateName, rateOfRegister, useCountryProfile } from "../lib/countries";
-import { addDays, daysInclusive, fmtDate, fmtMoney0, fmtNumber, minorUnit, todayISO } from "../lib/format";
+import { addDays, currencySymbol, daysInclusive, fmtDate, fmtMoney0, fmtUnitPrice, todayISO } from "../lib/format";
 import { advanceInterval, kindInfo, priceUnitLabel } from "../lib/kinds";
 import { useCurrentProperty } from "../lib/property";
 import { t } from "../i18n";
@@ -27,7 +27,7 @@ function period(c: ContractOut): string {
 
 const priceUnit = (c: ContractOut, currency: string) => {
   const u = priceUnitLabel(c.kind, c.price_unit);
-  return u ? `${minorUnit(currency)}/${u}` : minorUnit(currency);
+  return u ? `${currencySymbol(currency)}/${u}` : currencySymbol(currency);
 };
 
 const netMetered = (c: ContractOut) => c.feed_in_mode === "net_metering";
@@ -37,7 +37,7 @@ function UnitPrice({ c, currency, big }: { c: ContractOut; currency: string; big
   if (netMetered(c)) return <span className={big ? "ccard-mid" : undefined}>{t("contracts.net_metering_short")}</span>;
   return (
     <>
-      <span className={big ? "ccard-big" : undefined}>{fmtNumber(unitPriceGross(c), 2)}</span>{" "}
+      <span className={big ? "ccard-big" : undefined}>{fmtUnitPrice(unitPriceGross(c))}</span>{" "}
       {big ? <span className="muted small">{priceUnit(c, currency)}</span> : <small className="muted">{priceUnit(c, currency)}</small>}
     </>
   );
@@ -46,14 +46,14 @@ function UnitPrice({ c, currency, big }: { c: ContractOut; currency: string; big
 /** Further rates (2–6) and tiers of a contract, one short line each. */
 function RateLines({ c, currency, profile }: { c: ContractOut; currency: string; profile: CountryProfile }) {
   const rates = ratesOf(c);
-  const minor = minorUnit(currency);
+  const cur = priceUnit(c, currency);
   const lines: string[] = [];
   const nt = unitPriceNtGross(c);
-  if (rates >= 2 && nt !== null) lines.push(t("contracts.rate_price_line", { name: rateName(profile, 2), price: fmtNumber(nt, 2), minor }));
+  if (rates >= 2 && nt !== null) lines.push(t("contracts.rate_price_line", { name: rateName(profile, 2), price: fmtUnitPrice(nt), cur }));
   for (const r of EXTRA_REGISTERS) {
     if (rateOfRegister(r) > rates) continue;
     const price = registerPriceGross(c, r);
-    if (price !== null) lines.push(t("contracts.rate_price_line", { name: rateName(profile, rateOfRegister(r)), price: fmtNumber(price, 2), minor }));
+    if (price !== null) lines.push(t("contracts.rate_price_line", { name: rateName(profile, rateOfRegister(r)), price: fmtUnitPrice(price), cur }));
   }
   const tiers = c.price_tiers?.length ?? 0;
   if (tiers > 0) lines.push(t("contracts.tiered", { n: tiers }));
