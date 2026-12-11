@@ -94,5 +94,8 @@
   "rate.4": "Tarief 4",
   "rate.5": "Tarief 5",
   "rate.6": "Tarief 6",
-  "unit_kgal": "1.000 gal"
+  "unit_kgal": "1.000 gal",
+
+  "info": "Uitleg",
+  "info_about": "Uitleg: {what}"
 }

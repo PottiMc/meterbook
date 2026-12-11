@@ -62,5 +62,9 @@
   "hero.recorded_so_far": "herav registrert",
   "hero.no_tariff": "Uten tariff, ikke medregnet: {names}.",
   "hero.add_tariff": "Legg til tariff",
-  "summary.costs_new": "Målerne dine registreres her siden {from} – energien koster deg anslagsvis ≈ <b>{amount}</b> i året."
+  "summary.costs_new": "Målerne dine registreres her siden {from} – energien koster deg anslagsvis ≈ <b>{amount}</b> i året.",
+
+  "tip.hero": "Framskriving for hele året {year}: de hittil registrerte kostnadene for alle målere med tariff pluss prognosen til årets slutt. Stolpen viser hvor mye som allerede har påløpt.",
+  "tip.hero_estimate": "Anslag over hva et helt år koster: de 12 månedene etter siste avlesning, ut fra forbruket ditt så langt. Det blir mer presist for hver avlesning.",
+  "tip.verdict": "A konto {year} minus forventede kostnader {year} (målt pluss prognose til årets slutt). Bare a konto-beløp for dager med kostnader telles. Den nøyaktige beregningen står i målerens analyse."
 }

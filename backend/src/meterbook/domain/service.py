@@ -10,7 +10,7 @@ from datetime import date, datetime, time, timedelta
 import numpy as np
 
 from ..messages import Msg
-from .advances import advances_covered, advances_prorated, payments_per_year
+from .advances import AdvanceShare, advance_shares, payments_per_year
 from .costs import DayCost, contract_on, costs_for_range
 from .consumption import DailySeries
 from .forecast import Forecaster
@@ -106,6 +106,8 @@ class Bucket:
     # advances counted by the share of their days inside the bucket (calendar periods) instead of on
     # their due date (contract periods, where the bill counts the payments due in it)
     advances_prorated: bool = False
+    advance_shares: list[AdvanceShare] = field(default_factory=list)
+    today: date | None = None  # the day the shares are paid up to (due on or before it)
     # water with a separate waste water advance: its share of advances_total / advances_paid and its schedule
     waste_water_advances_total: float = 0.0
     waste_water_advances_paid: float = 0.0
@@ -650,15 +652,13 @@ class MeterStatistics:
             # a retired meter has no costs after its last reading, so its advances end there as well
             advance_end = end if self.forecast_enabled else min(end, self.last)
             # no costs before the first reading: advances for that time are not set against costs
-            if period == Period.CONTRACT:
-                # the bill of a contract period counts the payments due in it
-                water = [(due, a) for _, due, a in advances_covered(self.contracts, start, advance_end, self.first, "water")]
-                waste = [(due, a) for _, due, a in advances_covered(self.contracts, start, advance_end, self.first, "waste_water")]
-            else:
-                # calendar periods: only the share of each payment that pays for the bucket's own days
-                water = advances_prorated(self.contracts, start, advance_end, self.first, "water")
-                waste = advances_prorated(self.contracts, start, advance_end, self.first, "waste_water")
-                b.advances_prorated = True
+            # contract periods: the payments due in them, as the bill counts them; calendar periods
+            # (week, month, year): only the share of each payment that pays for the bucket's own days
+            b.advances_prorated = period != Period.CONTRACT
+            b.today = self.today
+            b.advance_shares = advance_shares(self.contracts, start, advance_end, self.first, b.advances_prorated)
+            water = [(p.due, p.counted) for p in b.advance_shares if p.stream == "water"]
+            waste = [(p.due, p.counted) for p in b.advance_shares if p.stream == "waste_water"]
             b.waste_water_advances_total = sum(a for _, a in waste)
             b.waste_water_advances_paid = sum(a for due, a in waste if due <= self.today)
             b.advances_total = sum(a for _, a in water) + b.waste_water_advances_total

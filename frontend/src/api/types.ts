@@ -335,6 +335,22 @@ export interface BucketException {
   end: ISODate;
 }
 
+/** One advance payment as far as it is set against the costs of a bucket. */
+export interface AdvancePayment {
+  stream: "water" | "waste_water";
+  due: ISODate;
+  /** the whole payment */
+  amount: number;
+  /** part set against the bucket's costs */
+  counted: number;
+  /** days of its interval counted; null = counted in full */
+  days: number | null;
+  /** days until the next payment is due */
+  interval_days: number;
+  /** due on or before today */
+  paid: boolean;
+}
+
 export interface BucketOut {
   label: string;
   label_code?: string | null;
@@ -367,6 +383,8 @@ export interface BucketOut {
   advances_paid: number;
   /** advances counted by the share of their days inside the bucket (week, month, year), not on their due date */
   advances_prorated?: boolean;
+  /** the payments behind advances_total */
+  advance_payments?: AdvancePayment[];
   /** advances_total - projected_costs; positive = refund */
   balance: number | null;
   recommended_advance: number | null;

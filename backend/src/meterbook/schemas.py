@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -345,6 +345,18 @@ class BucketException(BaseModel):
     end: date
 
 
+class AdvancePaymentOut(BaseModel):
+    """One advance payment as far as it is set against the costs of a bucket."""
+
+    stream: Literal["water", "waste_water"] = Field(description="water: the main advance; waste_water: separate waste water advance")
+    due: date
+    amount: float = Field(description="The whole payment")
+    counted: float = Field(description="Part set against the bucket's costs")
+    days: int | None = Field(None, description="Days of its interval counted; null = counted in full")
+    interval_days: int = Field(description="Days until the next payment is due")
+    paid: bool = Field(description="Due on or before today")
+
+
 class BucketOut(BaseModel):
     label: str
     label_code: str | None = None
@@ -368,6 +380,7 @@ class BucketOut(BaseModel):
     projected_costs: float = Field(description="costs.total + forecast_costs.total")
     advances_total: float = Field(0.0, description="Advance payments due in the bucket")
     advances_paid: float = Field(0.0, description="Advance payments due up to today")
+    advance_payments: list[AdvancePaymentOut] = Field(default_factory=list, description="The payments behind advances_total")
     advances_prorated: bool = Field(False, description="Advances counted by the share of their days inside the "
                                     "bucket (week, month, year) instead of on their due date (contract period)")
     balance: float | None = Field(None, description="advances_total - projected_costs; positive = refund")

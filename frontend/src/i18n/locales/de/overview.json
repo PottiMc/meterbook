@@ -62,5 +62,9 @@
   "hero.recorded_so_far": "davon erfasst",
   "hero.no_tariff": "Ohne Tarif, nicht mitgerechnet: {names}.",
   "hero.add_tariff": "Tarif anlegen",
-  "summary.costs_new": "Deine Zähler laufen hier seit dem {from} – geschätzt kostet dich die Energie ≈ <b>{amount}</b> im Jahr."
+  "summary.costs_new": "Deine Zähler laufen hier seit dem {from} – geschätzt kostet dich die Energie ≈ <b>{amount}</b> im Jahr.",
+
+  "tip.hero": "Hochrechnung für das ganze Jahr {year}: die bisher erfassten Kosten aller Zähler mit Tarif plus die Prognose bis zum Jahresende. Der Balken zeigt, wie viel davon schon angefallen ist.",
+  "tip.hero_estimate": "Schätzung, was ein ganzes Jahr kostet: die 12 Monate nach der letzten Ablesung, aus deinem bisherigen Verbrauch. Mit jeder Ablesung wird sie genauer.",
+  "tip.verdict": "Abschläge {year} minus erwartete Kosten {year} (gemessen plus Prognose bis Jahresende). Gezählt werden nur die Abschläge für die Tage, für die es Kosten gibt. Die genaue Rechnung steht in der Auswertung des Zählers."
 }

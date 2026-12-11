@@ -62,5 +62,9 @@
   "hero.recorded_so_far": "registados",
   "hero.no_tariff": "Sem tarifa, não incluídos: {names}.",
   "hero.add_tariff": "Adicionar tarifa",
-  "summary.costs_new": "Os teus contadores são registados aqui desde {from} – estima-se que a energia te custe ≈ <b>{amount}</b> por ano."
+  "summary.costs_new": "Os teus contadores são registados aqui desde {from} – estima-se que a energia te custe ≈ <b>{amount}</b> por ano.",
+
+  "tip.hero": "Projeção para todo o ano {year}: os custos registados até agora de todos os contadores com tarifa mais a previsão até ao fim do ano. A barra mostra quanto já foi gerado.",
+  "tip.hero_estimate": "Estimativa do custo de um ano inteiro: os 12 meses após a última leitura, com base no teu consumo até agora. Fica mais precisa a cada leitura.",
+  "tip.verdict": "Adiantamentos {year} menos custos esperados {year} (medidos mais previsão até ao fim do ano). Só contam os adiantamentos dos dias com custos. O cálculo exato está na análise do contador."
 }
