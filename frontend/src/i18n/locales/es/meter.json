@@ -248,6 +248,8 @@
   "analysis.forecast.no_weather_model": ". Aún no hay datos suficientes para un modelo meteorológico.",
   "analysis.tiles.advances": "Cuotas",
   "analysis.tiles.of_total": "de {total}",
+  "analysis.tiles.prorated": "proporcional para {from} – {to}",
+  "analysis.tiles.prorated_hint": "Un pago a cuenta vale hasta el siguiente. Solo cuenta la parte que cae en estos días, los mismos que los costes. Los pagos según la factura se muestran en «Contrato».",
   "analysis.tiles.calculated": "Calculado",
   "analysis.tiles.advance_ok": "Cuota de {amount} adecuada",
   "analysis.tiles.advance_rec": "Cuota de {amount} {refund, select, yes {suficiente} other {recomendada}}",

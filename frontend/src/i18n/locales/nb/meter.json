@@ -248,6 +248,8 @@
   "analysis.forecast.no_weather_model": ". Dataene er ikke nok til en værmodell ennå.",
   "analysis.tiles.advances": "A konto",
   "analysis.tiles.of_total": "av {total}",
+  "analysis.tiles.prorated": "forholdsmessig for {from} – {to}",
+  "analysis.tiles.prorated_hint": "Et a konto-beløp gjelder til det neste. Bare delen som faller på disse dagene telles – de samme dagene som kostnadene. Beløpene ifølge avregningen vises under «Kontrakt».",
   "analysis.tiles.calculated": "Beregnet",
   "analysis.tiles.advance_ok": "A konto {amount} passer",
   "analysis.tiles.advance_rec": "A konto {amount} {refund, select, yes {holder} other {anbefales}}",

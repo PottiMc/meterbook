@@ -74,9 +74,19 @@ def test_contract_without_term_counts_advances_from_the_first_reading():
     stats = MeterStatistics([meter], [c], "1", today=date(2026, 12, 11))
     year = stats.bucket(date(2026, 1, 1), date(2026, 12, 31), "2026")
     assert year is not None and year.advance_amount == 170
-    # the payment of 15.11. counts for 10.–14.12. (5 of 30 days), the one of 15.12. in full
-    assert year.advances_total == pytest.approx(170 * 5 / 30 + 170)
+    # the payment of 15.11. counts for 10.–14.12. (5 of 30 days), the one of 15.12. for 15.–31.12.
+    # (17 of 31 days): only the advances for the days the costs are counted for
+    assert year.advances_total == pytest.approx(170 * 5 / 30 + 170 * 17 / 31)
     assert year.advances_paid == pytest.approx(170 * 5 / 30)
+    december = stats.bucket(date(2026, 12, 1), date(2026, 12, 31), "12/2026", period=Period.MONTH)
+    assert december.advances_total == pytest.approx(year.advances_total)
+    # 22 days of December say nothing about a whole year's advance
+    assert december.recommended_advance is None and year.recommended_advance is None
+    # the contract view counts the payments due in it, as the bill does
+    contract = stats.bucket(date(2026, 1, 1), date(2026, 12, 31), "WP", period=Period.CONTRACT)
+    assert contract.advances_total == pytest.approx(170 * 5 / 30 + 170)
+    # recommendation from the 22 covered days (0.72 months), not as if they were a whole month
+    assert contract.recommended_advance == pytest.approx(contract.projected_costs / (22 / 30.4375))
 
 
 def test_successor_schedule_replaces_predecessor_and_newest_keeps_running():

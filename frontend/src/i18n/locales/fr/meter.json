@@ -248,6 +248,8 @@
   "analysis.forecast.no_weather_model": ". Les données ne suffisent pas encore pour un modèle météo.",
   "analysis.tiles.advances": "Acomptes",
   "analysis.tiles.of_total": "sur {total}",
+  "analysis.tiles.prorated": "au prorata du {from} au {to}",
+  "analysis.tiles.prorated_hint": "Un acompte vaut jusqu’au suivant. Seule la part qui tombe sur ces jours compte – les mêmes jours que les coûts. Les acomptes facturés figurent sous « Contrat ».",
   "analysis.tiles.calculated": "Calculé",
   "analysis.tiles.advance_ok": "Acompte de {amount} adapté",
   "analysis.tiles.advance_rec": "Acompte de {amount} {refund, select, yes {suffisant} other {recommandé}}",

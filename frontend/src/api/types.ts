@@ -365,6 +365,8 @@ export interface BucketOut {
   projected_costs: number;
   advances_total: number;
   advances_paid: number;
+  /** advances counted by the share of their days inside the bucket (week, month, year), not on their due date */
+  advances_prorated?: boolean;
   /** advances_total - projected_costs; positive = refund */
   balance: number | null;
   recommended_advance: number | null;

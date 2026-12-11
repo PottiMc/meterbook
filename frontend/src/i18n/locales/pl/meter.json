@@ -248,6 +248,8 @@
   "analysis.forecast.no_weather_model": ". Na model pogodowy jest jeszcze za mało danych.",
   "analysis.tiles.advances": "Zaliczki",
   "analysis.tiles.of_total": "z {total}",
+  "analysis.tiles.prorated": "proporcjonalnie za {from} – {to}",
+  "analysis.tiles.prorated_hint": "Zaliczka obowiązuje do następnej. Liczy się tylko część przypadająca na te dni – te same co koszty. Zaliczki jak na rozliczeniu pokazuje zakładka „Umowa”.",
   "analysis.tiles.calculated": "Wyliczone",
   "analysis.tiles.advance_ok": "Zaliczka {amount} jest w sam raz",
   "analysis.tiles.advance_rec": "Zaliczka {amount} {refund, select, yes {wystarcza} other {zalecana}}",

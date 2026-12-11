@@ -141,7 +141,8 @@ def test_recommended_advance_every_two_months_unchanged():
 def test_recommended_advance_is_never_negative():
     m = _linear_meter("1", EL, datetime(2024, 1, 1), datetime(2024, 2, 1), 1)
     c = [Contract(EL, "A", key="a", start=date(2024, 1, 1), unit_price_ct=30, advance_amount=10, bonus_once=200)]
-    b = MeterStatistics([m], c, "1", today=date(2024, 2, 1)).bucket(date(2024, 1, 1), date(2024, 1, 31), "01/2024")
+    b = MeterStatistics([m], c, "1", today=date(2024, 2, 1)).bucket(date(2024, 1, 1), date(2024, 1, 31), "A",
+                                                                    period=Period.CONTRACT)
     assert b.projected_costs < 0
     assert b.recommended_advance == 0
 
@@ -153,7 +154,8 @@ def test_retired_meter_has_no_advances_after_its_last_reading():
     st = MeterStatistics([gas], c, "1", today=date(2026, 12, 1))
     year = st.bucket(date(2026, 1, 1), date(2026, 12, 31), "2026", period=Period.YEAR)
     assert year.forecast_consumption == 0
-    assert year.advances_total == 4 * 50  # Jan–Apr, not twelve months for a meter that is gone
+    # Jan–Mar and 1.–26.4. (last reading at midnight of 27.4.), not twelve months for a meter that is gone
+    assert year.advances_total == pytest.approx(3 * 50 + 50 * 26 / 30)
     months = st.buckets(Period.MONTH, date(2026, 1, 1), date(2026, 12, 31))
     assert sum(b.advances_total for b in months) == year.advances_total
     # an active meter keeps the schedule of the newest contract

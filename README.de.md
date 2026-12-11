@@ -231,9 +231,12 @@ Unter *Mehr → Import*:
 - Gartenwasserzähler werden von der Abwassermenge des Hauptzählers abgezogen.
 - Abschläge: erste Fälligkeit zum Vertragsbeginn (oder an einem angegebenen Tag), dann alle n Monate
   am Fälligkeitstag. Ein Vertrag ohne Laufzeit zahlt ebenso am Fälligkeitstag (Januar als erster
-  Monat); gegen die Kosten zählen nur Zahlungen ab der ersten Ablesung. Saldo = im Zeitraum fällige
-  Abschläge − hochgerechnete Kosten (positiv = Rückerstattung); der empfohlene Abschlag deckt die
-  hochgerechneten Kosten.
+  Monat); gegen die Kosten zählen nur Zahlungen ab der ersten Ablesung. Saldo = Abschläge −
+  hochgerechnete Kosten (positiv = Rückerstattung). Im Vertragszeitraum zählen die darin fälligen
+  Abschläge wie in der Abrechnung; in Woche, Monat und Jahr zählt jeder Abschlag nur anteilig mit
+  den Tagen, für die er gilt (bis zum nächsten), also für dieselben Tage wie die Kosten. Der
+  empfohlene Abschlag deckt die hochgerechneten Kosten, auf die genauen Tage gerechnet; für Woche
+  und Monat gibt es keine Empfehlung, weil ein einzelner Monat nichts über das Jahr sagt.
 
 ### Prognose
 

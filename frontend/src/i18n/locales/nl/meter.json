@@ -248,6 +248,8 @@
   "analysis.forecast.no_weather_model": ". Voor een weermodel zijn er nog niet genoeg gegevens.",
   "analysis.tiles.advances": "Voorschotten",
   "analysis.tiles.of_total": "van {total}",
+  "analysis.tiles.prorated": "naar rato voor {from} – {to}",
+  "analysis.tiles.prorated_hint": "Een voorschot geldt tot het volgende. Alleen het deel dat op deze dagen valt telt mee – dezelfde dagen als de kosten. De voorschotten volgens de afrekening staan onder „Contract”.",
   "analysis.tiles.calculated": "Berekend",
   "analysis.tiles.advance_ok": "Voorschot {amount} klopt",
   "analysis.tiles.advance_rec": "Voorschot {amount} {refund, select, yes {is genoeg} other {aanbevolen}}",

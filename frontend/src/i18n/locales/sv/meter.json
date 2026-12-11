@@ -248,6 +248,8 @@
   "analysis.forecast.no_weather_model": ". Data räcker ännu inte för en vädermodell.",
   "analysis.tiles.advances": "A conto",
   "analysis.tiles.of_total": "av {total}",
+  "analysis.tiles.prorated": "proportionellt för {from} – {to}",
+  "analysis.tiles.prorated_hint": "Ett förskott gäller till nästa. Bara den del som faller på dessa dagar räknas – samma dagar som kostnaderna. Förskotten enligt avräkningen visas under ”Avtal”.",
   "analysis.tiles.calculated": "Beräknat",
   "analysis.tiles.advance_ok": "A conto {amount} stämmer",
   "analysis.tiles.advance_rec": "A conto {amount} {refund, select, yes {räcker} other {rekommenderas}}",

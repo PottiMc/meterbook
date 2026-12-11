@@ -248,6 +248,8 @@
   "analysis.forecast.no_weather_model": ". I dati non bastano ancora per un modello meteo.",
   "analysis.tiles.advances": "Acconti",
   "analysis.tiles.of_total": "di {total}",
+  "analysis.tiles.prorated": "in proporzione per {from} – {to}",
+  "analysis.tiles.prorated_hint": "Un acconto vale fino al successivo. Conta solo la parte che cade in questi giorni, gli stessi dei costi. Gli acconti come in bolletta sono nella scheda «Contratto».",
   "analysis.tiles.calculated": "Calcolato",
   "analysis.tiles.advance_ok": "Acconto di {amount} adeguato",
   "analysis.tiles.advance_rec": "Acconto di {amount} {refund, select, yes {sufficiente} other {consigliato}}",

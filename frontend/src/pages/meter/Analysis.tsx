@@ -490,6 +490,7 @@ function Tiles({ b, currency, feedIn, hideAdvances, today }: { b: BucketOut; cur
     // water with a separate waste water advance: one recommendation per advance
     const split = b.recommended_waste_water_advance !== null && b.waste_water_advance_amount !== null;
     return (
+      <>
       <div className="tiles">
         <div className="tile2">
           <span className="tile2-label">
@@ -497,6 +498,11 @@ function Tiles({ b, currency, feedIn, hideAdvances, today }: { b: BucketOut; cur
           </span>
           <span className="tile2-value">{fmtMoney0(b.advances_paid, currency)}</span>
           <span className="tile2-sub">{t("meter.analysis.tiles.of_total", { total: fmtMoney0(b.advances_total, currency) })}</span>
+          {b.advances_prorated && (
+            <span className="tile2-sub" title={t("meter.analysis.tiles.prorated_hint")}>
+              {t("meter.analysis.tiles.prorated", { from: fmtDayMonth(b.covered_from && b.covered_from > b.start ? b.covered_from : b.start), to: fmtDayMonth(b.end) })}
+            </span>
+          )}
           {b.waste_water_advances_total > 0 && (
             <span className="tile2-sub">{t("meter.analysis.tiles.of_which_waste_water", { amount: fmtMoney0(b.waste_water_advances_total, currency) })}</span>
           )}
@@ -542,6 +548,8 @@ function Tiles({ b, currency, feedIn, hideAdvances, today }: { b: BucketOut; cur
           )}
         </div>
       </div>
+      {b.advances_prorated && <p className="hint">{t("meter.analysis.tiles.prorated_hint")}</p>}
+      </>
     );
   }
   return (

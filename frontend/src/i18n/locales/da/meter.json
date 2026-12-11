@@ -248,6 +248,8 @@
   "analysis.forecast.no_weather_model": ". Der er endnu ikke data nok til en vejrmodel.",
   "analysis.tiles.advances": "Aconto",
   "analysis.tiles.of_total": "af {total}",
+  "analysis.tiles.prorated": "forholdsmæssigt for {from} – {to}",
+  "analysis.tiles.prorated_hint": "En aconto gælder til den næste. Kun den del, der falder på disse dage, tælles – de samme dage som omkostningerne. Acontoerne ifølge afregningen vises under „Kontrakt“.",
   "analysis.tiles.calculated": "Beregnet",
   "analysis.tiles.advance_ok": "Aconto {amount} passer",
   "analysis.tiles.advance_rec": "Aconto {amount} {refund, select, yes {rækker} other {anbefales}}",

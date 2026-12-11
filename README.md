@@ -220,8 +220,11 @@ Under *More → Import*:
 - Garden water meters are deducted from the main meter's waste water volume.
 - Advance payments: first due on the contract start (or a given date), then on the payment day every
   n months. A contract without a term pays on its payment day as well (January as the first month);
-  only payments from the first reading on are set against costs. Balance = advances due in the
-  period − projected costs (positive = refund); the recommended advance covers the projected costs.
+  only payments from the first reading on are set against costs. Balance = advances − projected
+  costs (positive = refund). A contract period counts the advances due in it, as the bill does; a
+  week, month or year counts each advance only with the share of the days it pays for (until the
+  next one), the same days as the costs. The recommended advance covers the projected costs over
+  the exact days; weeks and months get none, since a single month says nothing about the year.
 
 ### Forecast
 

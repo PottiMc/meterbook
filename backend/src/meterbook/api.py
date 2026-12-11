@@ -1034,6 +1034,7 @@ def _bucket_out(b: Bucket, exceptions: list[models.ExceptionPeriod] | None = Non
         projected_costs=round(b.projected_costs, 2),
         advances_total=round(b.advances_total, 2),
         advances_paid=round(b.advances_paid, 2),
+        advances_prorated=b.advances_prorated,
         balance=_r(b.balance, 2),
         recommended_advance=_r(b.recommended_advance, 2),
         advance_amount=b.advance_amount,

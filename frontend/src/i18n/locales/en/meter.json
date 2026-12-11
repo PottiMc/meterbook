@@ -248,6 +248,8 @@
   "analysis.forecast.no_weather_model": ". There is not enough data for a weather model yet.",
   "analysis.tiles.advances": "Advance payments",
   "analysis.tiles.of_total": "of {total}",
+  "analysis.tiles.prorated": "pro rata for {from} – {to}",
+  "analysis.tiles.prorated_hint": "An advance lasts until the next one. Only the part falling on these days counts – the same days as the costs. The advances as billed are shown under “Contract”.",
   "analysis.tiles.calculated": "Calculated",
   "analysis.tiles.advance_ok": "Advance payment {amount} is right",
   "analysis.tiles.advance_rec": "Advance payment {amount} {refund, select, yes {is enough} other {recommended}}",

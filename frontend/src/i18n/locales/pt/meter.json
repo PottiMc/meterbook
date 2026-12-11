@@ -248,6 +248,8 @@
   "analysis.forecast.no_weather_model": ". Ainda não há dados suficientes para um modelo meteorológico.",
   "analysis.tiles.advances": "Pagamentos por conta",
   "analysis.tiles.of_total": "de {total}",
+  "analysis.tiles.prorated": "proporcional para {from} – {to}",
+  "analysis.tiles.prorated_hint": "Um adiantamento vale até ao seguinte. Só conta a parte que cai nestes dias, os mesmos dos custos. Os adiantamentos conforme a fatura estão em «Contrato».",
   "analysis.tiles.calculated": "Calculado",
   "analysis.tiles.advance_ok": "Pagamento por conta {amount} adequado",
   "analysis.tiles.advance_rec": "Pagamento por conta {amount} {refund, select, yes {chega} other {recomendado}}",

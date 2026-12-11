@@ -248,6 +248,8 @@
   "analysis.forecast.no_weather_model": ". Für ein Wettermodell reichen die Daten noch nicht.",
   "analysis.tiles.advances": "Abschläge",
   "analysis.tiles.of_total": "von {total}",
+  "analysis.tiles.prorated": "anteilig für {from} – {to}",
+  "analysis.tiles.prorated_hint": "Ein Abschlag gilt bis zum nächsten. Gezählt wird nur der Teil, der auf diese Tage fällt – dieselben Tage wie bei den Kosten. Die Abschläge laut Abrechnung zeigt der Reiter „Vertrag“.",
   "analysis.tiles.calculated": "Rechnerisch",
   "analysis.tiles.advance_ok": "Abschlag {amount} passt",
   "analysis.tiles.advance_rec": "Abschlag {amount} {refund, select, yes {reicht} other {empfohlen}}",

@@ -368,6 +368,8 @@ class BucketOut(BaseModel):
     projected_costs: float = Field(description="costs.total + forecast_costs.total")
     advances_total: float = Field(0.0, description="Advance payments due in the bucket")
     advances_paid: float = Field(0.0, description="Advance payments due up to today")
+    advances_prorated: bool = Field(False, description="Advances counted by the share of their days inside the "
+                                    "bucket (week, month, year) instead of on their due date (contract period)")
     balance: float | None = Field(None, description="advances_total - projected_costs; positive = refund")
     recommended_advance: float | None = Field(None, description="Advance per payment period covering projected costs")
     advance_amount: float | None = Field(None, description="Current advance per payment period")
