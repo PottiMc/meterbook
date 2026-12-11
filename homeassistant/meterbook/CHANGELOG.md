@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.8.3-beta.1
+
+- Advances in week, month and year count only for the days of the period: each payment pays until
+  the next one, and only its share for the period's days is set against the costs of those days.
+  Before, a month counted every payment due in it in full: with a first reading on 10 December and
+  payments on the 15th, December showed 198 € of advances (paying until mid-January) against 22
+  days of costs, and a refund that was not there. The contract period still counts the payments
+  due in it, as the bill does. The advances tile says "pro rata for 10.12. – 31.12." when a
+  payment counts only in part.
+- The recommended advance is worked out over the exact days (22 days are 0.72 months, not a whole
+  one). Weeks, months and a year only partly covered get no recommendation: a single winter or
+  summer month says nothing about a whole year. The recommendation is under "Contract".
+- Explanations: a small (i) next to the values of the analysis and the overview tells what a
+  value is and how it is worked out, with its own numbers where possible: advances payment by
+  payment ("15.11.: 170 € × 5/30 days"), refund or back payment as advances minus expected costs,
+  the recommended advance, measured plus forecast, the average unit price, the averages per day,
+  week and month, the comparison with last year and the weather line. Opens on tap, also on
+  phones.
+
 ## 0.8.2
 
 - Prices in euros everywhere: unit prices were entered and shown in cents ("32.15 ct/kWh") next to
