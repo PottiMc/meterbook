@@ -6,7 +6,7 @@ import type { ImportCommitOut, ImportMode, ImportPreviewOut } from "../api/types
 import { Icon, KindBadge } from "../components/Icon";
 import { Badge, ErrorBox, IconTabs, Loading, SectionHeader } from "../components/ui";
 import { CsvImport } from "./CsvImport";
-import { fmtDate, fmtMoney, fmtNumber, minorUnit } from "../lib/format";
+import { currencySymbol, fmtDate, fmtMoney, fmtNumber, fmtUnitPrice } from "../lib/format";
 import { kindInfo } from "../lib/kinds";
 import { useCurrentProperty } from "../lib/property";
 import { useSubmitOnce } from "../lib/useSubmitOnce";
@@ -136,7 +136,7 @@ function Preview({ data }: { data: ImportPreviewOut }) {
                   <td className="nowrap">
                     {c.start ? fmtDate(c.start) : "…"} – {c.end ? fmtDate(c.end) : t("import.ehw.open_end")}
                   </td>
-                  <td className="num nowrap">{fmtNumber(c.unit_price_ct, 2)} {minorUnit(data.currency)}</td>
+                  <td className="num nowrap">{fmtUnitPrice(c.unit_price_ct)} {currencySymbol(data.currency)}</td>
                   <td className="num nowrap">{fmtMoney(c.base_price_yearly, data.currency)}</td>
                   <td className="num nowrap">{fmtMoney(c.advance_amount, data.currency)}</td>
                 </tr>

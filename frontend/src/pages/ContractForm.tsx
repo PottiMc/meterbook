@@ -6,13 +6,17 @@ import { Icon } from "../components/Icon";
 import { ConfirmButton, ErrorBox, isNotFound, Loading, NotFound, SectionHeader } from "../components/ui";
 import { copyContract, defaultPriceUnit, emptyContract, instalmentsPerYear, ratesOf } from "../lib/contracts";
 import { countryName, profileTax, rateName, rateOfRegister, useCountryProfile } from "../lib/countries";
-import { currencyParams, fmtDate, fmtInput, fmtMoney, parseDecimal } from "../lib/format";
+import { currencyParams, fmtDate, fmtInput, fmtMoney, fmtMoneyInput, fmtPriceInput, parseDecimal, toCents } from "../lib/format";
 import { isFeedIn, isWater, kindInfo, MONTHS_LONG, MONTHS_SHORT, priceUnitLabel } from "../lib/kinds";
 import { useCurrentProperty } from "../lib/property";
 import { t, type TKey } from "../i18n";
 import { rich } from "./meter/rich";
 
-type FieldType = "text" | "date" | "int" | "decimal" | "percent" | "bool";
+/**
+ * "money": an amount in the currency, at least two decimals ("9,50"). "price": a unit price, entered
+ * in the currency ("0,3215 €/kWh") and stored in hundredths (`*_ct`).
+ */
+type FieldType = "text" | "date" | "int" | "decimal" | "money" | "price" | "percent" | "bool";
 type Key = keyof ContractIn;
 type FormState = Record<string, string | boolean>;
 
@@ -25,39 +29,39 @@ const TYPES: Partial<Record<Key, FieldType>> = {
   end: "date",
   cancellation_weeks: "int",
   reminder_days: "int",
-  unit_price_ct: "decimal",
-  unit_price_nt_ct: "decimal",
+  unit_price_ct: "price",
+  unit_price_nt_ct: "price",
   unit_price_gross: "bool",
-  base_price: "decimal",
+  base_price: "money",
   base_price_gross: "bool",
   base_price_period_months: "int",
-  meter_costs_yearly: "decimal",
-  bonus_first_year: "decimal",
+  meter_costs_yearly: "money",
+  bonus_first_year: "money",
   bonus_percent: "decimal",
-  bonus_once: "decimal",
+  bonus_once: "money",
   bonus_once_date: "date",
   tax_rate: "percent",
-  waste_water_price_ct: "decimal",
+  waste_water_price_ct: "price",
   waste_water_gross: "bool",
   waste_water_tax_rate: "percent",
-  waste_water_base_price: "decimal",
-  advance_amount: "decimal",
+  waste_water_base_price: "money",
+  advance_amount: "money",
   advance_period_months: "decimal",
   advance_day: "int",
   advance_first_due: "date",
-  waste_water_advance_amount: "decimal",
+  waste_water_advance_amount: "money",
   waste_water_advance_period_months: "decimal",
   waste_water_advance_day: "int",
   waste_water_advance_first_due: "date",
-  cap_reduced_price_ct: "decimal",
+  cap_reduced_price_ct: "price",
   cap_contingent: "decimal",
   cap_start: "date",
   cap_end: "date",
   price_unit: "text",
   base_price_per_day: "bool",
   power_kw: "decimal",
-  power_price: "decimal",
-  credit_yearly: "decimal",
+  power_price: "money",
+  credit_yearly: "money",
   waste_water_share: "percent",
   tier_period: "text",
   feed_in_mode: "text",
@@ -95,6 +99,8 @@ function toForm(c: ContractIn): FormState {
     if (type === "bool") s[key] = Boolean(v);
     else if (v === null || v === undefined) s[key] = "";
     else if (type === "percent") s[key] = num((v as number) * 100);
+    else if (type === "price") s[key] = fmtPriceInput(v as number);
+    else if (type === "money") s[key] = fmtMoneyInput(v as number);
     else if (type === "decimal") s[key] = num(v as number);
     else s[key] = String(v);
   }
@@ -122,7 +128,7 @@ function fromForm(s: FormState, currency: string): { body?: ContractIn; error?: 
     if (n === null || !Number.isFinite(n) || (type === "int" && !Number.isInteger(n))) {
       return { error: t("contracts.form.error.invalid_number", { field: fieldLabel(key, currency) }) };
     }
-    out[key] = type === "percent" ? n / 100 : n;
+    out[key] = type === "percent" ? n / 100 : type === "price" ? toCents(n) : n;
   }
   const body = out as unknown as ContractIn;
   body.tier_period = body.tier_period === "month" ? "month" : "year";
@@ -198,25 +204,33 @@ const CHANGE_VALUES = [
 type ChangeValue = (typeof CHANGE_VALUES)[number];
 type ChangeDraft = { valid_from: string } & Record<ChangeValue, string>;
 
-const draftValue = (v: number | null | undefined) => (v === null || v === undefined ? "" : num(v));
+const draftMoney = (v: number | null | undefined) => (v === null || v === undefined ? "" : fmtMoneyInput(v));
+/** A stored unit price (hundredths) as entered: in the currency. */
+const draftPrice = (v: number | null | undefined) => fmtPriceInput(v);
+
+/** An amount or price as typed, tidied when the field is left: "9,5" -> "9,50"; unreadable input stays. */
+const tidyMoney = (v: string): string => {
+  const n = parseDecimal(v);
+  return n === null ? v : fmtMoneyInput(n, 8);
+};
 
 const changeDraft = (c?: PriceChange): ChangeDraft => ({
   valid_from: c?.valid_from ?? "",
-  unit_price_ct: draftValue(c?.unit_price_ct),
-  unit_price_nt_ct: draftValue(c?.unit_price_nt_ct),
-  base_price: draftValue(c?.base_price),
-  waste_water_price_ct: draftValue(c?.waste_water_price_ct),
-  waste_water_base_price: draftValue(c?.waste_water_base_price),
-  advance_amount: draftValue(c?.advance_amount),
-  waste_water_advance_amount: draftValue(c?.waste_water_advance_amount),
+  unit_price_ct: draftPrice(c?.unit_price_ct),
+  unit_price_nt_ct: draftPrice(c?.unit_price_nt_ct),
+  base_price: draftMoney(c?.base_price),
+  waste_water_price_ct: draftPrice(c?.waste_water_price_ct),
+  waste_water_base_price: draftMoney(c?.waste_water_base_price),
+  advance_amount: draftMoney(c?.advance_amount),
+  waste_water_advance_amount: draftMoney(c?.waste_water_advance_amount),
   // stored as a fraction, edited in percent like the contract's tax rate
   tax_rate: c?.tax_rate === null || c?.tax_rate === undefined ? "" : num(c.tax_rate * 100),
-  power_price: draftValue(c?.power_price),
-  credit_yearly: draftValue(c?.credit_yearly),
-  r3: draftValue(c?.register_prices?.r3),
-  r4: draftValue(c?.register_prices?.r4),
-  r5: draftValue(c?.register_prices?.r5),
-  r6: draftValue(c?.register_prices?.r6),
+  power_price: draftMoney(c?.power_price),
+  credit_yearly: draftMoney(c?.credit_yearly),
+  r3: draftPrice(c?.register_prices?.r3),
+  r4: draftPrice(c?.register_prices?.r4),
+  r5: draftPrice(c?.register_prices?.r5),
+  r6: draftPrice(c?.register_prices?.r6),
 });
 
 /** Which price change values the contract offers. */
@@ -245,10 +259,15 @@ function parseChanges(
       const x = parseDecimal(v);
       return x === null ? t("contracts.change.error.invalid_number", { n, field: name }) : x;
     };
-    const unit = parse(r.unit_price_ct, t("contracts.change.name.unit_price"));
-    const nt = show.rates >= 2 ? parse(r.unit_price_nt_ct, rateName(profile, 2)) : null;
+    // unit prices are entered in the currency and stored in hundredths
+    const parsePrice = (v: string, name: string): number | null | string => {
+      const x = parse(v, name);
+      return typeof x === "number" ? toCents(x) : x;
+    };
+    const unit = parsePrice(r.unit_price_ct, t("contracts.change.name.unit_price"));
+    const nt = show.rates >= 2 ? parsePrice(r.unit_price_nt_ct, rateName(profile, 2)) : null;
     const base = parse(r.base_price, t("contracts.change.name.base_price"));
-    const waste = show.water ? parse(r.waste_water_price_ct, t("contracts.change.name.waste_water_price")) : null;
+    const waste = show.water ? parsePrice(r.waste_water_price_ct, t("contracts.change.name.waste_water_price")) : null;
     const wasteBase = show.water ? parse(r.waste_water_base_price, t("contracts.change.name.waste_water_base_price")) : null;
     const advance = parse(r.advance_amount, t("contracts.change.name.advance"));
     const wasteAdvance = show.water ? parse(r.waste_water_advance_amount, t("contracts.change.name.waste_water_advance")) : null;
@@ -258,7 +277,7 @@ function parseChanges(
     const registers: Partial<Record<ExtraRegister, number>> = {};
     for (const reg of EXTRA_REGISTERS) {
       if (rateOfRegister(reg) > show.rates) continue;
-      const v = parse(r[reg], rateName(profile, rateOfRegister(reg)));
+      const v = parsePrice(r[reg], rateName(profile, rateOfRegister(reg)));
       if (typeof v === "string") return { error: v };
       if (v !== null) registers[reg] = v;
     }
@@ -340,13 +359,13 @@ function Editor({
   const [skip, setSkip] = useState<number[]>(() => initial.advance_skip_months ?? []);
   const [changes, setChanges] = useState<ChangeDraft[]>(() => (initial.price_changes ?? []).map(changeDraft));
   const [tiers, setTiers] = useState<TierDraft[]>(() =>
-    (initial.price_tiers ?? []).map((tier) => ({ up_to: num(tier.up_to), price_ct: num(tier.price_ct) })),
+    (initial.price_tiers ?? []).map((tier) => ({ up_to: num(tier.up_to), price_ct: fmtPriceInput(tier.price_ct) })),
   );
   const [registerPrices, setRegisterPrices] = useState<Record<ExtraRegister, string>>(() => ({
-    r3: draftValue(initial.register_prices?.r3),
-    r4: draftValue(initial.register_prices?.r4),
-    r5: draftValue(initial.register_prices?.r5),
-    r6: draftValue(initial.register_prices?.r6),
+    r3: draftPrice(initial.register_prices?.r3),
+    r4: draftPrice(initial.register_prices?.r4),
+    r5: draftPrice(initial.register_prices?.r5),
+    r6: draftPrice(initial.register_prices?.r6),
   }));
   const [ratesChoice, setRatesChoice] = useState(() => ratesOf(initial));
   const [wwOwnDates, setWwOwnDates] = useState(() => initial.waste_water_advance_period_months !== null);
@@ -407,11 +426,18 @@ function Editor({
   const text = (k: Key, opts: { type?: string; wide?: boolean; placeholder?: string; label?: string; hint?: ReactNode } = {}) => {
     const ft = TYPES[k];
     const inputType = opts.type ?? (ft === "date" ? "date" : "text");
-    const inputMode = ft === "int" ? "numeric" : ft === "decimal" || ft === "percent" ? "decimal" : undefined;
+    const inputMode = ft === "int" ? "numeric" : ft === "decimal" || ft === "money" || ft === "price" || ft === "percent" ? "decimal" : undefined;
     return (
       <label className={`field ${opts.wide ? "field-wide" : ""}`}>
         <span>{opts.label ?? fieldLabel(k, currency)}</span>
-        <input type={inputType} inputMode={inputMode} value={String(s[k] ?? "")} placeholder={opts.placeholder} onChange={(e) => set(k, e.target.value)} />
+        <input
+          type={inputType}
+          inputMode={inputMode}
+          value={String(s[k] ?? "")}
+          placeholder={opts.placeholder}
+          onChange={(e) => set(k, e.target.value)}
+          onBlur={ft === "money" || ft === "price" ? (e) => set(k, tidyMoney(e.target.value)) : undefined}
+        />
         {opts.hint && <small className="hint">{opts.hint}</small>}
       </label>
     );
@@ -562,7 +588,12 @@ function Editor({
                 </label>
                 <label className="field">
                   <span>{t("contracts.tiers.price", { ...cp, unit })}</span>
-                  <input inputMode="decimal" value={tier.price_ct} onChange={(e) => setTier(i, "price_ct", e.target.value)} />
+                  <input
+                    inputMode="decimal"
+                    value={tier.price_ct}
+                    onChange={(e) => setTier(i, "price_ct", e.target.value)}
+                    onBlur={(e) => setTier(i, "price_ct", tidyMoney(e.target.value))}
+                  />
                 </label>
                 <button
                   type="button"
@@ -617,6 +648,7 @@ function Editor({
                 value={registerPrices[r]}
                 placeholder={t("contracts.rate_price_placeholder")}
                 onChange={(e) => setRegisterPrices((prev) => ({ ...prev, [r]: e.target.value }))}
+                onBlur={(e) => setRegisterPrices((prev) => ({ ...prev, [r]: tidyMoney(e.target.value) }))}
               />
             </label>
           ))}
@@ -656,7 +688,7 @@ function Editor({
       if (rateOfRegister(r) > rates || !registerPrices[r].trim()) continue;
       const v = parseDecimal(registerPrices[r]);
       if (v === null) return setErr(t("contracts.form.error.invalid_number", { field: rateName(profile, rateOfRegister(r)) }));
-      registers[r] = v;
+      registers[r] = toCents(v);
     }
     body.register_prices = registers;
     const parsedTiers: { up_to: number; price_ct: number }[] = [];
@@ -666,7 +698,7 @@ function Editor({
         const upTo = parseDecimal(tier.up_to);
         const price = parseDecimal(tier.price_ct);
         if (upTo === null || price === null || upTo <= 0) return setErr(t("contracts.form.error.tier", { n: i + 1 }));
-        parsedTiers.push({ up_to: upTo, price_ct: price });
+        parsedTiers.push({ up_to: upTo, price_ct: toCents(price) });
       }
       if (new Set(parsedTiers.map((x) => x.up_to)).size !== parsedTiers.length) return setErr(t("contracts.form.error.tier_same"));
     }
@@ -686,7 +718,13 @@ function Editor({
   const changeInput = (i: number, c: ChangeDraft, k: ChangeValue, label: string) => (
     <label className="field" key={k}>
       <span>{label}</span>
-      <input inputMode="decimal" value={c[k]} placeholder={t("contracts.change.unchanged")} onChange={(e) => setChange(i, k, e.target.value)} />
+      <input
+        inputMode="decimal"
+        value={c[k]}
+        placeholder={t("contracts.change.unchanged")}
+        onChange={(e) => setChange(i, k, e.target.value)}
+        onBlur={k === "tax_rate" ? undefined : (e) => setChange(i, k, tidyMoney(e.target.value))}
+      />
     </label>
   );
 
@@ -878,12 +916,12 @@ function Editor({
                     c,
                     "unit_price_ct",
                     rates >= 2
-                      ? t("contracts.change.rate_price", { ...cp, name: rateName(profile, 1) })
-                      : t(feedIn ? "contracts.change.feed_in" : "contracts.change.unit_price", cp),
+                      ? t("contracts.change.rate_price", { ...cp, unit, name: rateName(profile, 1) })
+                      : t(feedIn ? "contracts.change.feed_in" : "contracts.change.unit_price", { ...cp, unit }),
                   )}
-                {rates >= 2 && changeInput(i, c, "unit_price_nt_ct", t("contracts.change.rate_price", { ...cp, name: rateName(profile, 2) }))}
+                {rates >= 2 && changeInput(i, c, "unit_price_nt_ct", t("contracts.change.rate_price", { ...cp, unit, name: rateName(profile, 2) }))}
                 {EXTRA_REGISTERS.filter((r) => rateOfRegister(r) <= rates).map((r) =>
-                  changeInput(i, c, r, t("contracts.change.rate_price", { ...cp, name: rateName(profile, rateOfRegister(r)) })),
+                  changeInput(i, c, r, t("contracts.change.rate_price", { ...cp, unit, name: rateName(profile, rateOfRegister(r)) })),
                 )}
                 {changeInput(i, c, "base_price", t("contracts.change.base_price", { ...cp, period: periodLabel(basePeriod) }))}
                 {show.power && changeInput(i, c, "power_price", t("contracts.change.power_price", { ...cp, period: periodLabel(basePeriod) }))}
