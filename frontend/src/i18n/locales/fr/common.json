@@ -94,5 +94,8 @@
   "rate.4": "Tarif 4",
   "rate.5": "Tarif 5",
   "rate.6": "Tarif 6",
-  "unit_kgal": "1 000 gal"
+  "unit_kgal": "1 000 gal",
+
+  "info": "Explication",
+  "info_about": "Explication : {what}"
 }

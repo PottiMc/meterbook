@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import calendar
 from datetime import date, timedelta
+from typing import NamedTuple
 
 from .costs import contract_on
 from .model import ADVANCE_STREAMS, AdvanceStream, Contract
@@ -92,6 +93,66 @@ def advances_in_range(
     return sorted(payments)
 
 
+class AdvanceShare(NamedTuple):
+    """One payment as far as it is set against the costs of a range."""
+
+    stream: AdvanceStream
+    due: date
+    amount: float  # the whole payment
+    counted: float  # the part set against the range's costs
+    days: int | None  # days of its interval counted (None: counted in full on its due date)
+    interval_days: int  # days until the next payment is due
+
+
+def _intervals(contracts: list[Contract], end: date, stream: AdvanceStream) -> list[tuple[date, float, date]]:
+    """(due date, amount, next due date) of the payments due up to ``end``."""
+    payments = advances_in_range(contracts, date.min, end + timedelta(days=400), stream)
+    out: list[tuple[date, float, date]] = []
+    for i, (due, amount) in enumerate(payments):
+        if due > end:
+            break
+        if i + 1 < len(payments):
+            next_due = payments[i + 1][0]
+        else:
+            ref = contract_on(due, contracts)
+            next_due = add_months(due, max(1, round(ref.schedule(stream).period_months or 1)) if ref else 1)
+        out.append((due, amount, next_due))
+    return out
+
+
+def advance_shares(
+    contracts: list[Contract], start: date, end: date, covered_from: date, prorated: bool,
+    stream: AdvanceStream | None = None,
+) -> list[AdvanceShare]:
+    """The payments set against the costs of ``start``..``end`` (see advances_covered / advances_prorated)."""
+    if stream is None:
+        return sorted((p for s in ADVANCE_STREAMS for p in advance_shares(contracts, start, end, covered_from, prorated, s)),
+                      key=lambda p: (p.due, p.stream))
+    result: list[AdvanceShare] = []
+    if prorated:
+        first_day = max(start, covered_from)
+        if end < first_day:
+            return []
+        for due, amount, next_due in _intervals(contracts, end, stream):
+            interval = max(1, (next_due - due).days)
+            overlap = (min(next_due - timedelta(days=1), end) - max(due, first_day)).days + 1
+            if overlap > 0:
+                result.append(AdvanceShare(stream, due, amount, amount * overlap / interval, overlap, interval))
+        return result
+    if end < start:
+        return []
+    for due, amount, next_due in _intervals(contracts, end, stream):
+        interval = max(1, (next_due - due).days)
+        if due >= covered_from:
+            if due >= start:
+                result.append(AdvanceShare(stream, due, amount, amount, None, interval))
+            continue
+        if start <= covered_from <= end and next_due > covered_from:
+            days = (next_due - covered_from).days
+            result.append(AdvanceShare(stream, due, amount, amount * days / interval, days, interval))
+    return result
+
+
 def advances_covered(
     contracts: list[Contract], start: date, end: date, covered_from: date, stream: AdvanceStream | None = None,
 ) -> list[tuple[date, date, float]]:
@@ -103,27 +164,19 @@ def advances_covered(
     count in full on their due date, so the result does not depend on how the range is split into buckets.
     Without ``stream`` the payments of all streams are returned.
     """
-    if stream is None:
-        return sorted(p for s in ADVANCE_STREAMS for p in advances_covered(contracts, start, end, covered_from, s))
-    if end < start:
-        return []
-    payments = advances_in_range(contracts, date.min, end + timedelta(days=400), stream)
-    result: list[tuple[date, date, float]] = []
-    for i, (due, amount) in enumerate(payments):
-        if due > end:
-            break
-        if due >= covered_from:
-            if due >= start:
-                result.append((due, due, amount))
-            continue
-        if not start <= covered_from <= end:
-            continue
-        if i + 1 < len(payments):
-            next_due = payments[i + 1][0]
-        else:
-            ref = contract_on(due, contracts)
-            next_due = add_months(due, max(1, round(ref.schedule(stream).period_months or 1)) if ref else 1)
-        if next_due > covered_from:
-            share = (next_due - covered_from).days / max(1, (next_due - due).days)
-            result.append((covered_from, due, amount * share))
-    return result
+    return sorted((p.due if p.days is None else covered_from, p.due, p.counted)
+                  for p in advance_shares(contracts, start, end, covered_from, False, stream))
+
+
+def advances_prorated(
+    contracts: list[Contract], start: date, end: date, covered_from: date, stream: AdvanceStream | None = None,
+) -> list[tuple[date, float]]:
+    """(due date, share) of the payments that pay for days in ``max(start, covered_from)``..``end``.
+
+    A payment pays for the days from its due date until the next payment is due; only the share of
+    those days inside the range counts. Months and weeks thereby get exactly the advances for their own
+    days, the same days the costs are counted for (a payment due on the 15th pays half into the next
+    month). Summed over adjacent ranges the shares add up to the whole payments.
+    Without ``stream`` the payments of all streams are returned.
+    """
+    return sorted((p.due, p.counted) for p in advance_shares(contracts, start, end, covered_from, True, stream))

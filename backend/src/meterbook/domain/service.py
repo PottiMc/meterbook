@@ -10,7 +10,7 @@ from datetime import date, datetime, time, timedelta
 import numpy as np
 
 from ..messages import Msg
-from .advances import advances_covered, payments_per_year
+from .advances import AdvanceShare, advance_shares, payments_per_year
 from .costs import DayCost, contract_on, costs_for_range
 from .consumption import DailySeries
 from .forecast import Forecaster
@@ -103,6 +103,11 @@ class Bucket:
     advance_amount: float | None = None
     advance_period_months: float | None = None
     advance_payments_per_year: float | None = None
+    # advances counted by the share of their days inside the bucket (calendar periods) instead of on
+    # their due date (contract periods, where the bill counts the payments due in it)
+    advances_prorated: bool = False
+    advance_shares: list[AdvanceShare] = field(default_factory=list)
+    today: date | None = None  # the day the shares are paid up to (due on or before it)
     # water with a separate waste water advance: its share of advances_total / advances_paid and its schedule
     waste_water_advances_total: float = 0.0
     waste_water_advances_paid: float = 0.0
@@ -140,8 +145,23 @@ class Bucket:
     def projected_waste_water_costs(self) -> float:
         return self.costs.waste_water + self.forecast_costs.waste_water
 
+    @property
+    def covered_days(self) -> int:
+        return (self.end - (self.covered_from or self.start)).days + 1
+
+    @property
+    def _recommends(self) -> bool:
+        # a week or a month (or a short rest of a year) says nothing about a whole year's advance:
+        # one winter month would ask for far too much, one summer month for far too little
+        return not self.advances_prorated or self.covered_days >= 360
+
     def _per_payment(self, costs: float, per_year: float | None, period_months: float | None) -> float:
-        months = max(1, round(((self.end - (self.covered_from or self.start)).days + 1) / DAYS_PER_MONTH))
+        # the exact months of the covered days: 22 days are 0.72 months, not a whole one; whole
+        # calendar months (28–31 days) and years stay whole
+        months = self.covered_days / DAYS_PER_MONTH
+        if abs(months - round(months)) < 0.1:
+            months = round(months)
+        months = max(months, 1 / DAYS_PER_MONTH)
         per_year = per_year or 12 / (period_months or 1)
         # months without a payment (e.g. 11 instalments) raise the amount per payment; a bonus larger
         # than the costs never makes a negative advance
@@ -150,7 +170,7 @@ class Bucket:
     @property
     def recommended_advance(self) -> float | None:
         """Advance per payment covering the projected costs (without the waste water if it has its own advance)."""
-        if not self.advance_amount or self.advances_total <= 0:
+        if not self.advance_amount or self.advances_total <= 0 or not self._recommends:
             return None
         costs = self.projected_costs
         if self.waste_water_advance_amount:
@@ -160,7 +180,7 @@ class Bucket:
     @property
     def recommended_waste_water_advance(self) -> float | None:
         """Separate waste water advance per payment covering the projected waste water costs."""
-        if not self.waste_water_advance_amount or self.waste_water_advances_total <= 0:
+        if not self.waste_water_advance_amount or self.waste_water_advances_total <= 0 or not self._recommends:
             return None
         return self._per_payment(self.projected_waste_water_costs, self.waste_water_advance_payments_per_year,
                                  self.waste_water_advance_period_months)
@@ -632,12 +652,17 @@ class MeterStatistics:
             # a retired meter has no costs after its last reading, so its advances end there as well
             advance_end = end if self.forecast_enabled else min(end, self.last)
             # no costs before the first reading: advances for that time are not set against costs
-            water = advances_covered(self.contracts, start, advance_end, self.first, "water")
-            waste = advances_covered(self.contracts, start, advance_end, self.first, "waste_water")
-            b.waste_water_advances_total = sum(a for _, _, a in waste)
-            b.waste_water_advances_paid = sum(a for _, due, a in waste if due <= self.today)
-            b.advances_total = sum(a for _, _, a in water) + b.waste_water_advances_total
-            b.advances_paid = sum(a for _, due, a in water if due <= self.today) + b.waste_water_advances_paid
+            # contract periods: the payments due in them, as the bill counts them; calendar periods
+            # (week, month, year): only the share of each payment that pays for the bucket's own days
+            b.advances_prorated = period != Period.CONTRACT
+            b.today = self.today
+            b.advance_shares = advance_shares(self.contracts, start, advance_end, self.first, b.advances_prorated)
+            water = [(p.due, p.counted) for p in b.advance_shares if p.stream == "water"]
+            waste = [(p.due, p.counted) for p in b.advance_shares if p.stream == "waste_water"]
+            b.waste_water_advances_total = sum(a for _, a in waste)
+            b.waste_water_advances_paid = sum(a for due, a in waste if due <= self.today)
+            b.advances_total = sum(a for _, a in water) + b.waste_water_advances_total
+            b.advances_paid = sum(a for due, a in water if due <= self.today) + b.waste_water_advances_paid
             # contract in force today (or at the bucket's end for past buckets)
             ref_day = min(end, max(self.today, start))
             ref = contract_on(ref_day, self.contracts) if water or waste else None

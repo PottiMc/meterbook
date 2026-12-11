@@ -32,6 +32,7 @@ import { useCurrentProperty } from "../../lib/property";
 import { fmtTemp, methodText, modelOf } from "../../lib/setup";
 import { useStoredFlag } from "../../lib/useMedia";
 import { B, rich } from "./rich";
+import { AdvancesTip, AveragesTip, BalanceTip, CompareTip, ConsumptionTip, CostLineTip, DetailValueTip, PerPersonTip, ProjectionTip, SoFarTip, SumTip, WeatherTip, type CostKind } from "./tips";
 
 const MAIN_PERIODS: { p: Period; labelKey: TKey }[] = [
   { p: "week", labelKey: "meter.analysis.tab.week" },
@@ -215,7 +216,10 @@ function DetailRow({
   return (
     <div className="detail-row" aria-live="polite">
       <div className="detail-left">
-        <span className="detail-title">{title}</span>
+        <span className="detail-title">
+          {title}
+          <DetailValueTip title={title} />
+        </span>
         <span className="detail-value">
           {value}
           {costs && <span className="muted"> · {costs}</span>}
@@ -225,6 +229,7 @@ function DetailRow({
         <div className="detail-right">
           <span className="muted small">
             {compareLabel} {compareValue}
+            <CompareTip />
           </span>
           <TrendChip change={change} unit={unit} sameText={sameText} inverse={inverse} />
         </div>
@@ -274,6 +279,7 @@ function WeatherLine({ point, bucket, inverse, reference, unit }: { point?: Weat
           title={t("meter.analysis.weather_adjusted_title")}
         />
       )}
+      <WeatherTip />
     </>
   );
 }
@@ -452,7 +458,8 @@ function PerPersonBlock({ b, unit }: { b: BucketOut; unit: string }) {
   return (
     <div className="per-person">
       <p className="per-person-head">
-        <Icon name="users" size={16} /> <span>{t("meter.analysis.pp.title")}</span>{" "}
+        <Icon name="users" size={16} /> <span>{t("meter.analysis.pp.title")}</span>
+        <PerPersonTip persons={persons} />{" "}
         <span className="muted small">{t("meter.analysis.pp.persons", { n: persons })}</span>
       </p>
       <dl className="averages3">
@@ -489,14 +496,22 @@ function Tiles({ b, currency, feedIn, hideAdvances, today }: { b: BucketOut; cur
     const interval = advanceInterval(b.advance_period_months);
     // water with a separate waste water advance: one recommendation per advance
     const split = b.recommended_waste_water_advance !== null && b.waste_water_advance_amount !== null;
+    // some payment counts only in part (it also pays for days outside the period): say so
+    const partShares = !!b.advances_prorated && (b.advance_payments ?? []).some((p) => p.days !== null && p.days < p.interval_days);
     return (
       <div className="tiles">
         <div className="tile2">
           <span className="tile2-label">
             <Icon name="wallet" size={16} /> {t("meter.analysis.tiles.advances")}
+            <AdvancesTip b={b} currency={currency} />
           </span>
           <span className="tile2-value">{fmtMoney0(b.advances_paid, currency)}</span>
           <span className="tile2-sub">{t("meter.analysis.tiles.of_total", { total: fmtMoney0(b.advances_total, currency) })}</span>
+          {partShares && (
+            <span className="tile2-sub">
+              {t("meter.analysis.tiles.prorated", { from: fmtDayMonth(b.covered_from && b.covered_from > b.start ? b.covered_from : b.start), to: fmtDayMonth(b.end) })}
+            </span>
+          )}
           {b.waste_water_advances_total > 0 && (
             <span className="tile2-sub">{t("meter.analysis.tiles.of_which_waste_water", { amount: fmtMoney0(b.waste_water_advances_total, currency) })}</span>
           )}
@@ -508,6 +523,7 @@ function Tiles({ b, currency, feedIn, hideAdvances, today }: { b: BucketOut; cur
           <span className="tile2-label">
             <Icon name={refund ? "refund" : "payment"} size={16} />{" "}
             {finished ? t("meter.analysis.tiles.calculated") : refund ? t("meter.analysis.refund") : t("meter.analysis.additional_payment")}
+            <BalanceTip b={b} currency={currency} finished={finished} />
           </span>
           <span className="tile2-value">
             {finished ? (refund ? "+" : "−") : "≈ "}
@@ -550,6 +566,7 @@ function Tiles({ b, currency, feedIn, hideAdvances, today }: { b: BucketOut; cur
         <span className="tile2-label">
           <Icon name={feedIn ? "wallet" : moneyIcon(currency)} size={16} />{" "}
           {feedIn ? t("meter.analysis.tiles.revenue_so_far") : t("meter.analysis.tiles.costs_so_far")}
+          <SoFarTip b={b} feedIn={feedIn} />
         </span>
         <span className="tile2-value">{fmtMoney0(b.costs.total, currency)}</span>
         <span className="tile2-sub">{t("meter.analysis.tiles.until", { date: fmtDate(b.data_end ?? b.end) })}</span>
@@ -557,6 +574,7 @@ function Tiles({ b, currency, feedIn, hideAdvances, today }: { b: BucketOut; cur
       <div className="tile2">
         <span className="tile2-label">
           <Icon name="forecast" size={16} /> {hasForecast(b) ? t("meter.analysis.projection") : t("meter.analysis.tiles.total")}
+          {hasForecast(b) && <ProjectionTip b={b} currency={currency} />}
         </span>
         <span className="tile2-value">
           {hasForecast(b) ? "≈ " : ""}
@@ -583,6 +601,7 @@ function partAdvanceText(part: "water" | "waste_water", rec: number, current: nu
 }
 
 interface CostLine {
+  kind: CostKind;
   label: string;
   icon: string;
   value: number;
@@ -594,26 +613,28 @@ function costLines(b: BucketOut, feedIn: boolean): CostLine[] {
   const c = b.costs;
   const lines: CostLine[] = [
     {
+      kind: feedIn ? "feed_in" : "energy",
       label: feedIn ? t("meter.analysis.cost.feed_in") : t("meter.analysis.cost.energy"),
       icon: feedIn ? "wallet" : "electricity",
       value: c.energy + f.energy,
     },
   ];
-  if (c.base + f.base) lines.push({ label: t("meter.analysis.cost.base"), icon: "home", value: c.base + f.base });
-  if (c.meter + f.meter) lines.push({ label: t("meter.analysis.cost.meter"), icon: "gauge", value: c.meter + f.meter });
+  if (c.base + f.base) lines.push({ kind: "base", label: t("meter.analysis.cost.base"), icon: "home", value: c.base + f.base });
+  if (c.meter + f.meter) lines.push({ kind: "meter", label: t("meter.analysis.cost.meter"), icon: "gauge", value: c.meter + f.meter });
   if (c.waste_water + f.waste_water)
-    lines.push({ label: t("meter.analysis.cost.waste_water"), icon: "water_cold", value: c.waste_water + f.waste_water });
-  if (c.bonus + f.bonus) lines.push({ label: t("meter.analysis.cost.bonus"), icon: "gift", value: c.bonus + f.bonus, credit: true });
+    lines.push({ kind: "waste_water", label: t("meter.analysis.cost.waste_water"), icon: "water_cold", value: c.waste_water + f.waste_water });
+  if (c.bonus + f.bonus) lines.push({ kind: "bonus", label: t("meter.analysis.cost.bonus"), icon: "gift", value: c.bonus + f.bonus, credit: true });
   return lines;
 }
 
 /** Averages: projection over the covered part, or the measured part of an unfinished bucket. */
-function averageBasis(b: BucketOut): { consumption: number; costs: number; days: number } {
+function averageBasis(b: BucketOut): { consumption: number; costs: number; days: number; from: string; to: string } {
   if (b.complete || hasForecast(b) || !b.data_start || !b.data_end) {
+    const from = b.data_start && b.data_start > b.start ? b.data_start : b.start;
     const days = b.data_start && b.data_start > b.start ? daysInclusive(b.data_start, b.end) : b.days;
-    return { consumption: b.projected_consumption, costs: b.projected_costs, days };
+    return { consumption: b.projected_consumption, costs: b.projected_costs, days, from, to: b.end };
   }
-  return { consumption: b.consumption, costs: b.costs.total, days: daysInclusive(b.data_start, b.data_end) };
+  return { consumption: b.consumption, costs: b.costs.total, days: daysInclusive(b.data_start, b.data_end), from: b.data_start, to: b.data_end };
 }
 
 function Breakdown({
@@ -692,6 +713,7 @@ function Breakdown({
         <li className="bd-usage">
           <span className="bd-label">
             <Icon name="gauge" size={16} /> <span>{feedIn ? t("meter.analysis.fed_in") : t("common.consumption")}</span>
+            <ConsumptionTip b={b} unit={unit} title={feedIn ? t("meter.analysis.fed_in") : t("common.consumption")} />
           </span>
           <span className="bd-value">
             {forecast ? "≈ " : ""}
@@ -712,6 +734,7 @@ function Breakdown({
           <li key={l.label} className={l.credit ? "is-credit" : ""}>
             <span className="bd-label">
               <Icon name={l.icon} size={16} /> <span>{l.label}</span>
+              <CostLineTip kind={l.kind} label={l.label} b={b} unit={unit} currency={currency} value={l.value} />
             </span>
             <span className="bd-value">{fmtMoney(l.value, currency)}</span>
             <span className="bd-bar" aria-hidden="true">
@@ -723,6 +746,7 @@ function Breakdown({
           <li className="bd-total">
             <span className="bd-label">
               <span>{feedIn ? t("meter.analysis.bd.revenue") : t("meter.analysis.bd.sum")}</span>
+              <SumTip title={feedIn ? t("meter.analysis.bd.revenue") : t("meter.analysis.bd.sum")} spread={spread} />
             </span>
             <span className="bd-value">
               {forecast ? "≈ " : ""}
@@ -749,7 +773,10 @@ function Breakdown({
             ] as const
           ).map(([label, f]) => (
             <div key={label}>
-              <dt>{t(label)}</dt>
+              <dt>
+                {t(label)}
+                {f === 1 && <AveragesTip consumption={basis.consumption} days={basis.days} from={basis.from} to={basis.to} unit={unit} />}
+              </dt>
               <dd>
                 {fmtAmount(basis.consumption * avg(f))} {unit}
               </dd>

@@ -1434,3 +1434,95 @@ dialog.sheet::backdrop {
   gap: var(--sp-2);
   margin-top: var(--sp-2);
 }
+
+/* ---------- info tip: (i) next to a value, explains what it is and how it is worked out ---------- */
+.infotip-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: -4px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  opacity: 0.75;
+  cursor: pointer;
+  vertical-align: middle;
+}
+/* a bigger target on touch screens without a bigger icon */
+@media (pointer: coarse) {
+  .infotip-btn {
+    position: relative;
+  }
+  .infotip-btn::after {
+    content: "";
+    position: absolute;
+    inset: -10px;
+  }
+}
+.infotip-btn:hover,
+.infotip-btn.is-open,
+.infotip-btn:focus-visible {
+  opacity: 1;
+  color: var(--primary);
+}
+.infotip-pop {
+  position: fixed;
+  z-index: 60;
+  width: min(320px, calc(100vw - 16px));
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-3);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: normal;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+  animation: pop-in 0.16s var(--ease);
+}
+.infotip-title {
+  margin: 0 0 6px;
+  font-weight: var(--fw-semibold);
+}
+.infotip-body > p {
+  margin: 0 0 6px;
+  color: var(--text-muted);
+}
+.infotip-body > p:last-child {
+  margin-bottom: 0;
+}
+.infotip-calc {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-variant-numeric: tabular-nums;
+}
+.infotip-calc:last-child {
+  margin-bottom: 0;
+}
+.infotip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 1px 0;
+}
+.infotip-row > span:last-child {
+  white-space: nowrap;
+  text-align: right;
+}
+.infotip-row.is-strong {
+  margin-top: 4px;
+  padding-top: 5px;
+  border-top: 1px solid var(--border);
+  font-weight: var(--fw-semibold);
+}
+.infotip-row.is-muted {
+  color: var(--text-muted);
+}

@@ -37,9 +37,10 @@ def test_new_meter_does_not_get_a_refund_from_advances_before_its_first_reading(
     assert year.advances_total == pytest.approx(100)  # was 1,200: January–November set against December's costs
     assert year.advances_paid == pytest.approx(100)
     assert year.balance == pytest.approx(100 - year.projected_costs)
-    assert year.recommended_advance == pytest.approx(year.projected_costs)  # one month covered, not costs / 12
+    assert year.recommended_advance is None  # one month of a year says nothing about the advance
     contract = st.buckets(Period.CONTRACT)[0]
     assert contract.covered_from == date(2026, 12, 1) and contract.advances_total == pytest.approx(100)
+    assert contract.recommended_advance == pytest.approx(contract.projected_costs)  # one month covered, not costs / 12
 
 
 def test_payment_before_the_first_reading_counts_with_the_covered_share():

@@ -3,6 +3,7 @@ import { Link, Navigate } from "react-router-dom";
 import { useMeters, useOnboarding, useOnboardingMutation, useOverview } from "../api/hooks";
 import type { HeatmapYear, MeterOut, OverviewMeterOut, YearEstimateOut } from "../api/types";
 import { Icon, KindBadge } from "../components/Icon";
+import { InfoTip } from "../components/InfoTip";
 import { ReadingSheet } from "../components/ReadingSheet";
 import { RestoreFromFile } from "../components/RestoreFromFile";
 import { MiniBars, Sparkline } from "../components/Sparkline";
@@ -113,7 +114,12 @@ function Hero({ sums, year, today, currency }: { sums: Totals; year: number; tod
     <section className="hero" aria-label={t("overview.hero.title", { year })}>
       <div className="hero-top">
         <div className="hero-main">
-          <span className="hero-label">{t("overview.hero.title", { year })}</span>
+          <span className="hero-label">
+            {t("overview.hero.title", { year })}
+            <InfoTip title={t("overview.hero.title", { year })}>
+              <p>{t("overview.tip.hero", { year })}</p>
+            </InfoTip>
+          </span>
           <span className="hero-value">
             ≈ {fmtMoney0(sums.projected, currency)} {!sums.partial && <small>{t("common.per_year")}</small>}
           </span>
@@ -176,7 +182,12 @@ function EstimateHero({ sums, currency }: { sums: Totals; currency: string }) {
     <section className="hero" aria-label={t("overview.hero.title_estimate")}>
       <div className="hero-top">
         <div className="hero-main">
-          <span className="hero-label">{t("overview.hero.title_estimate")}</span>
+          <span className="hero-label">
+            {t("overview.hero.title_estimate")}
+            <InfoTip title={t("overview.hero.title_estimate")}>
+              <p>{t("overview.tip.hero_estimate")}</p>
+            </InfoTip>
+          </span>
           <span className="hero-value">
             ≈ {fmtMoney0(sums.yearly, currency)} <small>{t("common.per_year")}</small>
           </span>
@@ -402,6 +413,8 @@ interface Verdict {
   lead?: { amount: string; rest: string };
   /** secondary detail, shown when there is room */
   extra?: string;
+  /** explanation behind the (i) */
+  tip?: string;
 }
 
 /**
@@ -466,6 +479,7 @@ function verdict(meter: MeterOut, o: OverviewMeterOut | undefined, currency: str
         text: t("overview.verdict.advance_enough", { amount: fmtMoney0(o.balance, currency) }),
         lead: { amount: `≈ ${fmtMoney0(o.balance, currency)}`, rest: t("overview.verdict.advance_enough_rest") },
         extra: diff,
+        tip: t("overview.tip.verdict", { year: o.year }),
       };
     }
     const rec = o.recommended_advance;
@@ -488,6 +502,7 @@ function verdict(meter: MeterOut, o: OverviewMeterOut | undefined, currency: str
       icon: "payment",
       text: t("overview.verdict.additional_payment", { amount: fmtMoney0(-o.balance, currency) }),
       extra: parts.length ? parts.join(" · ") : diff,
+      tip: t("overview.tip.verdict", { year: o.year }),
     };
   }
   if (costs) {
@@ -517,6 +532,11 @@ function VerdictLine({ v, trend }: { v: Verdict | null; trend?: ReactNode }) {
           <span>{v.text}</span>
         )}
       </span>
+      {v.tip && (
+        <InfoTip title={v.text}>
+          <p>{v.tip}</p>
+        </InfoTip>
+      )}
       {trend}
       {v.extra && <span className="verdict-extra">{v.extra}</span>}
     </span>

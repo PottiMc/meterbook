@@ -62,5 +62,9 @@
   "hero.recorded_so_far": "di cui registrati",
   "hero.no_tariff": "Senza tariffa, non conteggiati: {names}.",
   "hero.add_tariff": "Aggiungi tariffa",
-  "summary.costs_new": "I tuoi contatori sono registrati qui dal {from} – si stima che l’energia ti costi ≈ <b>{amount}</b> all’anno."
+  "summary.costs_new": "I tuoi contatori sono registrati qui dal {from} – si stima che l’energia ti costi ≈ <b>{amount}</b> all’anno.",
+
+  "tip.hero": "Proiezione per tutto l’anno {year}: i costi registrati finora per tutti i contatori con tariffa più la previsione fino a fine anno. La barra mostra quanto è già maturato.",
+  "tip.hero_estimate": "Stima di quanto costa un anno intero: i 12 mesi dopo l’ultima lettura, in base al consumo finora. Diventa più precisa con ogni lettura.",
+  "tip.verdict": "Acconti {year} meno costi previsti {year} (misurati più previsione fino a fine anno). Contano solo gli acconti per i giorni con costi. Il calcolo esatto è nell’analisi del contatore."
 }
