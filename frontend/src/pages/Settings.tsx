@@ -9,6 +9,7 @@ import { useCurrentProperty } from "../lib/property";
 import { currencyOptions } from "../lib/propertyForm";
 import { t } from "../i18n";
 import { LanguageCard } from "../components/Language";
+import { useSystemStatus } from "../components/IntegrityBanner";
 
 /** The stored property with another currency (all other fields as they are). */
 function withCurrency(p: PropertyOut, currency: string): PropertyIn {
@@ -85,6 +86,13 @@ function SetupCard() {
   );
 }
 
+/** Small line at the bottom: which Meterbook version is running (from the backend). */
+function AppVersion() {
+  const { data } = useSystemStatus();
+  if (!data?.version) return null;
+  return <p className="muted small center">Meterbook · {t("settings.version", { version: data.version })}</p>;
+}
+
 export function Settings() {
   return (
     <div className="page narrow">
@@ -99,6 +107,7 @@ export function Settings() {
       <LanguageCard />
       <CurrencyCard />
       <SetupCard />
+      <AppVersion />
     </div>
   );
 }

@@ -16,6 +16,8 @@
   "setup.continue": "Continue setup",
   "setup.start": "Start assistant",
 
+  "version": "Version {version}",
+
   "ha.connected": "connected",
   "ha.not_connected": "not connected",
   "ha.sub": "Fetch meter readings automatically and report values back",

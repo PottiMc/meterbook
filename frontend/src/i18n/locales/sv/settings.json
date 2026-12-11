@@ -16,6 +16,8 @@
   "setup.continue": "Fortsätt installationen",
   "setup.start": "Starta guiden",
 
+  "version": "Version {version}",
+
   "ha.connected": "ansluten",
   "ha.not_connected": "inte ansluten",
   "ha.sub": "Hämta mätarställningar automatiskt och skicka tillbaka värden",

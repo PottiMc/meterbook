@@ -16,6 +16,8 @@
   "setup.continue": "Continua configurazione",
   "setup.start": "Avvia configurazione",
 
+  "version": "Versione {version}",
+
   "ha.connected": "connesso",
   "ha.not_connected": "non connesso",
   "ha.sub": "Recupera le letture automaticamente e rinvia i valori",

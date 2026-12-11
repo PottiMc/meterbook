@@ -16,6 +16,8 @@
   "setup.continue": "Continuar configuración",
   "setup.start": "Iniciar asistente",
 
+  "version": "Versión {version}",
+
   "ha.connected": "conectado",
   "ha.not_connected": "no conectado",
   "ha.sub": "Obtener lecturas automáticamente y devolver valores",

@@ -16,6 +16,8 @@
   "setup.continue": "Reprendre la configuration",
   "setup.start": "Lancer l'assistant",
 
+  "version": "Version {version}",
+
   "ha.connected": "connecté",
   "ha.not_connected": "non connecté",
   "ha.sub": "Récupérer les index automatiquement et renvoyer des valeurs",

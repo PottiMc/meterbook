@@ -16,6 +16,8 @@
   "setup.continue": "Einrichtung fortsetzen",
   "setup.start": "Assistent starten",
 
+  "version": "Version {version}",
+
   "ha.connected": "verbunden",
   "ha.not_connected": "nicht verbunden",
   "ha.sub": "Zählerstände automatisch holen und Werte zurückmelden",

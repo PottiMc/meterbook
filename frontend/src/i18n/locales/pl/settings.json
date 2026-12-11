@@ -16,6 +16,8 @@
   "setup.continue": "Kontynuuj konfigurację",
   "setup.start": "Uruchom kreator",
 
+  "version": "Wersja {version}",
+
   "ha.connected": "połączono",
   "ha.not_connected": "nie połączono",
   "ha.sub": "Automatycznie pobieraj stany liczników i odsyłaj wartości",
