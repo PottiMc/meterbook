@@ -147,7 +147,9 @@ def advance_shares(
             if due >= start:
                 result.append(AdvanceShare(stream, due, amount, amount, None, interval))
             continue
-        if start <= covered_from <= end and next_due > covered_from:
+        # costs begin inside the period: the payment before pays for its first days with its share.
+        # From the period's start on, a payment due before it belongs to the period before (as on the bill)
+        if start < covered_from <= end and next_due > covered_from:
             days = (next_due - covered_from).days
             result.append(AdvanceShare(stream, due, amount, amount * days / interval, days, interval))
     return result

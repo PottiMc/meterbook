@@ -205,5 +205,12 @@
 
   "rate_price_line": "{name} {price} {cur}",
   "tiered": "Staffelpreis mit {n, plural, one {# Stufe} other {# Stufen}}",
-  "net_metering_short": "Saldierung"
+  "net_metering_short": "Saldierung",
+  "meters.title": "Zähler zu diesem Vertrag",
+  "meters.lead": "Mit diesen Angaben rechnet Meterbook die Zeit vor deinem ersten erfassten Zählerstand genauer. Alles ist freiwillig.",
+  "meters.start_reading": "Zählerstand am {date}",
+  "meters.start_reading_hint": "Dein erster erfasster Stand ist vom {date}. Mit dem Stand zum Vertragsbeginn ist die Zeit dazwischen gemessen statt geschätzt.",
+  "meters.start_reading_hint_none": "Mit dem Stand zum Vertragsbeginn rechnet Meterbook ab diesem Tag mit echten Werten.",
+  "meters.err_annual": "{meter}: Der Jahresverbrauch ist keine gültige Zahl.",
+  "meters.err_reading": "{meter}: Der Zählerstand ist keine gültige Zahl."
 }

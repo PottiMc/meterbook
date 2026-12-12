@@ -64,7 +64,7 @@
   "hero.add_tariff": "Tarif anlegen",
   "summary.costs_new": "Deine Zähler laufen hier seit dem {from} – geschätzt kostet dich die Energie ≈ <b>{amount}</b> im Jahr.",
 
-  "tip.hero": "So viel kosten dich alle Zähler mit Tarif im Jahr {year} voraussichtlich: die bisher gemessenen Kosten plus eine Schätzung bis Jahresende. Der Balken zeigt, wie viel davon schon angefallen ist.",
+  "tip.hero": "So viel kosten dich alle Zähler mit Tarif im Jahr {year} voraussichtlich: was gemessen ist, plus eine Schätzung für die Tage ohne Zählerstände. Der Balken zeigt, wie viel davon schon gemessen ist.",
   "tip.hero_estimate": "Eine Schätzung, was dich ein ganzes Jahr kostet: die 12 Monate nach deiner letzten Ablesung, berechnet aus deinem bisherigen Verbrauch. Mit jeder Ablesung wird sie genauer.",
   "tip.verdict": "Reichen deine Abschläge für {year}? Abschläge minus erwartete Kosten bis Jahresende. Ein Plus heißt Geld zurück, ein Minus heißt nachzahlen. Die genaue Rechnung steht in der Auswertung des Zählers."
 }

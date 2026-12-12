@@ -34,7 +34,8 @@ def test_single_reading_in_december_gets_a_whole_year():
     assert year is not None and year.covered_from == date(2026, 12, 10)
     # the calendar year holds only 10.–31.12.
     assert year.consumption == 0
-    assert 2300 / 365 * 21 < year.projected_consumption < 2300 / 365 * 22
+    # a heat pump uses more than an average day in December (typical year, no weather data here)
+    assert 2300 / 365 * 22 < year.projected_consumption < 2300 / 365 * 22 * 2.2
     est = stats.year_estimate()
     assert est is not None
     assert est.start == date(2026, 12, 11) and est.end == date(2027, 12, 10)

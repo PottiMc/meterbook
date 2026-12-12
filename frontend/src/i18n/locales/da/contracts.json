@@ -204,5 +204,12 @@
   "form.error.tier_same": "To pristrin har samme grænse.",
   "rate_price_line": "{name} {price} {cur}",
   "tiered": "Trappepris med {n, plural, one {# trin} other {# trin}}",
-  "net_metering_short": "Nettoafregning"
+  "net_metering_short": "Nettoafregning",
+  "meters.title": "Målere i denne aftale",
+  "meters.lead": "Med disse oplysninger regner Meterbook tiden før din første registrerede aflæsning mere præcist. Alt er frivilligt.",
+  "meters.start_reading": "Målerstand den {date}",
+  "meters.start_reading_hint": "Din første registrerede aflæsning er fra {date}. Med standen ved aftalens start bliver tiden imellem målt i stedet for anslået.",
+  "meters.start_reading_hint_none": "Med standen ved aftalens start regner Meterbook med rigtige værdier fra den dag.",
+  "meters.err_annual": "{meter}: årsforbruget er ikke et gyldigt tal.",
+  "meters.err_reading": "{meter}: målerstanden er ikke et gyldigt tal."
 }

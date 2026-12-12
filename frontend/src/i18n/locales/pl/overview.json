@@ -64,7 +64,7 @@
   "hero.add_tariff": "Dodaj taryfę",
   "summary.costs_new": "Twoje liczniki są tu rejestrowane od {from} – szacunkowo energia będzie cię kosztować ≈ <b>{amount}</b> rocznie.",
 
-  "tip.hero": "Tyle prawdopodobnie będą cię kosztować wszystkie liczniki z taryfą w {year}: koszty zmierzone do tej pory plus szacunek do końca roku. Pasek pokazuje, ile już wydano.",
+  "tip.hero": "Tyle prawdopodobnie będą cię kosztować wszystkie liczniki z taryfą w {year}: to, co zmierzono, plus szacunek na dni bez odczytów. Pasek pokazuje, ile jest już zmierzone.",
   "tip.hero_estimate": "Szacunek kosztu całego roku: 12 miesięcy po twoim ostatnim odczycie, wyliczone z dotychczasowego zużycia. Z każdym odczytem jest dokładniejszy.",
   "tip.verdict": "Czy twoje zaliczki na {year} wystarczą? Zaliczki minus oczekiwane koszty do końca roku. Plus oznacza zwrot, minus – dopłatę. Dokładne wyliczenie jest w analizie licznika."
 }

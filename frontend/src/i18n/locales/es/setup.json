@@ -22,7 +22,7 @@
   "step.location.title": "Ubicación y clima",
   "step.location.sub": "Temperatura exterior para la previsión",
   "bills.title": "¿Tienes facturas antiguas a mano?",
-  "bills.lead": "Cada factura anual indica la lectura del contador al inicio y al final del periodo, cada una con su fecha. Introduce lo que encuentres: cada año hace la previsión más precisa. Todo es opcional.",
+  "bills.lead": "Cada factura anual indica la lectura al principio y al final del periodo, con su fecha. La más importante es la lectura de tu última factura: desde ahí Meterbook calcula con valores reales en lugar de estimados. El consumo anual según el proveedor está en tu plan de pagos. Todo es opcional.",
   "bills.no_meters": "Todavía no hay contadores. Créalos en el paso «Contadores» y luego podrás introducir aquí sus lecturas anteriores.",
   "bills.so_far_none": "aún sin lecturas",
   "bills.so_far": "{n, plural, one {# lectura hasta ahora} other {# lecturas hasta ahora}}, la primera del {date}",
@@ -117,5 +117,6 @@
   "done.next_import_sub": "Desde la app EHW+ o un archivo CSV",
   "done.next_household": "Hogar y equipos en detalle",
   "done.next_household_sub": "Tamaño de la piscina, horarios de carga, otros consumidores, sensor de temperatura propio",
-  "done.to_overview": "Ir al resumen"
+  "done.to_overview": "Ir al resumen",
+  "bills.err_annual": "{meter}: el consumo anual no es un número válido."
 }

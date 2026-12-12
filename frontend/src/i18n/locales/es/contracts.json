@@ -204,5 +204,12 @@
   "form.error.tier_same": "Dos tramos de precio tienen el mismo límite.",
   "rate_price_line": "{name} {price} {cur}",
   "tiered": "Precio por tramos con {n, plural, one {# tramo} other {# tramos}}",
-  "net_metering_short": "Balance neto"
+  "net_metering_short": "Balance neto",
+  "meters.title": "Contadores de este contrato",
+  "meters.lead": "Con estos datos Meterbook calcula con más precisión el tiempo antes de tu primera lectura registrada. Todo es opcional.",
+  "meters.start_reading": "Lectura el {date}",
+  "meters.start_reading_hint": "Tu primera lectura registrada es del {date}. Con la lectura al inicio del contrato, el tiempo intermedio queda medido en lugar de estimado.",
+  "meters.start_reading_hint_none": "Con la lectura al inicio del contrato, Meterbook calcula con valores reales desde ese día.",
+  "meters.err_annual": "{meter}: el consumo anual no es un número válido.",
+  "meters.err_reading": "{meter}: la lectura no es un número válido."
 }

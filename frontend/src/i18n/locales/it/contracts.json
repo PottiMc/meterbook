@@ -204,5 +204,12 @@
   "form.error.tier_same": "Due scaglioni hanno lo stesso limite.",
   "rate_price_line": "{name} {price} {cur}",
   "tiered": "Prezzo a scaglioni con {n, plural, one {# scaglione} other {# scaglioni}}",
-  "net_metering_short": "Scambio sul posto"
+  "net_metering_short": "Scambio sul posto",
+  "meters.title": "Contatori di questo contratto",
+  "meters.lead": "Con questi dati Meterbook calcola in modo più preciso il periodo prima della tua prima lettura inserita. Tutto è facoltativo.",
+  "meters.start_reading": "Lettura al {date}",
+  "meters.start_reading_hint": "La tua prima lettura inserita è del {date}. Con la lettura all’inizio del contratto il periodo intermedio è misurato invece che stimato.",
+  "meters.start_reading_hint_none": "Con la lettura all’inizio del contratto Meterbook calcola con valori reali da quel giorno.",
+  "meters.err_annual": "{meter}: il consumo annuo non è un numero valido.",
+  "meters.err_reading": "{meter}: la lettura non è un numero valido."
 }

@@ -64,7 +64,7 @@
   "hero.add_tariff": "Add a tariff",
   "summary.costs_new": "Your meters have been recorded here since {from} – energy will cost you an estimated ≈ <b>{amount}</b> a year.",
 
-  "tip.hero": "What all meters with a tariff will probably cost you in {year}: the costs measured so far plus an estimate up to the end of the year. The bar shows how much of that has already been spent.",
+  "tip.hero": "What all meters with a tariff will probably cost you in {year}: what has been measured, plus an estimate for the days without meter readings. The bar shows how much of it is measured already.",
   "tip.hero_estimate": "An estimate of what a whole year costs you: the 12 months after your last reading, worked out from your usage so far. It gets more accurate with every reading.",
   "tip.verdict": "Are your advances for {year} enough? Advances minus the expected costs up to the end of the year. A plus means money back, a minus means paying extra. The full calculation is in the meter's analysis."
 }

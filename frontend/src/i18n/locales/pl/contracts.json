@@ -204,5 +204,12 @@
   "form.error.tier_same": "Dwa progi cenowe mają tę samą granicę.",
   "rate_price_line": "{name} {price} {cur}",
   "tiered": "Cena progowa: {n, plural, one {# próg} few {# progi} many {# progów} other {# progu}}",
-  "net_metering_short": "System opustów"
+  "net_metering_short": "System opustów",
+  "meters.title": "Liczniki tej umowy",
+  "meters.lead": "Dzięki tym danym Meterbook dokładniej liczy czas przed twoim pierwszym zapisanym odczytem. Wszystko jest dobrowolne.",
+  "meters.start_reading": "Odczyt z {date}",
+  "meters.start_reading_hint": "Twój pierwszy zapisany odczyt jest z {date}. Z odczytem z początku umowy czas pomiędzy jest zmierzony, a nie szacowany.",
+  "meters.start_reading_hint_none": "Z odczytem z początku umowy Meterbook liczy od tego dnia na prawdziwych wartościach.",
+  "meters.err_annual": "{meter}: roczne zużycie nie jest prawidłową liczbą.",
+  "meters.err_reading": "{meter}: odczyt nie jest prawidłową liczbą."
 }

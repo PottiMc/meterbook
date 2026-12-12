@@ -219,9 +219,16 @@ Under *More → Import*:
   forecast and costs; ratios are evaluated on period totals.
 - Garden water meters are deducted from the main meter's waste water volume.
 - Advance payments: first due on the contract start (or a given date), then on the payment day every
-  n months. A contract without a term pays on its payment day as well (January as the first month);
-  only payments from the first reading on are set against costs. Balance = advances − projected
-  costs (positive = refund). A contract period counts the advances due in it, as the bill does; a
+  n months. A contract without a term pays on its payment day as well and is billed in calendar
+  years. Balance = advances − projected costs (positive = refund).
+- Before the first reading: a contract usually ran before the first reading in Meterbook. The days
+  of its billing period before that reading are estimated, so advances and costs cover the same
+  time. The yearly figure comes from the supplier's yearly consumption (meter settings, setup
+  wizard or contract form), else from the advance (what the supplier assumed), else from the
+  household details; once 30 days are measured it is scaled to them. Temperature-dependent meters
+  follow the weather, or a typical year when the property has no location. A reading from the last
+  bill (setup wizard, or the start reading in the contract form) replaces the estimate with
+  measured values. A contract period counts the advances due in it, as the bill does; a
   week, month or year counts each advance only with the share of the days it pays for (until the
   next one), the same days as the costs. The recommended advance covers the projected costs over
   the exact days; weeks and months get none, since a single month says nothing about the year.

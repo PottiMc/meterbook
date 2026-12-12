@@ -204,5 +204,12 @@
   "form.error.tier_same": "Dois escalões de preço têm o mesmo limite.",
   "rate_price_line": "{name} {price} {cur}",
   "tiered": "Preço por escalões com {n, plural, one {# escalão} other {# escalões}}",
-  "net_metering_short": "Medição líquida"
+  "net_metering_short": "Medição líquida",
+  "meters.title": "Contadores deste contrato",
+  "meters.lead": "Com estes dados o Meterbook calcula com mais precisão o tempo antes da tua primeira leitura registada. Tudo é opcional.",
+  "meters.start_reading": "Leitura em {date}",
+  "meters.start_reading_hint": "A tua primeira leitura registada é de {date}. Com a leitura no início do contrato, o tempo entre as duas fica medido em vez de estimado.",
+  "meters.start_reading_hint_none": "Com a leitura no início do contrato, o Meterbook calcula com valores reais a partir desse dia.",
+  "meters.err_annual": "{meter}: o consumo anual não é um número válido.",
+  "meters.err_reading": "{meter}: a leitura não é um número válido."
 }

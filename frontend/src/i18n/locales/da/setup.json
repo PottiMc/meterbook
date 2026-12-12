@@ -22,7 +22,7 @@
   "step.location.title": "Placering og vejr",
   "step.location.sub": "Udetemperatur til prognosen",
   "bills.title": "Har du gamle opgørelser ved hånden?",
-  "bills.lead": "Hver årsopgørelse viser målerstanden ved periodens start og slutning, hver med dato. Indtast det, du finder: hvert år gør prognosen mere præcis. Alt er frivilligt.",
+  "bills.lead": "På hver årsafregning står målerstanden ved periodens start og slut, med dato. Vigtigst er standen fra din seneste afregning: derfra regner Meterbook med rigtige værdier i stedet for skøn. Årsforbruget ifølge forsyningsselskabet står i acontoplanen. Alt er frivilligt.",
   "bills.no_meters": "Der er ingen målere endnu. Opret dem i trinnet „Målere“, så kan du indtaste deres tidligere stande her.",
   "bills.so_far_none": "endnu ingen aflæsning",
   "bills.so_far": "{n, plural, one {# aflæsning indtil nu} other {# aflæsninger indtil nu}}, den første {date}",
@@ -117,5 +117,6 @@
   "done.next_import_sub": "Fra appen EHW+ eller en CSV-fil",
   "done.next_household": "Husstand & teknik i detaljer",
   "done.next_household_sub": "Poolstørrelse, ladetider, andre forbrugere, egen temperaturføler",
-  "done.to_overview": "Til oversigten"
+  "done.to_overview": "Til oversigten",
+  "bills.err_annual": "{meter}: årsforbruget er ikke et gyldigt tal."
 }

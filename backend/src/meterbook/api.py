@@ -447,7 +447,7 @@ def delete_exception(exception_id: int, session: Session = Depends(get_session))
 
 def _meter_out(session: Session, meter: models.Meter) -> MeterOut:
     stats = session.execute(
-        select(func.count(models.Reading.id), func.max(models.Reading.at)).where(
+        select(func.count(models.Reading.id), func.max(models.Reading.at), func.min(models.Reading.at)).where(
             models.Reading.meter_id == meter.id, models.Reading.status == "valid"
         )
     ).one()
@@ -461,6 +461,7 @@ def _meter_out(session: Session, meter: models.Meter) -> MeterOut:
     out = MeterOut.model_validate(meter)
     out.reading_count = stats[0]
     out.last_reading_at = stats[1]
+    out.first_reading_at = stats[2]
     out.last_value = last.value if last else None
     out.predecessor_id = predecessor
     out.excluded_contract_ids = [c.id for c in meter.excluded_contracts]
@@ -1037,6 +1038,11 @@ def _bucket_out(b: Bucket, exceptions: list[models.ExceptionPeriod] | None = Non
         advances_paid=round(b.advances_paid, 2),
         advances_prorated=b.advances_prorated,
         price_cap=b.price_cap,
+        estimated_from=b.estimated_from,
+        estimated_to=b.estimated_to,
+        estimated_consumption=round(b.estimated_consumption, 4),
+        estimated_costs=round(b.estimated_costs, 2),
+        estimate_basis=b.estimate_basis,
         advance_payments=[
             AdvancePaymentOut(stream=p.stream, due=p.due, amount=round(p.amount, 2), counted=round(p.counted, 2),
                                       days=p.days, interval_days=p.interval_days, paid=b.today is not None and p.due <= b.today)
@@ -1125,6 +1131,7 @@ def meter_statistics(
         forecast_enabled=stats.forecast_enabled,
         is_ratio=stats.is_ratio,
         forecast_method=stats.forecast_method,
+        estimate_source=stats.annual_source if stats.forecast_method == "estimate" else None,
         temperature_dependent=stats.sensitive,
         temperature_reason=stats.sensitive_reason,
         **fields("temperature_reason", stats.sensitive_reason),

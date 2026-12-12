@@ -3,6 +3,8 @@ values, forecast, advance payments and balance; monthly heatmap."""
 
 from __future__ import annotations
 
+import math
+
 import calendar
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
@@ -18,7 +20,7 @@ from .formula import Formula, FormulaError
 from .formula import parse as parse_formula
 from .model import Contract, Meter
 from .periods import Period, buckets
-from .setup import REASON_VIRTUAL_METER, Setup, annual_estimate, energy_per_unit, temperature_dependent
+from .setup import REASON_VIRTUAL_METER, Setup, annual_estimate, energy_per_unit, expected_annual, temperature_dependent
 from .statistics import billing, chain, chain_series
 from .consumers import Household, day_features, pv_split_array, pv_surplus_keys, pv_yield
 from .household_model import (MEASURED_SUBMETER, MIN_DAYS, Calibration, ModelForecaster, PvFit,
@@ -91,9 +93,17 @@ class Bucket:
     # the whole previous period (previous_consumption covers only the span measured in this bucket)
     previous_consumption_full: float | None = None
     previous_costs_full: float | None = None
-    # first day with costs (measured or forecast); later than ``start`` if the readings begin inside the bucket.
-    # Advances and balance then only cover covered_from..end.
+    # first day with costs (measured, estimated or forecast); later than ``start`` if the costs begin inside
+    # the bucket (no contract before, or more than a year before the first reading). Advances and balance
+    # then only cover covered_from..end.
     covered_from: date | None = None
+    # days before the first reading under a contract: their consumption is estimated (part of the forecast
+    # fields), because the contract and its advances ran before the meter was first read
+    estimated_from: date | None = None
+    estimated_to: date | None = None
+    estimated_consumption: float = 0.0
+    estimated_costs: float = 0.0
+    estimate_basis: str | None = None  # readings | supplier | advance | household
     forecast_consumption: float = 0.0
     forecast_low: float = 0.0
     forecast_high: float = 0.0
@@ -207,6 +217,40 @@ class YearEstimate:
     costs: DayCost
 
 
+BACKCAST_DAYS = 366  # the days before the first reading are estimated at most this far back
+BACKCAST_SCALE_DAYS = 30  # measured days needed to set the level of the yearly figure
+
+
+class NextYearBackcaster:
+    """Days before the first reading from the same days one or two years later (profile meters with a year of history)."""
+
+    def __init__(self, series: DailySeries, fallback):
+        self.series = series
+        self.fallback = fallback
+
+    def day(self, d: date):
+        from .forecast import DayForecast
+
+        values = []
+        for k in (1, 2):
+            try:
+                later = d.replace(year=d.year + k)
+            except ValueError:  # 29 February
+                later = d.replace(year=d.year + k, day=28)
+            if later in self.series.values:
+                values.append(self.series.values[later])
+        if not values:
+            return self.fallback.day(d)
+        mean = sum(values) / len(values)
+        spread = max(abs(v - mean) for v in values) if len(values) > 1 else 0.25 * mean
+        return DayForecast(mean, max(0.0, mean - spread), mean + spread)
+
+
+def typical_temp(d: date) -> float:
+    """Daily mean temperature of a typical Central European year: about 0.5 °C mid-January, 18.5 °C mid-July."""
+    return 9.5 - 9.0 * math.cos(2 * math.pi * (d.timetuple().tm_yday - 15) / 365.25)
+
+
 class EstimateForecaster:
     """First estimate from the household setup while there is (almost) no history."""
 
@@ -217,9 +261,12 @@ class EstimateForecaster:
         self.annual = annual
         self.last = last_day
         self.temperatures = temperatures or {}
-        self.sensitive = sensitive and bool(self.temperatures)
+        self.sensitive = sensitive
         if self.sensitive:
-            year_hdd = sum(hdd(t.t_mean, 15) for t in self.temperatures.values()) / max(1, len(self.temperatures)) * 365
+            # without weather data (no location) a typical year gives the winter/summer shape
+            temps = [t.t_mean for t in self.temperatures.values()] or [
+                typical_temp(date(2001, 1, 1) + timedelta(days=i)) for i in range(365)]
+            year_hdd = sum(hdd(t, 15) for t in temps) / len(temps) * 365
             self.per_hdd = 0.7 * annual / year_hdd if year_hdd else 0.0
             self.base = 0.3 * annual / 365
         else:
@@ -228,9 +275,12 @@ class EstimateForecaster:
     def day(self, d: date):
         from .forecast import DayForecast
 
-        t = self.temperatures.get(d)
-        value = self.base + (self.per_hdd * hdd(t.t_mean, 15) if t is not None and self.sensitive else 0.0)
-        if not self.sensitive:
+        if self.sensitive:
+            t = self.temperatures.get(d)
+            # a gap in the weather data counts as an average day, without data at all the typical year
+            mean = t.t_mean if t is not None else (None if self.temperatures else typical_temp(d))
+            value = self.base + self.per_hdd * hdd(mean, 15) if mean is not None else self.annual / 365
+        else:
             value = self.annual / 365
         return DayForecast(value, value * (1 - self.SPREAD), value * (1 + self.SPREAD))
 
@@ -392,7 +442,7 @@ class MeterStatistics:
         if household is not None and scenarios is not None and not self.is_ratio and not self.current.retired:
             self._use_household_model(household, scenarios, excluded_days or set())
         if self.forecast_method == "profile" and data_days < 14 and not self.is_ratio:
-            annual = annual_estimate(self.current, self.setup)
+            annual = expected_annual(self.current, self.setup)
             if annual:
                 self.forecaster = EstimateForecaster(annual, self.last, self.temperatures, self.sensitive)
                 self.forecast_method = "estimate"
@@ -415,6 +465,101 @@ class MeterStatistics:
         if (last_at is not None and last_at.time() != time.min and not self.is_ratio
                 and all(m.direction != Direction.INDIVIDUAL for m in self.chain)):
             self.last_day_share = (last_at - datetime.combine(last_at.date(), time.min)).total_seconds() / 86400
+        # yearly figure for a meter with (almost) no history: supplier, advance, household setup
+        self.annual, self.annual_source = self._annual()
+        if self.annual and not self.is_ratio and self.forecast_method in ("profile", "estimate") and data_days < 14:
+            self.forecaster = EstimateForecaster(self.annual, self.last, self.temperatures, self.sensitive)
+            self.forecast_method = "estimate"
+        self.backcast_basis: str | None = None
+        self.backcaster = self._backcaster()
+        self.backcast_start = self._backcast_start() if self.backcaster is not None else None
+
+    def _annual(self) -> tuple[float | None, str | None]:
+        """Yearly consumption in the meter unit and where it comes from (supplier | advance | household).
+
+        The supplier's figure from the advance plan is best. Without it the advance tells the same: the
+        supplier worked it out from the consumption it expects. The household setup is the last resort.
+        """
+        if self.formula is not None or self.is_ratio:
+            return None, None
+        if self.current.expected_annual:
+            return expected_annual(self.current, self.setup), "supplier"
+        derived = self._annual_from_advance()
+        if derived:
+            return derived, "advance"
+        estimate = annual_estimate(self.current, self.setup)
+        return (estimate, "household") if estimate else (None, None)
+
+    def _annual_from_advance(self) -> float | None:
+        """The yearly consumption the advance pays for: (advances per year − fixed costs) ÷ price per unit."""
+        if self.energy_only or not self.contracts or self.first is None:
+            return None
+        day = self.first
+        c = contract_on(day, self.contracts)
+        if c is None:
+            return None
+        yearly = c.advance_amount_on(day) * (payments_per_year(c, "water") or 0)
+        yearly += c.waste_water_advance_amount_on(day) * (payments_per_year(c, "waste_water") or 0)
+        if yearly <= 0:
+            return None
+        end = day + timedelta(days=364)
+        days = [day + timedelta(days=i) for i in range(365)]
+        fixed = self._costs(dict.fromkeys(days, 0.0), day, end).total
+        per_unit = (self._costs(dict.fromkeys(days, 1.0), day, end).total - fixed) / 365
+        if per_unit <= 0 or yearly <= fixed:
+            return None
+        return (yearly - fixed) / per_unit
+
+    def _backcaster(self):
+        """Estimate for the days before the first reading (see Bucket.estimated_from), or None.
+
+        A new user's first reading is rarely the start of the contract: it ran (and was paid) before.
+        The weather or household model reaches back as well as forward; a year of history repeats the
+        same days of the following year; otherwise the yearly figure (supplier or household setup) is
+        spread over the days by the weather, at the level of the measured days once there are enough.
+        """
+        if self.formula is not None or self.is_ratio or not self.contracts or self.first is None or self.last is None:
+            return None
+        measured = self.series.values
+        if self.forecast_method in ("weather", "model"):
+            self.backcast_basis = "readings"
+            return self.forecaster
+        if (self.last - self.first).days >= 364:
+            self.backcast_basis = "readings"
+            return NextYearBackcaster(self.series, self.forecaster)
+        annual = self.annual
+        if not annual:
+            self.backcast_basis = "readings" if measured else None
+            return self.forecaster if measured else None
+        self.backcast_basis = self.annual_source
+        if len(measured) >= BACKCAST_SCALE_DAYS:
+            # the yearly figure's spread over the days (weather), at the level of the measured days
+            shape = EstimateForecaster(annual, self.last, self.temperatures, self.sensitive)
+            expected = sum(shape.day(d).expected for d in measured)
+            actual = sum(measured.values())
+            if expected > 0 and actual > 0:
+                annual *= min(max(actual / expected, 0.5), 2.0)
+                self.backcast_basis = "readings"
+        return EstimateForecaster(annual, self.last, self.temperatures, self.sensitive)
+
+    def _backcast_start(self) -> date | None:
+        """Start of the billing period of the first reading: only there advances and costs are set against
+        each other on the bill. Earlier periods are not estimated (no made-up previous year to compare with)."""
+        assert self.first is not None
+        periods = buckets(Period.CONTRACT, self.first, self.first, self.contracts)
+        starts = [s for s, e, _ in periods if s <= self.first <= e]
+        if not starts:
+            return None
+        return max(max(starts), self.first - timedelta(days=BACKCAST_DAYS))
+
+    def _backcast_days(self, start: date, end: date) -> list[date]:
+        """Days of start..end before the first reading, in its billing period, on which a contract is in force."""
+        if self.backcaster is None or self.first is None or self.backcast_start is None:
+            return []
+        lo = max(start, self.backcast_start)
+        hi = min(end, self.first - timedelta(days=1))
+        days = [lo + timedelta(days=i) for i in range((hi - lo).days + 1)]
+        return [d for d in days if contract_on(d, self.contracts) is not None]
 
     def _use_household_model(self, hh: Household, scenarios: WeatherScenarios, excluded: set[date]) -> None:
         role = model_role(self.current, hh)
@@ -617,11 +762,12 @@ class MeterStatistics:
         data_start, data_end = max(start, self.first), min(end, self.last)
         has_data = data_start <= data_end
         future = self.forecaster.future_days(start, end) if self.forecast_enabled else []
-        if not has_data and not future:
+        before = self._backcast_days(start, end)
+        if not has_data and not future and not before:
             return None
         b = Bucket(label=label, name=name, start=start, end=end,
                    data_start=data_start if has_data else None, data_end=data_end if has_data else None,
-                   covered_from=max(start, self.first))
+                   covered_from=before[0] if before else max(start, self.first))
         if has_data:
             b.consumption = self.series.total(data_start, data_end)
             b.costs = self._costs(self.series.values, data_start, data_end)
@@ -649,6 +795,8 @@ class MeterStatistics:
             b.forecast_costs = self._costs(expected, future[0], future[-1])
         if has_data and data_end == self.last and self.forecast_enabled and self.last_day_share < 1:
             self._add_rest_of_last_day(b)
+        if before:
+            self._add_estimate_before(b, before)
         lo = b.covered_from or start
         b.price_cap = any(
             c.price_cap is not None and c.price_cap.start <= end and c.price_cap.end >= lo
@@ -662,7 +810,8 @@ class MeterStatistics:
             # (week, month, year): only the share of each payment that pays for the bucket's own days
             b.advances_prorated = period != Period.CONTRACT
             b.today = self.today
-            b.advance_shares = advance_shares(self.contracts, start, advance_end, self.first, b.advances_prorated)
+            b.advance_shares = advance_shares(self.contracts, start, advance_end, b.covered_from or start,
+                                              b.advances_prorated)
             water = [(p.due, p.counted) for p in b.advance_shares if p.stream == "water"]
             waste = [(p.due, p.counted) for p in b.advance_shares if p.stream == "waste_water"]
             b.waste_water_advances_total = sum(a for _, a in waste)
@@ -681,6 +830,21 @@ class MeterStatistics:
                 b.waste_water_advance_period_months = ref.schedule("waste_water").period_months
                 b.waste_water_advance_payments_per_year = payments_per_year(ref, "waste_water")
         return b
+
+    def _add_estimate_before(self, b: Bucket, days: list[date]) -> None:
+        """Estimated consumption and costs of the contract days before the first reading."""
+        assert self.backcaster is not None
+        forecasts = {d: self.backcaster.day(d) for d in days}
+        expected = {d: f.expected for d, f in forecasts.items()}
+        b.estimated_from, b.estimated_to = days[0], days[-1]
+        b.estimate_basis = self.backcast_basis
+        b.estimated_consumption = sum(expected.values())
+        b.forecast_consumption += b.estimated_consumption
+        b.forecast_low += sum(f.low for f in forecasts.values())
+        b.forecast_high += sum(f.high for f in forecasts.values())
+        costs = self._costs(expected, days[0], days[-1])
+        b.estimated_costs = costs.total
+        b.forecast_costs.add(costs)
 
     def _add_rest_of_last_day(self, b: Bucket) -> None:
         """Forecast for the part of the last day after the last reading (the day itself is measured)."""

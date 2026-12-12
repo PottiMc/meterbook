@@ -204,5 +204,12 @@
   "form.error.tier_same": "Två prissteg har samma gräns.",
   "rate_price_line": "{name} {price} {cur}",
   "tiered": "Stegpris med {n, plural, one {# steg} other {# steg}}",
-  "net_metering_short": "Nettodebitering"
+  "net_metering_short": "Nettodebitering",
+  "meters.title": "Mätare i det här avtalet",
+  "meters.lead": "Med de här uppgifterna räknar Meterbook tiden före din första registrerade avläsning mer exakt. Allt är frivilligt.",
+  "meters.start_reading": "Mätarställning den {date}",
+  "meters.start_reading_hint": "Din första registrerade avläsning är från {date}. Med ställningen vid avtalets start blir tiden däremellan uppmätt i stället för uppskattad.",
+  "meters.start_reading_hint_none": "Med ställningen vid avtalets start räknar Meterbook med verkliga värden från den dagen.",
+  "meters.err_annual": "{meter}: årsförbrukningen är inget giltigt tal.",
+  "meters.err_reading": "{meter}: mätarställningen är inget giltigt tal."
 }

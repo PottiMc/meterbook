@@ -64,7 +64,7 @@
   "hero.add_tariff": "Legg til tariff",
   "summary.costs_new": "Målerne dine registreres her siden {from} – energien koster deg anslagsvis ≈ <b>{amount}</b> i året.",
 
-  "tip.hero": "Så mye koster alle målere med tariff deg trolig i {year}: kostnadene målt så langt pluss et anslag til årets slutt. Søylen viser hvor mye som allerede er brukt.",
+  "tip.hero": "Så mye koster alle målere med tariff deg trolig i {year}: det som er målt, pluss et anslag for dagene uten avlesninger. Søylen viser hvor mye som allerede er målt.",
   "tip.hero_estimate": "Et anslag over hva et helt år koster deg: de 12 månedene etter den siste avlesningen din, beregnet ut fra forbruket ditt så langt. Det blir mer nøyaktig for hver avlesning.",
   "tip.verdict": "Holder a konto-betalingene dine for {year}? A konto minus forventede kostnader til årets slutt. Pluss betyr penger tilbake, minus betyr etterbetaling. Hele utregningen finner du i målerens analyse."
 }

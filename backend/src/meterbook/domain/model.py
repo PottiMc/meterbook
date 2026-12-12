@@ -334,3 +334,5 @@ class Meter:
     allow_negative: bool = False  # small drops count as negative consumption
     room_key: str | None = None
     temperature_dependent: str = "auto"  # auto | yes | no
+    # yearly consumption the supplier expects (advance plan): kWh for gas, else the meter unit
+    expected_annual: float | None = None

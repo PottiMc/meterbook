@@ -66,28 +66,60 @@ def test_contract_without_term_pays_on_its_advance_day():
     assert all(d.day == 15 for d in dates)
 
 
-def test_contract_without_term_counts_advances_from_the_first_reading():
+def test_contract_without_term_is_estimated_before_the_first_reading():
+    # first reading on 10.12., a heat pump contract without a term (170 €/month on the 15th): it ran before
     meter = Meter("1", MeterKind.HEAT_PUMP, "Wärmepumpe", "kWh",
                   readings=[Reading(datetime(2026, 12, 10, 13, 38), 2592)])
     c = Contract(MeterKind.HEAT_PUMP, "WP", unit_price_ct=19.49, base_price=9.5, base_price_period_months=1,
                  advance_amount=170, advance_day=15)
     stats = MeterStatistics([meter], [c], "1", today=date(2026, 12, 11))
-    year = stats.bucket(date(2026, 1, 1), date(2026, 12, 31), "2026")
+    year = stats.bucket(date(2026, 1, 1), date(2026, 12, 31), "2026", period=Period.YEAR)
     assert year is not None and year.advance_amount == 170
-    # the payment of 15.11. counts for 10.–14.12. (5 of 30 days), the one of 15.12. for 15.–31.12.
-    # (17 of 31 days): only the advances for the days the costs are counted for
-    assert year.advances_total == pytest.approx(170 * 5 / 30 + 170 * 17 / 31)
-    assert year.advances_paid == pytest.approx(170 * 5 / 30)
+    assert year.estimated_from == date(2026, 1, 1) and year.estimated_to == date(2026, 12, 9)
+    # the payment of 15.12.2025 pays for 1.–14.1. (14 of 31 days), the one of 15.12.2026 for 15.–31.12.
+    assert year.advances_total == pytest.approx(170 * 14 / 31 + 11 * 170 + 170 * 17 / 31)
+    # the advance is all that is known: the estimate takes the consumption it pays for
+    # the two measured days differ a little from the estimate
+    assert year.balance == pytest.approx(0, abs=10)
+    assert year.recommended_advance == pytest.approx(170, abs=1)
     december = stats.bucket(date(2026, 12, 1), date(2026, 12, 31), "12/2026", period=Period.MONTH)
-    assert december.advances_total == pytest.approx(year.advances_total)
-    # 22 days of December say nothing about a whole year's advance
-    assert december.recommended_advance is None and year.recommended_advance is None
+    assert december.advances_total == pytest.approx(170 * 14 / 30 + 170 * 17 / 31)
+    assert december.recommended_advance is None  # a month says nothing about a whole year's advance
     # the contract view counts the payments due in it, as the bill does
     contract = stats.bucket(date(2026, 1, 1), date(2026, 12, 31), "WP", period=Period.CONTRACT)
-    assert contract.advances_total == pytest.approx(170 * 5 / 30 + 170)
-    # recommendation from the 22 covered days (0.72 months), not as if they were a whole month
-    assert contract.recommended_advance == pytest.approx(contract.projected_costs / (22 / 30.4375))
+    assert contract.advances_total == pytest.approx(12 * 170)
 
+
+
+def _heat_pump_from_december():
+    meter = Meter("1", MeterKind.HEAT_PUMP, "Wärmepumpe", "kWh",
+                  readings=[Reading(datetime(2026, 12, 10, 13, 38), 2592)])
+    c = Contract(MeterKind.HEAT_PUMP, "WP", unit_price_ct=19.49, base_price=9.5, base_price_period_months=1,
+                 advance_amount=170, advance_day=15)
+    return MeterStatistics([meter], [c], "1", today=date(2026, 12, 11)), c
+
+
+def test_contract_without_term_is_billed_in_calendar_years():
+    _, c = _heat_pump_from_december()
+    periods = buckets(Period.CONTRACT, date(2025, 3, 1), date(2026, 12, 31), [c])
+    assert [(s, e) for s, e, _ in periods] == [(date(2025, 1, 1), date(2025, 12, 31)),
+                                             (date(2026, 1, 1), date(2026, 12, 31))]
+
+
+def test_estimate_stays_in_the_billing_period_of_the_first_reading():
+    stats, _ = _heat_pump_from_december()
+    # no made-up previous year: December 2025 is not estimated, so there is nothing to compare with
+    year = stats.bucket(date(2026, 1, 1), date(2026, 12, 31), "2026", period=Period.YEAR)
+    assert year.previous_consumption is None and year.previous_consumption_full is None
+    assert stats.bucket(date(2025, 1, 1), date(2025, 12, 31), "2025", period=Period.YEAR) is None
+    assert stats.bucket(date(2025, 12, 1), date(2025, 12, 31), "12/2025", period=Period.MONTH) is None
+
+
+def test_heat_pump_estimate_has_winter_and_summer_without_weather_data():
+    stats, _ = _heat_pump_from_december()
+    january = stats.bucket(date(2026, 1, 1), date(2026, 1, 31), "1/2026", period=Period.MONTH)
+    july = stats.bucket(date(2026, 7, 1), date(2026, 7, 31), "7/2026", period=Period.MONTH)
+    assert january.estimated_consumption > 3 * july.estimated_consumption
 
 def test_bucket_says_whether_a_price_cap_applies_to_its_days():
     meter = Meter("1", EL, "Strom", "kWh", readings=[Reading(datetime(2023, 1, 1), 0), Reading(datetime(2024, 12, 31), 7000)])

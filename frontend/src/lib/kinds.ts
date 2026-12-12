@@ -172,3 +172,6 @@ export const DIRECTION_LABELS = liveLabels("common.direction", ["rising", "falli
 export const STATUS_LABELS = liveLabels("common.status", ["valid", "review", "rejected"]);
 export const SOURCE_LABELS = liveLabels("common.source", ["manual", "import", "home_assistant"]);
 export const PERIOD_LABELS = liveLabels("common.period", ["year", "contract", "month", "week", "day", "custom"]);
+
+/** Unit of the supplier's yearly figure (advance plan): kWh for gas, else the meter unit. */
+export const annualUnit = (kind: string, unit: string) => (kind === "gas" ? "kWh" : unit);

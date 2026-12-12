@@ -204,5 +204,12 @@
   "form.error.tier_same": "Deux tranches ont le même seuil.",
   "rate_price_line": "{name} {price} {cur}",
   "tiered": "Prix par tranches ({n, plural, one {# tranche} other {# tranches}})",
-  "net_metering_short": "Compensation"
+  "net_metering_short": "Compensation",
+  "meters.title": "Compteurs de ce contrat",
+  "meters.lead": "Avec ces informations, Meterbook calcule plus précisément la période avant ton premier relevé saisi. Tout est facultatif.",
+  "meters.start_reading": "Relevé au {date}",
+  "meters.start_reading_hint": "Ton premier relevé saisi date du {date}. Avec le relevé au début du contrat, la période entre les deux est mesurée au lieu d’être estimée.",
+  "meters.start_reading_hint_none": "Avec le relevé au début du contrat, Meterbook calcule avec des valeurs réelles à partir de ce jour.",
+  "meters.err_annual": "{meter} : la consommation annuelle n’est pas un nombre valide.",
+  "meters.err_reading": "{meter} : le relevé n’est pas un nombre valide."
 }

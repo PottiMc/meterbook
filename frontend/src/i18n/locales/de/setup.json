@@ -22,7 +22,7 @@
   "step.location.title": "Standort & Wetter",
   "step.location.sub": "Außentemperatur für die Prognose",
   "bills.title": "Hast du alte Abrechnungen zur Hand?",
-  "bills.lead": "Auf jeder Jahresabrechnung stehen der Zählerstand am Anfang und am Ende des Zeitraums, jeweils mit Datum. Trag ein, was du findest: Jedes Jahr macht die Prognose genauer. Alles ist freiwillig.",
+  "bills.lead": "Auf jeder Jahresabrechnung stehen der Zählerstand am Anfang und am Ende des Zeitraums, jeweils mit Datum. Am wichtigsten ist der Stand von deiner letzten Abrechnung: Ab dann rechnet Meterbook mit echten Werten statt geschätzt. Den Jahresverbrauch laut Versorger findest du im Abschlagsplan. Alles ist freiwillig.",
   "bills.no_meters": "Es gibt noch keine Zähler. Leg sie im Schritt „Zähler“ an, dann kannst du hier ihre früheren Stände eintragen.",
   "bills.so_far_none": "bisher keine Ablesung",
   "bills.so_far": "{n, plural, one {bisher # Ablesung} other {bisher # Ablesungen}}, die erste vom {date}",
@@ -117,5 +117,6 @@
   "done.next_import_sub": "Aus der App EHW+ oder einer CSV-Datei",
   "done.next_household": "Haushalt & Technik im Detail",
   "done.next_household_sub": "Poolgröße, Ladezeiten, weitere Verbraucher, eigener Temperaturfühler",
-  "done.to_overview": "Zur Übersicht"
+  "done.to_overview": "Zur Übersicht",
+  "bills.err_annual": "{meter}: Der Jahresverbrauch ist keine gültige Zahl."
 }

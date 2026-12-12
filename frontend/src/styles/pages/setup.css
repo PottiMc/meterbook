@@ -237,6 +237,10 @@
 .wiz-bill-remove {
   flex: none;
 }
+/* the supplier's yearly figure under the rows, set apart from "+ further reading" */
+.wiz-bill-rows > .field {
+  margin-top: var(--sp-4);
+}
 
 /* Home Assistant: sensor per meter */
 .wiz-sensors {

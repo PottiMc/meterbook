@@ -22,7 +22,7 @@
   "step.location.title": "Sted og vær",
   "step.location.sub": "Utetemperatur for prognosen",
   "bills.title": "Har du gamle oppgjør for hånden?",
-  "bills.lead": "Hvert årsoppgjør viser målerstanden ved starten og slutten av perioden, hver med dato. Legg inn det du finner: hvert år gjør prognosen mer presis. Alt er frivillig.",
+  "bills.lead": "På hver årsavregning står målerstanden ved starten og slutten av perioden, med dato. Viktigst er standen fra siste avregning: derfra regner Meterbook med ekte verdier i stedet for anslag. Årsforbruket ifølge leverandøren står i betalingsplanen. Alt er frivillig.",
   "bills.no_meters": "Det finnes ingen målere ennå. Opprett dem i trinnet «Målere», så kan du legge inn tidligere stander her.",
   "bills.so_far_none": "ingen avlesning ennå",
   "bills.so_far": "{n, plural, one {# avlesning så langt} other {# avlesninger så langt}}, den første {date}",
@@ -117,5 +117,6 @@
   "done.next_import_sub": "Fra appen EHW+ eller en CSV-fil",
   "done.next_household": "Husholdning og teknikk i detalj",
   "done.next_household_sub": "Bassengstørrelse, ladetider, andre forbrukere, egen temperaturføler",
-  "done.to_overview": "Til oversikten"
+  "done.to_overview": "Til oversikten",
+  "bills.err_annual": "{meter}: årsforbruket er ikke et gyldig tall."
 }

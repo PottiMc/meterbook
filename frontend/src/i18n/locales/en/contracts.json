@@ -205,5 +205,12 @@
 
   "rate_price_line": "{name} {price} {cur}",
   "tiered": "Tiered price with {n, plural, one {# tier} other {# tiers}}",
-  "net_metering_short": "Net metering"
+  "net_metering_short": "Net metering",
+  "meters.title": "Meters of this contract",
+  "meters.lead": "With these details Meterbook works out the time before your first recorded meter reading more accurately. Everything is optional.",
+  "meters.start_reading": "Meter reading on {date}",
+  "meters.start_reading_hint": "Your first recorded reading is from {date}. With the reading at the contract start, the time in between is measured instead of estimated.",
+  "meters.start_reading_hint_none": "With the reading at the contract start, Meterbook uses real values from that day on.",
+  "meters.err_annual": "{meter}: the yearly consumption is not a valid number.",
+  "meters.err_reading": "{meter}: the meter reading is not a valid number."
 }

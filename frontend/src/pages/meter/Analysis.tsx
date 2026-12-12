@@ -11,6 +11,7 @@ import { Menu } from "../../components/Sheet";
 import { ErrorBox, Loading, Skeleton, TrendChip } from "../../components/ui";
 import { t, tField, tx, type TKey } from "../../i18n";
 import {
+  addDays,
   daysInclusive,
   fmtAmount,
   fmtDate,
@@ -389,7 +390,7 @@ function ForecastCard({ stats, unit, meter }: { stats: StatisticsOut; unit: stri
           <span className="icon-badge tone-primary" style={{ width: 32, height: 32 }}>
             <Icon name={icon} size={18} />
           </span>
-          <span>{methodText(method, modelOf(stats), unit)}</span>
+          <span>{methodText(method, modelOf(stats), unit, stats.estimate_source)}</span>
         </p>
         {method === "weather" && (
           <p className="muted small">{t("meter.analysis.forecast.hdd_explained")}</p>
@@ -589,6 +590,35 @@ function Tiles({ b, currency, feedIn, hideAdvances, today }: { b: BucketOut; cur
   );
 }
 
+/** The contract ran before the first reading: that time is estimated. Says on what, and how to make it exact. */
+function EstimateNote({ b, meter }: { b: BucketOut; meter: MeterOut }) {
+  if (!b.estimated_from || !b.estimated_to) return null;
+  const basis = b.estimate_basis ?? "readings";
+  return (
+    <p className="note">
+      <Icon name="forecast" size={16} />
+      <span>
+        {rich(
+          t("meter.analysis.estimate_note", {
+            from: fmtDate(b.estimated_from),
+            to: fmtDate(b.estimated_to),
+            first: fmtDate(addDays(b.estimated_to, 1)),
+            basis,
+          }),
+          { b: B },
+        )}{" "}
+        <Link to={`/meters/${meter.id}/readings`}>{t("meter.analysis.estimate_note_reading")}</Link>
+        {basis !== "supplier" && (
+          <>
+            {" · "}
+            <Link to={`/meters/${meter.id}/settings`}>{t("meter.analysis.estimate_note_annual")}</Link>
+          </>
+        )}
+      </span>
+    </p>
+  );
+}
+
 /** "Drinking water 20 € fits" / "Waste water 35 € monthly recommended" for one of two separate advances. */
 function partAdvanceText(part: "water" | "waste_water", rec: number, current: number, months: number | null, currency: string): string {
   if (Math.abs(rec - current) <= 1) return t("meter.analysis.tiles.part_advance_ok", { part, amount: fmtMoney0(current, currency) });
@@ -630,8 +660,10 @@ function costLines(b: BucketOut, feedIn: boolean): CostLine[] {
 /** Averages: projection over the covered part, or the measured part of an unfinished bucket. */
 function averageBasis(b: BucketOut): { consumption: number; costs: number; days: number; from: string; to: string } {
   if (b.complete || hasForecast(b) || !b.data_start || !b.data_end) {
-    const from = b.data_start && b.data_start > b.start ? b.data_start : b.start;
-    const days = b.data_start && b.data_start > b.start ? daysInclusive(b.data_start, b.end) : b.days;
+    // the projection covers the costed days: from the estimate before the first reading, else the first reading
+    const first = b.covered_from ?? b.data_start;
+    const from = first && first > b.start ? first : b.start;
+    const days = from > b.start ? daysInclusive(from, b.end) : b.days;
     return { consumption: b.projected_consumption, costs: b.projected_costs, days, from, to: b.end };
   }
   return { consumption: b.consumption, costs: b.costs.total, days: daysInclusive(b.data_start, b.data_end), from: b.data_start, to: b.data_end };
@@ -1459,6 +1491,7 @@ export function Analysis({ meter, currency }: { meter: MeterOut; currency: strin
 
         {focus && !noCosts && <h2 className="group-title">{t("meter.analysis.group.money")}</h2>}
         {focus && !noCosts && <Tiles b={focus} currency={currency} feedIn={feedIn} hideAdvances={!!meter.formula} today={today} />}
+        {focus && <EstimateNote b={focus} meter={meter} />}
         {focus && (ratio ? <RatioCard b={focus} unit={unit} /> : <Breakdown b={focus} unit={unit} currency={currency} feedIn={feedIn} noCosts={noCosts} billedViaParent={billedViaParent} yearEstimate={yearStats.data?.year_estimate ?? null} today={today} />)}
         {/* hold the place of tiles and breakdown while they load (no jump of what follows) */}
         {!focus && (yearStats.isLoading || stats.isLoading) && (
