@@ -95,6 +95,8 @@ export interface MeterBase {
   room_id?: number | null;
   /** auto (from the household setup) | yes | no */
   temperature_dependent?: TemperatureDependent | string;
+  /** yearly consumption the supplier expects (advance plan): kWh for gas, else the meter unit */
+  expected_annual?: number | null;
 }
 
 export const TEMPERATURE_DEPENDENT = ["auto", "yes", "no"] as const;
@@ -109,6 +111,7 @@ export interface MeterOut extends MeterBase {
   excluded_contract_ids: number[];
   reading_count: number;
   last_reading_at: ISODateTime | null;
+  first_reading_at?: ISODateTime | null;
   last_value: number | null;
   predecessor_id: number | null;
 }
@@ -383,6 +386,16 @@ export interface BucketOut {
   advances_paid: number;
   /** advances counted by the share of their days inside the bucket (week, month, year), not on their due date */
   advances_prorated?: boolean;
+  /** a contract's price cap applies to some of the bucket's days */
+  price_cap?: boolean;
+  /** contract days before the first reading: consumption and costs estimated, part of the forecast fields */
+  estimated_from?: ISODate | null;
+  estimated_to?: ISODate | null;
+  /** part of forecast_consumption / forecast_costs before the first reading */
+  estimated_consumption?: number;
+  estimated_costs?: number;
+  /** what the estimate before the first reading rests on */
+  estimate_basis?: "readings" | "supplier" | "advance" | "household" | null;
   /** the payments behind advances_total */
   advance_payments?: AdvancePayment[];
   /** advances_total - projected_costs; positive = refund */
@@ -444,6 +457,8 @@ export interface StatisticsOut {
   /** virtual meter with a ratio formula (no costs) */
   is_ratio: boolean;
   forecast_method?: ForecastMethod | string;
+  /** basis of a start estimate: supplier | advance | household */
+  estimate_source?: string | null;
   temperature_dependent?: boolean;
   temperature_reason?: string | null;
   temperature_reason_code?: string | null;

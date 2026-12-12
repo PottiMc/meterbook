@@ -22,7 +22,7 @@
   "step.location.title": "Location & weather",
   "step.location.sub": "Outdoor temperature for the forecast",
   "bills.title": "Do you have old bills at hand?",
-  "bills.lead": "Every annual bill shows the meter reading at the start and at the end of the period, each with a date. Enter what you find: every year makes the forecast more accurate. Everything is optional.",
+  "bills.lead": "Every yearly bill shows the meter reading at the start and end of the period, each with a date. The most important one is the reading from your last bill: from then on Meterbook uses real values instead of estimates. The yearly consumption per supplier is on your advance payment plan. Everything is optional.",
   "bills.no_meters": "There are no meters yet. Add them in the “Meters” step, then you can enter their earlier readings here.",
   "bills.so_far_none": "no reading yet",
   "bills.so_far": "{n, plural, one {# reading so far} other {# readings so far}}, the first on {date}",
@@ -117,5 +117,6 @@
   "done.next_import_sub": "From the EHW+ app or a CSV file",
   "done.next_household": "Household & equipment in detail",
   "done.next_household_sub": "Pool size, charging times, other consumers, your own temperature sensor",
-  "done.to_overview": "Go to overview"
+  "done.to_overview": "Go to overview",
+  "bills.err_annual": "{meter}: the yearly consumption is not a valid number."
 }

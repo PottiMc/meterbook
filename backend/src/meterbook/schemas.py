@@ -105,6 +105,8 @@ class MeterBase(BaseModel):
     portal_url: str | None = None
     room_id: int | None = None
     temperature_dependent: str = Field("auto", description="auto (from the household setup) | yes | no")
+    expected_annual: float | None = Field(None, ge=0, description="Yearly consumption the supplier expects "
+                                          "(advance plan): kWh for gas, else the meter unit")
 
     @field_validator("reading_reminder_dates", mode="before")
     @classmethod
@@ -148,6 +150,7 @@ class MeterPatch(BaseModel):
     portal_url: str | None = None
     room_id: int | None = None
     temperature_dependent: str | None = None
+    expected_annual: float | None = Field(None, ge=0)
 
     @field_validator("reading_reminder_dates", mode="before")
     @classmethod
@@ -161,6 +164,7 @@ class MeterOut(MeterBase, ORM):
     excluded_contract_ids: list[int] = []
     reading_count: int = 0
     last_reading_at: datetime | None = None
+    first_reading_at: datetime | None = None
     last_value: float | None = None
     predecessor_id: int | None = None
 
@@ -383,6 +387,14 @@ class BucketOut(BaseModel):
     advance_payments: list[AdvancePaymentOut] = Field(default_factory=list, description="The payments behind advances_total")
     advances_prorated: bool = Field(False, description="Advances counted by the share of their days inside the "
                                     "bucket (week, month, year) instead of on their due date (contract period)")
+    price_cap: bool = Field(False, description="A contract's price cap applies to some of the bucket's days")
+    estimated_from: date | None = Field(None, description="Contract days before the first reading: their consumption "
+                                        "and costs are estimated and part of the forecast fields")
+    estimated_to: date | None = None
+    estimated_consumption: float = Field(0.0, description="Part of forecast_consumption before the first reading")
+    estimated_costs: float = Field(0.0, description="Part of forecast_costs before the first reading")
+    estimate_basis: str | None = Field(None, description="What the estimate before the first reading rests on: "
+                                       "readings | supplier (yearly figure) | advance | household (setup)")
     balance: float | None = Field(None, description="advances_total - projected_costs; positive = refund")
     recommended_advance: float | None = Field(None, description="Advance per payment period covering projected costs")
     advance_amount: float | None = Field(None, description="Current advance per payment period")
@@ -444,6 +456,7 @@ class StatisticsOut(BaseModel):
     forecast_enabled: bool
     is_ratio: bool = Field(False, description="Virtual meter with a ratio formula (no costs)")
     forecast_method: str = Field("profile", description="weather | profile | estimate")
+    estimate_source: str | None = Field(None, description="Basis of a start estimate: supplier | advance | household")
     temperature_dependent: bool = False
     temperature_reason: str | None = None
     temperature_reason_code: str | None = None

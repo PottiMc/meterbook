@@ -22,7 +22,7 @@
   "step.location.title": "Localisation & météo",
   "step.location.sub": "Température extérieure pour la prévision",
   "bills.title": "As-tu d'anciennes factures sous la main ?",
-  "bills.lead": "Chaque facture annuelle indique l'index du compteur au début et à la fin de la période, chacun avec sa date. Saisis ce que tu trouves : chaque année rend la prévision plus précise. Tout est facultatif.",
+  "bills.lead": "Chaque facture annuelle indique le relevé au début et à la fin de la période, avec la date. Le plus important est le relevé de ta dernière facture : à partir de là, Meterbook calcule avec des valeurs réelles au lieu d’estimations. La consommation annuelle selon le fournisseur figure sur ton échéancier. Tout est facultatif.",
   "bills.no_meters": "Il n'y a pas encore de compteur. Crée-les à l'étape « Compteurs », puis tu pourras saisir ici leurs index précédents.",
   "bills.so_far_none": "aucun relevé pour l'instant",
   "bills.so_far": "{n, plural, one {# relevé pour l'instant} other {# relevés pour l'instant}}, le premier le {date}",
@@ -117,5 +117,6 @@
   "done.next_import_sub": "Depuis l'app EHW+ ou un fichier CSV",
   "done.next_household": "Foyer & équipements en détail",
   "done.next_household_sub": "Taille de la piscine, heures de recharge, autres consommateurs, sonde de température personnelle",
-  "done.to_overview": "Vers l'aperçu"
+  "done.to_overview": "Vers l'aperçu",
+  "bills.err_annual": "{meter} : la consommation annuelle n’est pas un nombre valide."
 }

@@ -75,6 +75,15 @@ def buckets(
     if period == Period.CONTRACT:
         ordered = sorted(contracts or [], key=lambda c: c.start or date.min)
         for i, c in enumerate(ordered):
+            if c.start is None and c.end is None and len(ordered) == 1:
+                # a contract without a term runs in calendar years (its advances start in January)
+                year = start.year
+                while date(year, 1, 1) <= end:
+                    y_start, y_end = date(year, 1, 1), date(year, 12, 31)
+                    result.append((y_start, y_end, Msg("period.contract", f"{c.name} ({y_start:%Y-%m-%d} – {y_end:%Y-%m-%d})",
+                                                       name=c.name, start=y_start, end=y_end)))
+                    year += 1
+                return result
             c_start = c.start or start
             c_end = c.end or end
             # a successor starting on the end day takes over that day

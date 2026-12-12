@@ -230,9 +230,16 @@ Unter *Mehr → Import*:
   Tagesreihe mit Prognose und Kosten; Verhältnisse werden auf den Summen je Zeitraum berechnet.
 - Gartenwasserzähler werden von der Abwassermenge des Hauptzählers abgezogen.
 - Abschläge: erste Fälligkeit zum Vertragsbeginn (oder an einem angegebenen Tag), dann alle n Monate
-  am Fälligkeitstag. Ein Vertrag ohne Laufzeit zahlt ebenso am Fälligkeitstag (Januar als erster
-  Monat); gegen die Kosten zählen nur Zahlungen ab der ersten Ablesung. Saldo = Abschläge −
-  hochgerechnete Kosten (positiv = Rückerstattung). Im Vertragszeitraum zählen die darin fälligen
+  am Fälligkeitstag. Ein Vertrag ohne Laufzeit zahlt ebenso am Fälligkeitstag und wird in
+  Kalenderjahren abgerechnet. Saldo = Abschläge − hochgerechnete Kosten (positiv = Rückerstattung).
+- Vor dem ersten Zählerstand: Meist lief ein Vertrag schon, bevor der erste Stand in Meterbook
+  steht. Die Tage seines Abrechnungszeitraums davor werden geschätzt, damit Abschläge und Kosten
+  dieselbe Zeit abdecken. Der Jahreswert kommt aus dem Jahresverbrauch laut Versorger
+  (Zählereinstellungen, Einrichtung oder Vertragsformular), sonst aus dem Abschlag (so viel, wie der
+  Versorger angenommen hat), sonst aus den Haushaltsangaben; ab 30 gemessenen Tagen wird er daran
+  angeglichen. Temperaturabhängige Zähler folgen dem Wetter, ohne Standort einem typischen Jahr.
+  Ein Stand von der letzten Abrechnung (Einrichtung, oder Stand zum Vertragsbeginn im
+  Vertragsformular) ersetzt die Schätzung durch Messwerte. Im Vertragszeitraum zählen die darin fälligen
   Abschläge wie in der Abrechnung; in Woche, Monat und Jahr zählt jeder Abschlag nur anteilig mit
   den Tagen, für die er gilt (bis zum nächsten), also für dieselben Tage wie die Kosten. Der
   empfohlene Abschlag deckt die hochgerechneten Kosten, auf die genauen Tage gerechnet; für Woche

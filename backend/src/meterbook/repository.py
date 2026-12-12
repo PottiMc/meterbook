@@ -43,6 +43,7 @@ def to_domain_meter(row: models.Meter, include_review: bool = False,
         allow_negative=bool(row.allow_negative),
         room_key=str(row.room_id) if row.room_id else None,
         temperature_dependent=row.temperature_dependent or "auto",
+        expected_annual=row.expected_annual or None,
     )
 
 

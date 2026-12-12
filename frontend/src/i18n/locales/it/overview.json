@@ -64,7 +64,7 @@
   "hero.add_tariff": "Aggiungi tariffa",
   "summary.costs_new": "I tuoi contatori sono registrati qui dal {from} – si stima che l’energia ti costi ≈ <b>{amount}</b> all’anno.",
 
-  "tip.hero": "Quanto ti costeranno probabilmente tutti i contatori con tariffa nel {year}: i costi misurati finora più una stima fino a fine anno. La barra mostra quanto è già stato speso.",
+  "tip.hero": "Quanto ti costeranno probabilmente tutti i contatori con tariffa nel {year}: quanto misurato più una stima per i giorni senza letture. La barra mostra quanto è già misurato.",
   "tip.hero_estimate": "Una stima di quanto ti costa un anno intero: i 12 mesi dopo la tua ultima lettura, calcolati dai tuoi consumi finora. Diventa più precisa a ogni lettura.",
   "tip.verdict": "I tuoi acconti per il {year} bastano? Acconti meno costi previsti fino a fine anno. Un più significa rimborso, un meno un conguaglio da pagare. Il calcolo dettagliato è nell’analisi del contatore."
 }

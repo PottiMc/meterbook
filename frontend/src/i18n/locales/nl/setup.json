@@ -22,7 +22,7 @@
   "step.location.title": "Locatie & weer",
   "step.location.sub": "Buitentemperatuur voor de prognose",
   "bills.title": "Heb je oude afrekeningen bij de hand?",
-  "bills.lead": "Op elke jaarafrekening staan de meterstand aan het begin en aan het einde van de periode, elk met datum. Vul in wat je vindt: elk jaar maakt de prognose nauwkeuriger. Alles is vrijwillig.",
+  "bills.lead": "Op elke jaarafrekening staan de meterstand aan het begin en aan het eind van de periode, met datum. Het belangrijkst is de stand van je laatste afrekening: vanaf dan rekent Meterbook met echte waarden in plaats van schattingen. Het jaarverbruik volgens de leverancier staat in je voorschotoverzicht. Alles is vrijwillig.",
   "bills.no_meters": "Er zijn nog geen meters. Maak ze aan in de stap “Meters”, dan kun je hier hun eerdere standen invullen.",
   "bills.so_far_none": "nog geen meteropname",
   "bills.so_far": "{n, plural, one {tot nu toe # meteropname} other {tot nu toe # meteropnames}}, de eerste van {date}",
@@ -117,5 +117,6 @@
   "done.next_import_sub": "Uit de app EHW+ of een CSV-bestand",
   "done.next_household": "Huishouden & techniek in detail",
   "done.next_household_sub": "Grootte van het zwembad, laadtijden, andere verbruikers, eigen temperatuursensor",
-  "done.to_overview": "Naar overzicht"
+  "done.to_overview": "Naar overzicht",
+  "bills.err_annual": "{meter}: het jaarverbruik is geen geldig getal."
 }

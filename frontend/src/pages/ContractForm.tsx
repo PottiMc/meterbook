@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { useContract, useContractMutations, useMeters } from "../api/hooks";
+import { useContract, useContractMutations, useInvalidateMeterData, useMeters } from "../api/hooks";
+import { api } from "../api/client";
 import { EXTRA_REGISTERS, METER_KINDS, type ContractIn, type CountryProfile, type ExtraRegister, type MeterOut, type PriceChange } from "../api/types";
 import { Icon } from "../components/Icon";
 import { ConfirmButton, ErrorBox, isNotFound, Loading, NotFound, SectionHeader } from "../components/ui";
 import { copyContract, defaultPriceUnit, emptyContract, instalmentsPerYear, ratesOf } from "../lib/contracts";
 import { countryName, profileTax, rateName, rateOfRegister, useCountryProfile } from "../lib/countries";
-import { currencyParams, fmtDate, fmtInput, fmtMoney, fmtMoneyInput, fmtPriceInput, parseDecimal, toCents } from "../lib/format";
+import { currencyParams, fmtDate, fmtInput, fmtMoney, fmtMoneyInput, fmtPriceInput, fromLocalInput, parseDecimal, toCents } from "../lib/format";
 import { isFeedIn, isWater, kindInfo, MONTHS_LONG, MONTHS_SHORT, priceUnitLabel } from "../lib/kinds";
 import { useCurrentProperty } from "../lib/property";
 import { t, type TKey } from "../i18n";
 import { rich } from "./meter/rich";
+import { ExpectedAnnualField, parseAnnual } from "./meter/ExpectedAnnualField";
 
 /**
  * "money": an amount in the currency, at least two decimals ("9,50"). "price": a unit price, entered
@@ -379,6 +381,10 @@ function Editor({
   const [err, setErr] = useState<string | null>(null);
   const set = (k: Key, v: string | boolean) => setS((prev) => ({ ...prev, [k]: v }));
   const { data: meters } = useMeters(propertyId);
+  const invalidateMeters = useInvalidateMeterData();
+  // per meter of the kind: the reading on the contract start and the supplier's yearly figure
+  const [meterInputs, setMeterInputs] = useState<Record<number, { reading: string; annual?: string }>>({});
+  const [sideError, setSideError] = useState<unknown>(null);
 
   const kind = String(s.kind);
   const feedIn = isFeedIn(kind);
@@ -422,6 +428,13 @@ function Editor({
     cancellation: showAll || profile.cancellation || filled("cancellation_weeks") || filled("reminder_days"),
   };
   const hiddenSomething = Object.values(show).some((v) => !v);
+  // the meters this contract bills, for the reading on its start and the supplier's yearly figure
+  const ownMeters = feedIn ? [] : kindMeters.filter((m) => m.kind === kind && !m.formula && m.direction === "rising" && m.costs_enabled);
+  const startDate = /^\d{4}-\d{2}-\d{2}$/.test(String(s.start ?? "")) ? String(s.start) : null;
+  const needsStartReading = (m: MeterOut) => !!startDate && (!m.first_reading_at || m.first_reading_at.slice(0, 10) > startDate);
+  const annualOf = (m: MeterOut) => meterInputs[m.id]?.annual ?? fmtInput(m.expected_annual);
+  const setMeterInput = (id: number, patch: { reading?: string; annual?: string }) =>
+    setMeterInputs((prev) => ({ ...prev, [id]: { reading: prev[id]?.reading ?? "", annual: prev[id]?.annual, ...patch } }));
 
   const text = (k: Key, opts: { type?: string; wide?: boolean; placeholder?: string; label?: string; hint?: ReactNode } = {}) => {
     const ft = TYPES[k];
@@ -708,8 +721,32 @@ function Editor({
     if (skip.length >= 12) return setErr(t("contracts.form.error.no_paid_month"));
     body.price_changes = parsed.changes;
     body.advance_skip_months = skip;
+    // readings on the contract start and yearly figures of its meters
+    const sideJobs: (() => Promise<unknown>)[] = [];
+    for (const m of ownMeters) {
+      const annual = parseAnnual(annualOf(m), parseDecimal);
+      if (annual === undefined) return setErr(t("contracts.meters.err_annual", { meter: m.name }));
+      if (annual !== (m.expected_annual ?? null)) sideJobs.push(() => api.updateMeter(m.id, { expected_annual: annual }));
+      const raw = meterInputs[m.id]?.reading?.trim() ?? "";
+      if (raw && needsStartReading(m) && startDate) {
+        const value = parseDecimal(raw);
+        if (value === null || value < 0) return setErr(t("contracts.meters.err_reading", { meter: m.name }));
+        sideJobs.push(() => api.createReading(m.id, { at: fromLocalInput(`${startDate}T00:00`), value }));
+      }
+    }
     setErr(null);
-    const done = () => navigate("/contracts");
+    setSideError(null);
+    const done = async () => {
+      try {
+        for (const job of sideJobs) await job();
+      } catch (e) {
+        setSideError(e);
+        return;
+      } finally {
+        if (sideJobs.length) invalidateMeters();
+      }
+      navigate("/contracts");
+    };
     if (contractId) update.mutate({ id: contractId, body }, { onSuccess: done });
     else create.mutate(body, { onSuccess: done });
   };
@@ -972,6 +1009,32 @@ function Editor({
         </details>
       )}
 
+      {ownMeters.length > 0 && (
+        <Section title={t("contracts.meters.title")} icon="gauge">
+          <p className="hint">{t("contracts.meters.lead")}</p>
+          {ownMeters.map((m) => (
+            <div key={m.id} className="form-grid">
+              {ownMeters.length > 1 && <h3 className="subsection-title field-wide">{m.name}</h3>}
+              {needsStartReading(m) && startDate && (
+                <label className="field">
+                  <span>{t("contracts.meters.start_reading", { date: fmtDate(startDate) })}</span>
+                  <div className="input-unit">
+                    <input inputMode="decimal" value={meterInputs[m.id]?.reading ?? ""} onChange={(e) => setMeterInput(m.id, { reading: e.target.value })} />
+                    {m.unit && <span className="unit" aria-hidden="true">{m.unit}</span>}
+                  </div>
+                  <small className="hint">
+                    {m.first_reading_at
+                      ? t("contracts.meters.start_reading_hint", { date: fmtDate(m.first_reading_at.slice(0, 10)) })
+                      : t("contracts.meters.start_reading_hint_none")}
+                  </small>
+                </label>
+              )}
+              <ExpectedAnnualField kind={m.kind} unit={m.unit} value={annualOf(m)} onChange={(v) => setMeterInput(m.id, { annual: v })} />
+            </div>
+          ))}
+        </Section>
+      )}
+
       <Section title={t("common.notes")} icon="file">
         <label className="field">
           <span className="sr-only">{t("common.notes")}</span>
@@ -980,7 +1043,7 @@ function Editor({
       </Section>
 
       {err && <p className="field-error">{err}</p>}
-      <ErrorBox error={create.error ?? update.error ?? remove.error} />
+      <ErrorBox error={create.error ?? update.error ?? remove.error ?? sideError} />
       <div className={`form-actions sticky-actions ${contractId ? "" : "hide-sm"}`}>
         {contractId && (
           <ConfirmButton title={t("contracts.form.delete_title")} onConfirm={() => remove.mutate(contractId, { onSuccess: () => navigate("/contracts") })}>

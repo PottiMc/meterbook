@@ -113,6 +113,23 @@ export function currentContractId(contracts: ContractOut[]): number | undefined 
   return newest?.id;
 }
 
+/**
+ * How the contract shown as the current one stands today, as the costs see it
+ * (backend `in_force`):
+ * - `current`: its term covers today;
+ * - `continued`: its end has passed, but it is the newest contract of its kind, so it keeps
+ *   running (renews until a successor is entered);
+ * - `gap`: its end has passed and a later contract starts only after today: no contract
+ *   applies until then.
+ */
+export type ContractStatus = "current" | "continued" | "gap";
+
+export function contractStatus(c: ContractOut, contracts: ContractOut[], today: string = todayISO()): ContractStatus {
+  if (!c.end || c.end >= today) return "current";
+  const later = contracts.some((o) => o.id !== c.id && (o.start ?? "") > (c.start ?? ""));
+  return later ? "gap" : "continued";
+}
+
 /** Price unit a new contract of this kind starts with in the country (null = the kind's usual unit). */
 export function defaultPriceUnit(kind: string, profile: CountryProfile): string | null {
   if (kind === "gas") return profile.gas_price_unit === "kWh" ? null : profile.gas_price_unit;

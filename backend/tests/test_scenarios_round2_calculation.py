@@ -25,34 +25,56 @@ def _contract(**kw) -> list[Contract]:
                      **kw)]
 
 
-# --- advances only from the first reading on (A7) ------------------------------------
+# --- the contract before the first reading is estimated ----------------------------------
 
 
-def test_new_meter_does_not_get_a_refund_from_advances_before_its_first_reading():
-    # meter created on 01.12. with its first reading, contract (100 €/month) since 01.01.
+def test_new_meter_estimates_the_contract_time_before_its_first_reading():
+    # meter created on 01.12. with its first reading, contract (100 €/month) since 01.01.: the contract
+    # ran (and was paid) all year, so January–November are estimated instead of costing nothing
     m = Meter("1", EL, "Strom", "kWh", readings=[Reading(datetime(2026, 12, 1, 10, 0), 1000)])
     st = MeterStatistics([m], _contract(), "1", today=date(2026, 12, 1), setup=Setup(persons=2, living_area=120))
     year = st.bucket(date(2026, 1, 1), date(2026, 12, 31), "2026", period=Period.YEAR)
-    assert year.covered_from == date(2026, 12, 1)
-    assert year.advances_total == pytest.approx(100)  # was 1,200: January–November set against December's costs
-    assert year.advances_paid == pytest.approx(100)
-    assert year.balance == pytest.approx(100 - year.projected_costs)
-    assert year.recommended_advance is None  # one month of a year says nothing about the advance
+    assert year.covered_from == date(2026, 1, 1)
+    assert (year.estimated_from, year.estimated_to) == (date(2026, 1, 1), date(2026, 11, 30))
+    assert year.advances_total == pytest.approx(1200)
+    # without the supplier's yearly figure the advance tells what the supplier expects
+    assert st.annual_source == "advance" and year.estimate_basis == "advance"
+    assert st.annual == pytest.approx((1200 - 150) / 0.32)
+    assert year.balance == pytest.approx(0, abs=3)  # the first day is measured only from 10:00
+    assert year.recommended_advance == pytest.approx(100, abs=0.5)
     contract = st.buckets(Period.CONTRACT)[0]
-    assert contract.covered_from == date(2026, 12, 1) and contract.advances_total == pytest.approx(100)
-    assert contract.recommended_advance == pytest.approx(contract.projected_costs)  # one month covered, not costs / 12
+    assert contract.covered_from == date(2026, 1, 1) and contract.advances_total == pytest.approx(1200)
 
 
-def test_payment_before_the_first_reading_counts_with_the_covered_share():
+def test_supplier_figure_is_the_basis_of_the_estimate():
+    m = Meter("1", EL, "Strom", "kWh", readings=[Reading(datetime(2026, 12, 1, 10, 0), 1000)], expected_annual=5000)
+    st = MeterStatistics([m], _contract(), "1", today=date(2026, 12, 1))
+    year = st.bucket(date(2026, 1, 1), date(2026, 12, 31), "2026", period=Period.YEAR)
+    assert year.estimate_basis == "supplier"
+    assert year.projected_consumption == pytest.approx(5000 * 365 / 365, rel=0.01)
+    # 5,000 kWh cost 1,750 € with the base price: the advances of 1,200 € leave a back payment
+    assert year.balance == pytest.approx(1200 - (5000 * 0.32 + 150), abs=2)
+
+
+def test_no_estimate_before_the_contract_start():
+    m = Meter("1", EL, "Strom", "kWh", readings=[Reading(datetime(2026, 12, 1, 10, 0), 1000)])
+    contract = [Contract(EL, "A", key="a", start=date(2026, 6, 1), unit_price_ct=32, base_price=150, advance_amount=100)]
+    st = MeterStatistics([m], contract, "1", today=date(2026, 12, 1))
+    year = st.bucket(date(2026, 1, 1), date(2026, 12, 31), "2026", period=Period.YEAR)
+    assert year.estimated_from == date(2026, 6, 1) and year.covered_from == date(2026, 6, 1)
+    assert year.advances_total == pytest.approx(700)
+
+
+def test_advances_of_months_and_days_add_up_to_the_year():
     m = Meter("1", EL, "Strom", "kWh", readings=[Reading(datetime(2026, 12, 15, 8, 0), 1000)])
     st = MeterStatistics([m], _contract(), "1", today=date(2026, 12, 16), setup=Setup(persons=2))
     year = st.bucket(date(2026, 1, 1), date(2026, 12, 31), "2026", period=Period.YEAR)
-    # the payment of 01.12. pays for December; 15.–31.12. are covered
-    assert year.advances_total == pytest.approx(100 * 17 / 31)
-    months = st.buckets(Period.MONTH, date(2026, 1, 1), date(2026, 12, 31))
-    days = st.buckets(Period.DAY, date(2026, 12, 1), date(2026, 12, 31))
+    assert year.advances_total == pytest.approx(1200)
+    months = [st.bucket(date(2026, k, 1), date(2026 + k // 12, k % 12 + 1, 1) - (date(2026, 1, 2) - date(2026, 1, 1)),
+                        f"{k}/2026", period=Period.MONTH) for k in range(1, 13)]
     assert sum(b.advances_total for b in months) == pytest.approx(year.advances_total)
-    assert sum(b.advances_total for b in days) == pytest.approx(year.advances_total)
+    days = st.buckets(Period.DAY, date(2026, 12, 1), date(2026, 12, 31))
+    assert sum(b.advances_total for b in days) == pytest.approx(100)
 
 
 def test_advances_covered_without_gap_is_the_plain_schedule():

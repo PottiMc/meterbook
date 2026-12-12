@@ -9,10 +9,11 @@ import { keys, useInvalidateMeterData, useMeters } from "../../api/hooks";
 import type { MeterOut, ReadingOut } from "../../api/types";
 import { Icon, KindBadge } from "../../components/Icon";
 import { ErrorBox, Loading } from "../../components/ui";
-import { fmtDate, fmtNumber, fromLocalInput, parseDecimal, todayISO } from "../../lib/format";
+import { fmtDate, fmtInput, fmtNumber, fromLocalInput, parseDecimal, todayISO } from "../../lib/format";
 import { kindInfo } from "../../lib/kinds";
 import { t } from "../../i18n";
 import { StepActions, StepHead, type StepProps } from "./frame";
+import { ExpectedAnnualField, parseAnnual } from "../meter/ExpectedAnnualField";
 
 interface Row {
   date: string;
@@ -41,6 +42,9 @@ function BillsForm({ meters, next, back }: { meters: MeterOut[]; next: () => voi
   const [rows, setRows] = useState<Record<number, Row[]>>(() => Object.fromEntries(meters.map((m) => [m.id, [emptyRow()]])));
   const [err, setErr] = useState<string | null>(null);
   const [review, setReview] = useState<number | null>(null);
+  // the supplier's yearly figure per meter (advance plan)
+  const [annual, setAnnual] = useState<Record<number, string>>(() =>
+    Object.fromEntries(meters.map((m) => [m.id, fmtInput(m.expected_annual)])));
   const today = todayISO();
 
   const setRow = (id: number, i: number, patch: Partial<Row>) =>
@@ -82,8 +86,20 @@ function BillsForm({ meters, next, back }: { meters: MeterOut[]; next: () => voi
     return out;
   };
 
+  /** Changed yearly figures per meter, or an error text. */
+  const collectAnnual = (): { meter: MeterOut; value: number | null }[] | string => {
+    const out: { meter: MeterOut; value: number | null }[] = [];
+    for (const m of meters) {
+      const value = parseAnnual(annual[m.id] ?? "", parseDecimal);
+      if (value === undefined) return t("setup.bills.err_annual", { meter: m.name });
+      if (value !== (m.expected_annual ?? null)) out.push({ meter: m, value });
+    }
+    return out;
+  };
+
   const save = useMutation({
-    mutationFn: async (items: { meter: MeterOut; date: string; value: number }[]) => {
+    mutationFn: async ({ items, annuals }: { items: { meter: MeterOut; date: string; value: number }[]; annuals: { meter: MeterOut; value: number | null }[] }) => {
+      for (const a of annuals) await api.updateMeter(a.meter.id, { expected_annual: a.value });
       let flagged = 0;
       for (const item of items) {
         const r = await api.createReading(item.meter.id, { at: fromLocalInput(`${item.date}T00:00`), value: item.value });
@@ -99,9 +115,11 @@ function BillsForm({ meters, next, back }: { meters: MeterOut[]; next: () => voi
     if (review !== null) return next();
     const items = collect();
     if (typeof items === "string") return setErr(items);
+    const annuals = collectAnnual();
+    if (typeof annuals === "string") return setErr(annuals);
     setErr(null);
-    if (items.length === 0) return next();
-    save.mutate(items, {
+    if (items.length === 0 && annuals.length === 0) return next();
+    save.mutate({ items, annuals }, {
       onSuccess: (flagged) => {
         setRows(Object.fromEntries(meters.map((m) => [m.id, [emptyRow()]])));
         if (flagged > 0) setReview(flagged);
@@ -162,6 +180,9 @@ function BillsForm({ meters, next, back }: { meters: MeterOut[]; next: () => voi
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => addRow(m.id)}>
                     <Icon name="plus" size={16} /> {t("setup.bills.add")}
                   </button>
+                  {m.costs_enabled && (
+                    <ExpectedAnnualField kind={m.kind} unit={m.unit} value={annual[m.id] ?? ""} onChange={(v) => setAnnual((a) => ({ ...a, [m.id]: v }))} />
+                  )}
                 </div>
               </li>
             );
