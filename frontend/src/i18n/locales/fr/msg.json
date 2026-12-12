@@ -161,5 +161,12 @@
   "ha.statistics_import_failed": "Impossible d’écrire la statistique {statistic} : {error}",
 
   "contract.tiers_same_limit": "Deux tranches ont le même seuil",
-  "property.country_invalid": "Le pays doit être un code à deux lettres (ISO 3166)"
+  "property.country_invalid": "Le pays doit être un code à deux lettres (ISO 3166)",
+
+  "ha_history.no_sensor": "Le compteur n’a pas de capteur Home Assistant",
+  "ha_history.virtual_meter": "Un compteur virtuel n’a pas de relevés propres",
+  "ha_history.not_rising": "Seuls les compteurs croissants peuvent être remplis à partir des statistiques à long terme",
+  "ha_history.no_statistics": "Home Assistant ne tient pas de statistiques à long terme pour {entity_id}",
+  "ha_history.not_cumulative": "{entity_id} n’est pas un capteur de compteur (state_class total ou total_increasing)",
+  "ha_history.empty_range": "La période choisie ne contient aucun jour complet"
 }

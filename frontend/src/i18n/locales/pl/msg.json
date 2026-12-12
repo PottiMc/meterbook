@@ -161,5 +161,12 @@
   "ha.statistics_import_failed": "Nie udało się zapisać statystyki {statistic}: {error}",
 
   "contract.tiers_same_limit": "Dwa progi cenowe mają tę samą granicę",
-  "property.country_invalid": "Kraj musi być dwuliterowym kodem (ISO 3166)"
+  "property.country_invalid": "Kraj musi być dwuliterowym kodem (ISO 3166)",
+
+  "ha_history.no_sensor": "Licznik nie ma czujnika Home Assistant",
+  "ha_history.virtual_meter": "Licznik wirtualny nie ma własnych odczytów",
+  "ha_history.not_rising": "Tylko liczniki rosnące można uzupełnić ze statystyk długoterminowych",
+  "ha_history.no_statistics": "Home Assistant nie prowadzi statystyk długoterminowych dla {entity_id}",
+  "ha_history.not_cumulative": "{entity_id} nie jest czujnikiem licznika (state_class total lub total_increasing)",
+  "ha_history.empty_range": "Wybrany okres nie zawiera żadnego pełnego dnia"
 }

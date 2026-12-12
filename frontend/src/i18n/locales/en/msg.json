@@ -161,5 +161,12 @@
   "ha.statistics_import_failed": "Statistics {statistic} could not be written: {error}",
 
   "contract.tiers_same_limit": "Two price tiers have the same limit",
-  "property.country_invalid": "The country must be a two-letter code (ISO 3166)"
+  "property.country_invalid": "The country must be a two-letter code (ISO 3166)",
+
+  "ha_history.no_sensor": "The meter has no Home Assistant sensor",
+  "ha_history.virtual_meter": "A virtual meter has no readings of its own",
+  "ha_history.not_rising": "Only rising meters can be filled from the long-term statistics",
+  "ha_history.no_statistics": "Home Assistant keeps no long-term statistics for {entity_id}",
+  "ha_history.not_cumulative": "{entity_id} is no meter sensor (state_class total or total_increasing)",
+  "ha_history.empty_range": "The chosen period contains no complete day"
 }

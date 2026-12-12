@@ -7,6 +7,7 @@ import { t, tField } from "../i18n";
 import { fmtNumber } from "../lib/format";
 import { checkUnits, deviceClassIcon } from "../lib/haUnits";
 import { useCurrentProperty } from "../lib/property";
+import { HaHistoryImport } from "./HaHistoryImport";
 import { Icon } from "./Icon";
 import { SyncLog, SyncStatusBadge } from "./SyncLog";
 import { ErrorBox, Loading } from "./ui";
@@ -215,6 +216,7 @@ export function HaSensorPicker({
 export function MeterHaSync({ meter }: { meter: MeterOut }) {
   const { pull } = useHaMutations();
   const [showLog, setShowLog] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
   const log = useHaLog(meter.id, showLog);
   const last = pull.data?.find((r) => r.meter_id === meter.id);
   return (
@@ -226,7 +228,13 @@ export function MeterHaSync({ meter }: { meter: MeterOut }) {
         <button type="button" className="btn btn-ghost" onClick={() => setShowLog((s) => !s)} aria-expanded={showLog}>
           <Icon name="history" size={18} /> {t("meter.ha.log")}
         </button>
+        {meter.direction === "rising" && (
+          <button type="button" className="btn btn-ghost" onClick={() => setShowHistory((s) => !s)} aria-expanded={showHistory}>
+            <Icon name="download" size={18} /> {t("meter.history.open")}
+          </button>
+        )}
       </div>
+      {showHistory && <HaHistoryImport meter={meter} onClose={() => setShowHistory(false)} />}
       {last && (
         <p className="ha-sync-result">
           <SyncStatusBadge status={last.status} /> <span>{tField(last.message, last.message_code, last.message_params)}</span>

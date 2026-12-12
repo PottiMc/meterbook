@@ -45,8 +45,8 @@ Vertragsdaten sind ersetzt. Die Oberfläche gibt es auch auf Deutsch.</sub>
   Mehrtarifzähler (bis zu sechs Zählwerke: HT/NT, HP/HC, F1–F3, P1–P6 …), Gartenwasserzähler mit Abzug beim Abwasser, virtuelle
   Zähler mit Formel über andere Zähler (`[2] - [5]`, `[7] / [5]`). Getauschte Zähler werden
   verkettet, die Statistik läuft ohne Lücke über den Wechsel.
-- **Ablesungen:** alle Zähler in einem Durchgang erfassen, täglich aus Home Assistant abrufen oder
-  importieren. Auffällige Werte landen zuerst in der Prüfliste.
+- **Ablesungen:** alle Zähler in einem Durchgang erfassen, täglich aus Home Assistant abrufen (samt
+  jahrelanger Vorgeschichte aus der Langzeitstatistik) oder importieren. Auffällige Werte landen zuerst in der Prüfliste.
 - **Verträge:** Grundpreis pro Jahr, Monat oder Tag, Arbeitspreis (brutto oder netto plus Steuer)
   je kWh, MWh, Therm, MJ oder je Zählereinheit (m³, Gallonen, ccf), Zählerkosten, Preisänderungen
   innerhalb eines Vertrags, bis zu sechs Zeittarife, Staffelpreise, Leistungspreis je kW,
@@ -144,6 +144,14 @@ Token) oder keine. In den Einstellungen eines Zählers wählst du den Sensor, de
   Prüfliste und zählen erst nach deiner Bestätigung. Verpasste Tage werden bis 9 Tage zurück
   nachgeholt (Home Assistant hält den Verlauf standardmäßig 10 Tage). Ein Abruf ändert nie die
   Einstellungen eines Zählers.
+- **Vorgeschichte übernehmen** (je Zähler unter *Ablesungen → Home Assistant*): Ältere Stände kommen
+  aus der Langzeitstatistik, die Home Assistant für Zählersensoren (state_class
+  `total`/`total_increasing`) dauerhaft aufbewahrt. Meterbook übernimmt den Zählerstand am Ende
+  jedes Tages, jeder Woche oder jedes Monats, auf Wunsch nur für einen Zeitraum, und zeigt vorher
+  eine Vorschau. Zeiträume mit vorhandener Ablesung bleiben unverändert, die Werte werden in die
+  Einheit des Zählers umgerechnet, und auffällige Werte (Zählerwechsel, Ausreißer) landen mit
+  denselben Prüfungen wie beim täglichen Abruf in der Prüfliste. Vor dem Import wird eine
+  Sicherung angelegt.
 - **Sensoren an Home Assistant senden** (standardmäßig aus): je Zähler Stand, Verbrauch und Kosten
   des laufenden Jahres, Hochrechnung fürs Jahr, Abschlagssaldo und empfohlener Abschlag als
   `sensor.meterbook_…`, dazu `sensor.meterbook_<objekt>_review` mit der Zahl der Werte in der

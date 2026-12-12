@@ -751,6 +751,47 @@ export interface HAPullIn {
 
 export type SyncStatus = "ok" | "review" | "skipped" | "error";
 
+export type HAHistoryPeriod = "day" | "week" | "month";
+
+export interface HAHistoryPreviewIn {
+  meter_id: number;
+  period?: HAHistoryPeriod;
+  start?: string | null;
+  end?: string | null;
+}
+
+export interface HAHistoryRow {
+  at: ISODateTime;
+  value: number;
+  status: "valid" | "review" | string;
+  reasons: string[];
+  reason_codes: MessageCode[];
+}
+
+export interface HAHistoryPreview {
+  token: string;
+  meter_id: number;
+  entity_id: string;
+  statistic_unit: string | null;
+  unit: string;
+  period: HAHistoryPeriod;
+  found: number;
+  new_readings: number;
+  review: number;
+  duplicates: number;
+  empty: number;
+  first: HAHistoryRow | null;
+  last: HAHistoryRow | null;
+  flagged: HAHistoryRow[];
+}
+
+export interface HAHistoryCommitOut {
+  meter_id: number;
+  readings: number;
+  review: number;
+  skipped: number;
+}
+
 export interface HAPullResult {
   meter_id: number;
   target: ISODateTime;

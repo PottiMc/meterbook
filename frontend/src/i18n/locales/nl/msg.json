@@ -161,5 +161,12 @@
   "ha.statistics_import_failed": "Statistiek {statistic} kon niet worden geschreven: {error}",
 
   "contract.tiers_same_limit": "Twee prijstrappen hebben dezelfde grens",
-  "property.country_invalid": "Het land moet een tweeletterige code zijn (ISO 3166)"
+  "property.country_invalid": "Het land moet een tweeletterige code zijn (ISO 3166)",
+
+  "ha_history.no_sensor": "De meter heeft geen Home Assistant-sensor",
+  "ha_history.virtual_meter": "Een virtuele meter heeft geen eigen meteropnames",
+  "ha_history.not_rising": "Alleen oplopende meters kunnen uit de langetermijnstatistieken worden aangevuld",
+  "ha_history.no_statistics": "Home Assistant houdt geen langetermijnstatistieken bij voor {entity_id}",
+  "ha_history.not_cumulative": "{entity_id} is geen metersensor (state_class total of total_increasing)",
+  "ha_history.empty_range": "De gekozen periode bevat geen volledige dag"
 }

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import uuid
 from datetime import date, datetime
 from typing import Any, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -11,9 +13,10 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import models
-from .api import MsgRoute, get_session
-from .ha import push, reminders, settings, statistics_import, sync
+from . import backup, models
+from .api import MsgRoute, check_token, claimed_preview, get_session
+from .db import data_dir
+from .ha import history_import, push, reminders, settings, statistics_import, sync
 from .ha.client import HAError
 from .messages import Msg, codes, fields, from_stored, of_exception
 from .schemas import MessageCode
@@ -523,3 +526,119 @@ def import_statistics_now(session: Session = Depends(get_session)):
                 rows += result.rows
                 errors.extend(result.errors)
     return StatisticsImportOut(statistics=names, rows=rows, errors=errors, error_codes=codes(errors))
+
+
+# --- back-fill from the long-term statistics ---------------------------------------------------------
+
+
+class HistoryPreviewIn(BaseModel):
+    meter_id: int
+    period: Literal["day", "week", "month"] = Field("day", description="One reading per day, week or month")
+    start: date | None = Field(None, description="First day (default: as far back as Home Assistant has statistics)")
+    end: date | None = Field(None, description="Last day (default: yesterday)")
+
+
+class HistoryRowOut(BaseModel):
+    at: datetime
+    value: float
+    status: str = Field(description="valid | review")
+    reasons: list[str]
+    reason_codes: list[MessageCode] = Field(default_factory=list, description="Parallel to reasons")
+
+
+class HistoryPreviewOut(BaseModel):
+    token: str
+    meter_id: int
+    entity_id: str
+    statistic_unit: str | None
+    unit: str = Field(description="unit of the meter (values are converted)")
+    period: str
+    found: int = Field(description="periods with a value in Home Assistant")
+    new_readings: int
+    review: int = Field(description="new readings that go to the review list")
+    duplicates: int = Field(description="periods that already have a reading (skipped)")
+    empty: int = Field(description="periods without a value (sensor unavailable)")
+    first: HistoryRowOut | None
+    last: HistoryRowOut | None
+    flagged: list[HistoryRowOut] = Field(description="the first readings for the review list (at most 50)")
+
+
+class HistoryCommitIn(BaseModel):
+    token: str
+
+
+class HistoryCommitOut(BaseModel):
+    meter_id: int
+    readings: int
+    review: int
+    skipped: int = Field(description="periods that got a reading since the preview")
+
+
+def _history_file(token: str):
+    path = data_dir() / "imports"
+    path.mkdir(parents=True, exist_ok=True)
+    return path / f"{token}.ha-statistics.json"
+
+
+def _row_out(row: history_import.Row) -> HistoryRowOut:
+    return HistoryRowOut(at=row.at, value=row.value, status=row.status, reasons=row.reasons,
+                         reason_codes=codes(row.reasons))
+
+
+def _sensor_meter(session: Session, meter_id: int) -> models.Meter:
+    meter = session.get(models.Meter, meter_id)
+    if meter is None:
+        raise HTTPException(404, Msg("error.not_found", f"Meter {meter_id} not found", entity="meter", id=meter_id))
+    return meter
+
+
+@router.post("/history/preview", response_model=HistoryPreviewOut)
+def history_preview(body: HistoryPreviewIn, session: Session = Depends(get_session)):
+    """What the long-term statistics of the meter's sensor would add as readings (nothing is written yet)."""
+    meter = _sensor_meter(session, body.meter_id)
+    with _client(session, meter.property_id) as client:
+        tz = sync.ha_timezone(session, client)
+        now_local = datetime.now(tz).replace(tzinfo=None)
+        try:
+            plan = history_import.plan(session, client, meter, tz, now_local, body.period, body.start, body.end)
+        except history_import.HistoryError as exc:
+            status = 502 if exc.msg.code.startswith("ha.") else 422
+            raise HTTPException(status, exc.msg) from exc
+    token = uuid.uuid4().hex
+    _history_file(token).write_text(json.dumps({
+        "meter_id": meter.id, "entity_id": plan.entity_id, "unit": plan.unit, "period": plan.period,
+        "rows": [{"at": r.at.isoformat(), "value": r.value, "raw": r.raw,
+                  "reasons": [{"code": m.code, "text": str(m), "params": m.params} for m in r.reasons]}
+                 for r in plan.rows],
+    }, default=str), encoding="utf-8")
+    flagged = [r for r in plan.rows if r.reasons]
+    return HistoryPreviewOut(
+        token=token, meter_id=meter.id, entity_id=plan.entity_id, statistic_unit=plan.unit, unit=meter.unit,
+        period=plan.period, found=plan.found, new_readings=len(plan.rows), review=len(flagged),
+        duplicates=plan.duplicates, empty=plan.empty,
+        first=_row_out(plan.rows[0]) if plan.rows else None, last=_row_out(plan.rows[-1]) if plan.rows else None,
+        flagged=[_row_out(r) for r in flagged[:50]],
+    )
+
+
+@router.post("/history/import", response_model=HistoryCommitOut)
+def history_commit(body: HistoryCommitIn, session: Session = Depends(get_session)):
+    """Write the readings of a preview (once; a backup is made first)."""
+    check_token(body.token)
+    with claimed_preview(_history_file(body.token)) as claimed:
+        data = json.loads(claimed.read_text(encoding="utf-8"))
+        meter = _sensor_meter(session, data["meter_id"])
+        rows = [history_import.Row(at=datetime.fromisoformat(r["at"]), value=r["value"], raw=r["raw"],
+                                   reasons=[Msg(m["code"], m["text"], **(m["params"] or {})) for m in r["reasons"]])
+                for r in data["rows"]]
+        backup.create_safely(session.get_bind(), "import")
+        result = history_import.commit(session, meter, data["entity_id"], data["unit"], rows)
+        session.add(models.ImportLog(
+            source="ha_statistics", filename=data["entity_id"], property_id=meter.property_id,
+            archived_path=str(claimed.with_name(claimed.name.replace(".committing", ".imported"))),
+            summary={"meter_id": meter.id, "period": data["period"], "readings": result.readings,
+                     "review": result.review, "skipped": result.skipped},
+            warnings=[],
+        ))
+        session.commit()
+    return HistoryCommitOut(meter_id=meter.id, readings=result.readings, review=result.review, skipped=result.skipped)

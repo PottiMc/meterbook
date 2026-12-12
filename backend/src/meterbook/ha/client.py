@@ -149,16 +149,34 @@ class HAClient:
         ``mean``/``min``/``max`` for measurements (temperature), ``change`` for
         cumulative sensors (state_class total/total_increasing): the consumption of each day.
         """
+        return self.statistics_period(statistic_id, start, end, "day", types)
+
+    def statistics_period(self, statistic_id: str, start: datetime, end: datetime, period: str,
+                          types: tuple[str, ...]) -> list[dict[str, Any]]:
+        """Long-term statistics per ``period`` (hour | day | week | month), oldest first.
+
+        ``state`` of a cumulative sensor is its last value within the period (the meter reading at
+        the period's end). Periods are aligned to Home Assistant's time zone.
+        """
         reply = self.ws_commands([{
             "type": "recorder/statistics_during_period",
             "start_time": start.astimezone(timezone.utc).isoformat(),
             "end_time": end.astimezone(timezone.utc).isoformat(),
-            "statistic_ids": [statistic_id], "period": "day", "types": list(types),
-        }])[0]
+            "statistic_ids": [statistic_id], "period": period, "types": list(types),
+        }], timeout=120)[0]
         if not reply.get("success"):
             error = reply.get("error", {}).get("message", "unknown")
             raise HAError(Msg("ha.statistics_unavailable", f"Statistics not available: {error}", error=error))
         return reply.get("result", {}).get(statistic_id, [])
+
+    def statistics_metadata(self, statistic_id: str) -> dict[str, Any] | None:
+        """Metadata of a long-term statistic (unit, has_sum, …), None if the recorder has none."""
+        reply = self.ws_commands([{"type": "recorder/get_statistics_metadata",
+                                   "statistic_ids": [statistic_id]}])[0]
+        if not reply.get("success"):
+            error = reply.get("error", {}).get("message", "unknown")
+            raise HAError(Msg("ha.statistics_unavailable", f"Statistics not available: {error}", error=error))
+        return next((m for m in reply.get("result") or [] if m.get("statistic_id") == statistic_id), None)
 
     def import_statistics(self, batches: list[tuple[dict[str, Any], list[dict[str, Any]]]]) -> list[dict[str, Any]]:
         """Write long-term statistics (``recorder/import_statistics``): (metadata, rows) per command.

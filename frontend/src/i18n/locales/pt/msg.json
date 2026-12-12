@@ -161,5 +161,12 @@
   "ha.statistics_import_failed": "Não foi possível escrever a estatística {statistic}: {error}",
 
   "contract.tiers_same_limit": "Dois escalões de preço têm o mesmo limite",
-  "property.country_invalid": "O país tem de ser um código de duas letras (ISO 3166)"
+  "property.country_invalid": "O país tem de ser um código de duas letras (ISO 3166)",
+
+  "ha_history.no_sensor": "O contador não tem sensor do Home Assistant",
+  "ha_history.virtual_meter": "Um contador virtual não tem leituras próprias",
+  "ha_history.not_rising": "Só contadores crescentes podem ser preenchidos a partir das estatísticas de longo prazo",
+  "ha_history.no_statistics": "O Home Assistant não guarda estatísticas de longo prazo para {entity_id}",
+  "ha_history.not_cumulative": "{entity_id} não é um sensor de contador (state_class total ou total_increasing)",
+  "ha_history.empty_range": "O período escolhido não contém nenhum dia completo"
 }

@@ -315,6 +315,22 @@ export function useHaMutations() {
   };
 }
 
+/** Back-fill a meter from the long-term statistics of Home Assistant: preview, then import. */
+export function useHaHistoryImport() {
+  const qc = useQueryClient();
+  const invalidate = useInvalidateMeterData();
+  return {
+    preview: useMutation({ mutationFn: api.haHistoryPreview }),
+    commit: useMutation({
+      mutationFn: api.haHistoryImport,
+      onSuccess: () => {
+        invalidate();
+        void qc.invalidateQueries({ queryKey: ["review"] });
+      },
+    }),
+  };
+}
+
 /** Confirm / reject / correct readings on the review list. */
 export function useReviewMutations() {
   const qc = useQueryClient();

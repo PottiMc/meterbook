@@ -46,7 +46,8 @@ replaced.</sub>
   meters (up to six time-of-use registers: day/night, HP/HC, F1–F3, P1–P6 …), garden water meters deducted from waste water, virtual meters with a
   formula over other meters (`[2] - [5]`, `[7] / [5]`). Replaced meters are chained, so statistics
   run across the replacement.
-- **Readings:** enter all meters in one go, pull them daily from Home Assistant, or import them.
+- **Readings:** enter all meters in one go, pull them daily from Home Assistant (including years of
+  history from its long-term statistics), or import them.
   Suspicious values go to a review list first.
 - **Reading reminders** for meters read by hand: every n days and/or on fixed reading days (e.g.
   31 December), as a Home Assistant notification or as a calendar file (ICS) for any calendar app.
@@ -138,6 +139,13 @@ token) or none. On a meter's settings page you pick the sensor that provides its
   falling reading, unusually high consumption, `unknown`/`unavailable`) go to the review list and
   only count after you confirm them. Missed days are caught up, up to 9 days back (Home Assistant
   keeps 10 days of history by default). A pull never changes meter settings.
+- **Import history** (per meter, under *Readings → Home Assistant*): older readings come from the
+  long-term statistics, which Home Assistant keeps forever for meter sensors (state_class
+  `total`/`total_increasing`). Meterbook takes the meter reading at the end of every day, week or
+  month, optionally for a chosen period, and shows a preview first. Periods that already have a
+  reading are skipped, values are converted to the meter's unit, and suspicious values (a reset,
+  a spike) go to the review list with the same checks as the daily pull. A backup is made before
+  the import.
 - **Sensors back to Home Assistant** (off by default): per meter the reading, consumption and costs
   of the current year, the projection for the year, the advance payment balance and the recommended
   advance as `sensor.meterbook_…`, plus `sensor.meterbook_<property>_review` with the number of

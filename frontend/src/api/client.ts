@@ -8,6 +8,9 @@ import type {
   HAEntity,
   HAPullIn,
   HAPullResult,
+  HAHistoryCommitOut,
+  HAHistoryPreview,
+  HAHistoryPreviewIn,
   HAPushOut,
   HASensorPreview,
   HASettings,
@@ -243,6 +246,8 @@ export const api = {
   updateHaConnection: (propertyId: number, body: PropertyHaConnectionIn) =>
     request<PropertyHaConnection>("PUT", `/ha/properties/${propertyId}/connection`, body),
   haPull: (body: HAPullIn = {}) => request<HAPullResult[]>("POST", "/ha/pull", body),
+  haHistoryPreview: (body: HAHistoryPreviewIn) => request<HAHistoryPreview>("POST", "/ha/history/preview", body),
+  haHistoryImport: (token: string) => request<HAHistoryCommitOut>("POST", "/ha/history/import", { token }),
   haLog: (meterId?: number, limit = 100) =>
     get<SyncLogEntry[]>(`/ha/log${query({ meter_id: meterId ? String(meterId) : undefined, limit: String(limit) })}`),
   haPush: () => request<HAPushOut>("POST", "/ha/push"),
