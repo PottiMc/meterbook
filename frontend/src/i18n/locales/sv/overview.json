@@ -64,7 +64,7 @@
   "hero.add_tariff": "Lägg till tariff",
   "summary.costs_new": "Dina mätare registreras här sedan {from} – energin kostar dig uppskattningsvis ≈ <b>{amount}</b> per år.",
 
-  "tip.hero": "Prognos för hela året {year}: de hittills registrerade kostnaderna för alla mätare med tariff plus prognosen till årets slut. Stapeln visar hur mycket som redan uppstått.",
-  "tip.hero_estimate": "Uppskattning av vad ett helt år kostar: de 12 månaderna efter senaste avläsningen, utifrån din förbrukning hittills. Den blir noggrannare med varje avläsning.",
-  "tip.verdict": "Förskott {year} minus förväntade kostnader {year} (uppmätt plus prognos till årets slut). Bara förskotten för dagar med kostnader räknas. Den exakta beräkningen finns i mätarens analys."
+  "tip.hero": "Så mycket kostar alla mätare med tariff dig troligen under {year}: kostnaderna som mätts hittills plus en uppskattning till årets slut. Stapeln visar hur mycket som redan har gått åt.",
+  "tip.hero_estimate": "En uppskattning av vad ett helt år kostar dig: de 12 månaderna efter din senaste avläsning, beräknat från din förbrukning hittills. Den blir mer exakt för varje avläsning.",
+  "tip.verdict": "Räcker dina förskott för {year}? Förskott minus förväntade kostnader till årets slut. Plus betyder pengar tillbaka, minus betyder att du betalar mellanskillnaden. Hela uträkningen finns i mätarens analys."
 }

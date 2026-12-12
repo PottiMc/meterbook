@@ -64,7 +64,7 @@
   "hero.add_tariff": "Tilføj tarif",
   "summary.costs_new": "Dine målere registreres her siden {from} – energien koster dig anslået ≈ <b>{amount}</b> om året.",
 
-  "tip.hero": "Fremskrivning for hele året {year}: de hidtil registrerede omkostninger for alle målere med tarif plus prognosen til årets udgang. Bjælken viser, hvor meget der allerede er påløbet.",
-  "tip.hero_estimate": "Skøn over, hvad et helt år koster: de 12 måneder efter den seneste aflæsning, ud fra dit forbrug indtil nu. Det bliver mere præcist for hver aflæsning.",
-  "tip.verdict": "Aconto {year} minus forventede omkostninger {year} (målt plus prognose til årets udgang). Kun aconto for dage med omkostninger tæller. Den præcise beregning står i målerens analyse."
+  "tip.hero": "Så meget koster alle målere med tarif dig sandsynligvis i {year}: de hidtil målte omkostninger plus et skøn frem til årets udgang. Bjælken viser, hvor meget der allerede er brugt.",
+  "tip.hero_estimate": "Et skøn over, hvad et helt år koster dig: de 12 måneder efter din seneste aflæsning, beregnet ud fra dit hidtidige forbrug. Det bliver mere præcist for hver aflæsning.",
+  "tip.verdict": "Rækker dine acontobetalinger for {year}? Aconto minus forventede omkostninger frem til årets udgang. Plus betyder penge tilbage, minus betyder efterbetaling. Hele udregningen står i målerens analyse."
 }
