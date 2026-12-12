@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.8.3-beta.3
+
+- New users: a contract usually ran before the first reading in Meterbook. The days of its
+  billing period before that reading are now estimated, so advances and costs cover the same
+  time. Before, costs started only at the first reading while the advances of the whole year
+  counted, which showed a large refund that was not there. The yearly figure comes from the
+  supplier's yearly consumption, else from the advance (what the supplier assumed), else from the
+  household details; once 30 days are measured it is scaled to them. Heating and heat pump meters
+  follow the weather, or a typical year when the property has no location. The analysis says
+  which time is estimated and from what, with links to enter the reading from the last bill or
+  the yearly figure.
+- "Yearly consumption per supplier" (from the advance plan) can be entered in the meter settings,
+  in the setup wizard and in the contract form. The contract form also takes the reading at the
+  contract start.
+- A contract without start and end is billed in calendar years. The estimate stays in the billing
+  period of the first reading, so there is no made-up previous year to compare with.
+- Contracts whose end has passed say so: badge "ended", "ended 121 days ago" and a note that
+  Meterbook keeps using these prices until a follow-up contract is added. A contract without
+  start and end reads "no start or end" and "applies to every day".
+- Info tips: the advances tip explains the share with a real payment and shows the year of a
+  payment from another year; the price cap sentence appears only when a price cap applies; the
+  forecast card names the basis of a start estimate.
+- Month tiles: four-digit values fit on small phones.
+
 ## 0.8.3-beta.2
 
 - The info tips are written in plain language: each first says what the number means for you,
