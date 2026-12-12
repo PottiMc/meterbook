@@ -94,5 +94,8 @@
   "rate.4": "Fascia 4",
   "rate.5": "Fascia 5",
   "rate.6": "Fascia 6",
-  "unit_kgal": "1.000 gal"
+  "unit_kgal": "1.000 gal",
+
+  "info": "Spiegazione",
+  "info_about": "Spiegazione: {what}"
 }

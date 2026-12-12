@@ -130,7 +130,8 @@ def _load(session: Session, property_id: int, today: date) -> PropertyContext:
     first = session.scalar(
         select(func.min(models.Reading.at)).join(models.Meter).where(models.Meter.property_id == property_id)
     )
-    start = first.date() if first else today - timedelta(days=365)
+    # a year before the first reading: the days a contract ran before it are estimated with the weather
+    start = first.date() - timedelta(days=366) if first else today - timedelta(days=365)
     end = date(today.year + 1, 12, 31)
     temperatures, normals = store.temperature_sets(session, prop, start, end, today) if prop else ({}, {})
     setup = Setup.from_dict(prop.setup if prop else None, prop.household_size if prop else None,

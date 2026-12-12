@@ -62,5 +62,9 @@
   "hero.recorded_so_far": "dont enregistrés",
   "hero.no_tariff": "Sans tarif, non comptés : {names}.",
   "hero.add_tariff": "Ajouter un tarif",
-  "summary.costs_new": "Tes compteurs sont suivis ici depuis le {from} – l’énergie te coûtera environ ≈ <b>{amount}</b> par an."
+  "summary.costs_new": "Tes compteurs sont suivis ici depuis le {from} – l’énergie te coûtera environ ≈ <b>{amount}</b> par an.",
+
+  "tip.hero": "Ce que tous les compteurs avec tarif te coûteront probablement en {year} : ce qui est mesuré, plus une estimation pour les jours sans relevés. La barre montre la part déjà mesurée.",
+  "tip.hero_estimate": "Une estimation du coût d’une année entière : les 12 mois après ton dernier relevé, calculés d’après ta consommation jusqu’ici. Elle devient plus précise à chaque relevé.",
+  "tip.verdict": "Tes acomptes pour {year} suffisent-ils ? Acomptes moins coûts attendus jusqu’à la fin de l’année. Un plus signifie un remboursement, un moins un complément à payer. Le calcul détaillé se trouve dans l’analyse du compteur."
 }

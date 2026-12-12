@@ -843,6 +843,7 @@
   gap: 4px;
   width: 100%;
   min-width: 0;
+  container-type: inline-size;
   padding: 10px 11px 9px;
   border: 1px solid transparent;
   border-radius: var(--r-md);
@@ -922,6 +923,16 @@
   font-size: var(--fs-xs);
   font-weight: var(--fw-regular);
   color: var(--text-muted);
+}
+/* "≈ 1.624 kWh" does not fit a third of a small phone: the unit goes (it is in the list heading)
+   and the number may get a little smaller, never below the amount under it */
+@container (max-width: 130px) {
+  .mtile-value {
+    font-size: max(var(--fs-sm), min(var(--fs-lg), 21cqi));
+  }
+  .mtile-value small {
+    display: none;
+  }
 }
 .mtile-foot {
   display: flex;

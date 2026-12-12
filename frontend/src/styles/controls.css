@@ -287,6 +287,13 @@ input[aria-invalid="true"],
   grid-template-columns: 1fr;
   gap: var(--sp-4) var(--sp-3);
 }
+/* a second group of fields (shown only sometimes) keeps the distance of the fields in a group */
+.form-grid + .form-grid {
+  margin-top: var(--sp-4);
+}
+.form-section > .hint + .form-grid {
+  margin-top: var(--sp-3);
+}
 @media (min-width: 600px) {
   .form-grid {
     grid-template-columns: 1fr 1fr;

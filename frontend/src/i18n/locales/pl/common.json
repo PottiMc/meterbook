@@ -94,5 +94,8 @@
   "rate.4": "Strefa 4",
   "rate.5": "Strefa 5",
   "rate.6": "Strefa 6",
-  "unit_kgal": "1000 gal"
+  "unit_kgal": "1000 gal",
+
+  "info": "Wyjaśnienie",
+  "info_about": "Wyjaśnienie: {what}"
 }

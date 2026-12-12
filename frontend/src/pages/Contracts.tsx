@@ -4,8 +4,10 @@ import { EXTRA_REGISTERS, METER_KINDS, type ContractOut, type CountryProfile } f
 import { Icon, KindBadge } from "../components/Icon";
 import { EmptyState, ErrorBox, Loading } from "../components/ui";
 import {
+  type ContractStatus,
   advanceOn,
   basePriceGrossYearly,
+  contractStatus,
   currentContractId,
   notablePriceChange,
   ratesOf,
@@ -82,7 +84,25 @@ function term(c: ContractOut, today: string) {
   return { progress, ended, daysLeft, deadline };
 }
 
-function CurrentCard({ c, currency, profile }: { c: ContractOut; currency: string; profile: CountryProfile }) {
+function termStatus(c: ContractOut, tm: ReturnType<typeof term>, today: string): string {
+  if (tm.ended) return t("contracts.ended_days_ago", { n: daysInclusive(c.end!, today) - 1 });
+  if (tm.daysLeft !== null) return t("contracts.days_left", { n: tm.daysLeft });
+  return !c.start && !c.end ? t("contracts.every_day") : "";
+}
+
+function CurrentCard({
+  c,
+  status,
+  next,
+  currency,
+  profile,
+}: {
+  c: ContractOut;
+  status: ContractStatus;
+  next?: ContractOut;
+  currency: string;
+  profile: CountryProfile;
+}) {
   const today = todayISO();
   const info = kindInfo(c.kind);
   const change = notablePriceChange(c);
@@ -92,9 +112,13 @@ function CurrentCard({ c, currency, profile }: { c: ContractOut; currency: strin
       <div className="ccard-head">
         <span className="ccard-title">
           <span className="ccard-name">{c.name || t("common.unnamed")}</span>
-          <span className="muted small">{c.number ? t("contracts.contract_number", { number: c.number }) : t("contracts.current_contract")}</span>
+          {c.number && <span className="muted small">{t("contracts.contract_number", { number: c.number })}</span>}
         </span>
-        <span className="badge badge-accent">{t("contracts.badge_current")}</span>
+        {status === "current" ? (
+          <span className="badge badge-accent">{t("contracts.badge_current")}</span>
+        ) : (
+          <span className="badge badge-warn">{t("contracts.badge_ended")}</span>
+        )}
       </div>
       <div className="ccard-prices">
         <div>
@@ -125,9 +149,7 @@ function CurrentCard({ c, currency, profile }: { c: ContractOut; currency: strin
       <div className="ccard-term">
         <div className="ccard-term-text small">
           <span>{period(c)}</span>
-          <span className="muted">
-            {tm.ended ? t("contracts.still_running") : tm.daysLeft !== null ? t("contracts.days_left", { n: tm.daysLeft }) : ""}
-          </span>
+          <span className="muted">{termStatus(c, tm, today)}</span>
         </div>
         {tm.progress !== null && (
           <span className="ccard-bar" role="progressbar" aria-label={t("contracts.term_aria")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(tm.progress * 100)}>
@@ -135,6 +157,16 @@ function CurrentCard({ c, currency, profile }: { c: ContractOut; currency: strin
           </span>
         )}
       </div>
+      {status !== "current" && (
+        <p className="ccard-note tone-warn">
+          <Icon name="info" size={16} />
+          <span>
+            {status === "gap" && next?.start
+              ? t("contracts.ended_gap", { date: fmtDate(next.start) })
+              : t("contracts.ended_continued")}
+          </span>
+        </p>
+      )}
       {tm.deadline && !tm.ended && (
         <p className={`ccard-note ${tm.deadline.soon ? "tone-warn" : tm.deadline.passed ? "tone-neutral" : "tone-info"}`}>
           <Icon name={tm.deadline.passed ? "info" : "calendar"} size={16} />
@@ -239,7 +271,15 @@ export function Contracts() {
                 <Icon name="plus" size={18} />
               </Link>
             </h2>
-            {cur && <CurrentCard c={cur} currency={current.currency} profile={profile} />}
+            {cur && (
+              <CurrentCard
+                c={cur}
+                status={contractStatus(cur, list, today)}
+                next={upcoming.at(-1)}
+                currency={current.currency}
+                profile={profile}
+              />
+            )}
             {upcoming.length > 0 && (
               <ul className="nav-list card">
                 {upcoming.map((c) => (

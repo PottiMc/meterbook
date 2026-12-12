@@ -37,6 +37,7 @@ export function methodText(
   method: ForecastMethod | string | undefined,
   model: { base_load: number | null; per_degree_day: number | null; base_temp: number | null; r2: number | null; days: number | null } | null,
   unit: string,
+  estimateSource?: string | null,
 ): string {
   if (method === "weather" && model && model.base_load !== null && model.per_degree_day !== null) {
     const u = unit ? ` ${unit}` : "";
@@ -53,7 +54,7 @@ export function methodText(
     return parts.join(" · ");
   }
   if (method === "model") return t("meter.method_text.model");
-  if (method === "estimate") return t("meter.method_text.estimate");
+  if (method === "estimate") return t("meter.method_text.estimate", { basis: estimateSource ?? "household" });
   return t("meter.method_text.profile");
 }
 

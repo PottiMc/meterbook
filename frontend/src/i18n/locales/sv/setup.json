@@ -22,7 +22,7 @@
   "step.location.title": "Plats och väder",
   "step.location.sub": "Utetemperatur för prognosen",
   "bills.title": "Har du gamla fakturor till hands?",
-  "bills.lead": "Varje årsfaktura visar mätarställningen i början och i slutet av perioden, var och en med datum. Fyll i det du hittar: varje år gör prognosen mer exakt. Allt är frivilligt.",
+  "bills.lead": "Varje årsfaktura visar mätarställningen i början och slutet av perioden, med datum. Viktigast är ställningen från din senaste faktura: därifrån räknar Meterbook med verkliga värden i stället för uppskattningar. Årsförbrukningen enligt leverantören står i betalningsplanen. Allt är frivilligt.",
   "bills.no_meters": "Det finns inga mätare ännu. Lägg till dem i steget ”Mätare”, sedan kan du fylla i deras tidigare ställningar här.",
   "bills.so_far_none": "ingen avläsning ännu",
   "bills.so_far": "{n, plural, one {# avläsning hittills} other {# avläsningar hittills}}, den första {date}",
@@ -117,5 +117,6 @@
   "done.next_import_sub": "Från appen EHW+ eller en CSV-fil",
   "done.next_household": "Hushåll & teknik i detalj",
   "done.next_household_sub": "Poolstorlek, laddtider, andra förbrukare, egen temperaturgivare",
-  "done.to_overview": "Till översikten"
+  "done.to_overview": "Till översikten",
+  "bills.err_annual": "{meter}: årsförbrukningen är inget giltigt tal."
 }

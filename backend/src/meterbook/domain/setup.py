@@ -133,6 +133,14 @@ def energy_per_unit(meter: Meter) -> float:
     return factor if factor > 0 else 1.0
 
 
+def expected_annual(meter: Meter, setup: Setup) -> float | None:
+    """Yearly consumption in the meter unit: the supplier's figure from the advance plan if entered,
+    else the rough estimate from the household setup."""
+    if meter.expected_annual:
+        return meter.expected_annual / energy_per_unit(meter) if meter.kind == MeterKind.GAS else meter.expected_annual
+    return annual_estimate(meter, setup)
+
+
 def annual_estimate(meter: Meter, setup: Setup) -> float | None:
     """Rough yearly consumption in the meter unit for users without history."""
     persons = setup.persons or 2

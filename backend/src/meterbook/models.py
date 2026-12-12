@@ -95,6 +95,7 @@ class Meter(Base):
     notes: Mapped[str | None] = mapped_column(Text)
     portal_url: Mapped[str | None] = mapped_column(String(500))
     temperature_dependent: Mapped[str] = mapped_column(String(10), default="auto")  # auto | yes | no
+    expected_annual: Mapped[float | None] = mapped_column(Float)  # supplier's yearly figure (advance plan)
     source_key: Mapped[str | None] = mapped_column(String(100))
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
 

@@ -24,6 +24,7 @@ import {
   UnitField,
 } from "./MeterFields";
 import { reminderDays, ReminderSection, reminderValue } from "./ReminderFields";
+import { ExpectedAnnualField, parseAnnual } from "./ExpectedAnnualField";
 
 const numStr = (n: number | null | undefined) => fmtInput(n, 6);
 const nullable = (s: string) => (s.trim() ? s.trim() : null);
@@ -70,6 +71,7 @@ export function SettingsTab({ meter }: { meter: MeterOut }) {
     notes: meter.notes ?? "",
     portal_url: meter.portal_url ?? "",
     temperature_dependent: meter.temperature_dependent ?? "auto",
+    expected_annual: fmtInput(meter.expected_annual),
     reminder: reminderValue(meter.reading_reminder_days, meter.reading_reminder_dates),
   });
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => {
@@ -122,6 +124,8 @@ export function SettingsTab({ meter }: { meter: MeterOut }) {
     if (f.portal_url.trim() && !safeUrl(f.portal_url)) return setErr(t("meter.err.portal"));
     const reminderInterval = reminderDays(f.reminder);
     if (reminderInterval === undefined) return setErr(t("meter.err.reminder_days"));
+    const expectedAnnual = parseAnnual(f.expected_annual, parseDecimal);
+    if (expectedAnnual === undefined) return setErr(t("meter.expected_annual.err"));
     setErr(null);
     const garden = isWater(f.kind) && !!f.parent_id && f.waste_water_exempt;
     const body: MeterPatch = {
@@ -152,6 +156,7 @@ export function SettingsTab({ meter }: { meter: MeterOut }) {
       notes: nullable(f.notes),
       portal_url: nullable(f.portal_url),
       temperature_dependent: f.temperature_dependent,
+      expected_annual: f.virtual ? null : expectedAnnual,
       reading_reminder_days: reminderInterval,
       reading_reminder_dates: f.reminder.dates,
     };
@@ -297,6 +302,11 @@ export function SettingsTab({ meter }: { meter: MeterOut }) {
                 {t("meter.settings.temp_hint")} <Link to="/household">{t("meter.settings.household_link")}</Link>.
               </small>
             </label>
+          </div>
+        )}
+        {!f.virtual && f.costs_enabled && (
+          <div className="form-grid">
+            <ExpectedAnnualField kind={f.kind} unit={f.unit} value={f.expected_annual} onChange={(v) => set("expected_annual", v)} wide />
           </div>
         )}
       </section>

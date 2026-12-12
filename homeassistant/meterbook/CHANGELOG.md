@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.8.3
+
+- New users: a contract usually ran before the first reading in Meterbook. The days of its
+  billing period before that reading are now estimated, so advances and costs cover the same
+  time. Before, costs started only at the first reading while the advances of the whole year
+  counted, which showed a large refund that was not there. The yearly figure comes from the
+  supplier's yearly consumption, else from the advance (what the supplier assumed), else from the
+  household details; once 30 days are measured it is scaled to them. Heating and heat pump meters
+  follow the weather, or a typical year when the property has no location. The analysis says
+  which time is estimated and from what, with links to enter the reading from the last bill or
+  the yearly figure.
+- "Yearly consumption per supplier" (from the advance plan) can be entered in the meter settings,
+  in the setup wizard and in the contract form. The contract form also takes the reading at the
+  contract start.
+- A contract without start and end is billed in calendar years. The estimate stays in the billing
+  period of the first reading, so there is no made-up previous year to compare with.
+- Advances in week, month and year count only for the days of the period: each payment pays until
+  the next one, and only its share for the period's days is set against the costs of those days.
+  Before, a month counted every payment due in it in full. The contract period still counts the
+  payments due in it, as the bill does.
+- The recommended advance is worked out over the exact days. Weeks and months get no
+  recommendation: a single winter or summer month says nothing about a whole year.
+- Explanations: a small (i) next to the values of the analysis and the overview says in plain
+  language what the number means for you, then how it is worked out with your own numbers:
+  advances payment by payment, refund or back payment, the recommended advance, measured plus
+  estimated, the average unit price, the averages and the comparisons. The price cap is mentioned
+  only where one applies.
+- Contracts whose end has passed say so: badge "ended", "ended 121 days ago" and a note that
+  Meterbook keeps using these prices until a follow-up contract is added. A contract without
+  start and end reads "no start or end" and "applies to every day".
+- Month tiles: four-digit values fit on small phones.
+
 ## 0.8.2
 
 - Prices in euros everywhere: unit prices were entered and shown in cents ("32.15 ct/kWh") next to

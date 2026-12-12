@@ -62,5 +62,9 @@
   "hero.recorded_so_far": "waarvan geregistreerd",
   "hero.no_tariff": "Zonder tarief, niet meegeteld: {names}.",
   "hero.add_tariff": "Tarief toevoegen",
-  "summary.costs_new": "Je meters worden hier sinds {from} bijgehouden – naar schatting kost energie je ≈ <b>{amount}</b> per jaar."
+  "summary.costs_new": "Je meters worden hier sinds {from} bijgehouden – naar schatting kost energie je ≈ <b>{amount}</b> per jaar.",
+
+  "tip.hero": "Zoveel kosten alle meters met tarief je waarschijnlijk in {year}: wat is gemeten, plus een schatting voor de dagen zonder meterstanden. De balk laat zien hoeveel al is gemeten.",
+  "tip.hero_estimate": "Een schatting van wat een heel jaar je kost: de 12 maanden na je laatste meterstand, berekend uit je verbruik tot nu toe. Met elke meterstand wordt ze nauwkeuriger.",
+  "tip.verdict": "Zijn je voorschotten voor {year} genoeg? Voorschotten min verwachte kosten tot het einde van het jaar. Een plus betekent geld terug, een min bijbetalen. De volledige berekening staat in de analyse van de meter."
 }

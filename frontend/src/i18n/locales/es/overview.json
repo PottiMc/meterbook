@@ -62,5 +62,9 @@
   "hero.recorded_so_far": "registrados",
   "hero.no_tariff": "Sin tarifa, no incluidos: {names}.",
   "hero.add_tariff": "Añadir tarifa",
-  "summary.costs_new": "Tus contadores se registran aquí desde el {from} – se estima que la energía te costará ≈ <b>{amount}</b> al año."
+  "summary.costs_new": "Tus contadores se registran aquí desde el {from} – se estima que la energía te costará ≈ <b>{amount}</b> al año.",
+
+  "tip.hero": "Lo que probablemente te costarán todos los contadores con tarifa en {year}: lo medido más una estimación para los días sin lecturas. La barra muestra cuánto está ya medido.",
+  "tip.hero_estimate": "Una estimación de lo que te cuesta un año entero: los 12 meses tras tu última lectura, calculados con tu consumo hasta ahora. Es más precisa con cada lectura.",
+  "tip.verdict": "¿Bastan tus pagos a cuenta de {year}? Pagos a cuenta menos costes esperados hasta fin de año. Un más significa que te devuelven dinero; un menos, que pagas la diferencia. El cálculo detallado está en el análisis del contador."
 }

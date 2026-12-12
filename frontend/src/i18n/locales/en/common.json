@@ -94,5 +94,8 @@
   "rate.4": "Rate 4",
   "rate.5": "Rate 5",
   "rate.6": "Rate 6",
-  "unit_kgal": "1,000 gal"
+  "unit_kgal": "1,000 gal",
+
+  "info": "Explanation",
+  "info_about": "Explanation: {what}"
 }
