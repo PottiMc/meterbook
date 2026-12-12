@@ -1036,6 +1036,7 @@ def _bucket_out(b: Bucket, exceptions: list[models.ExceptionPeriod] | None = Non
         advances_total=round(b.advances_total, 2),
         advances_paid=round(b.advances_paid, 2),
         advances_prorated=b.advances_prorated,
+        price_cap=b.price_cap,
         advance_payments=[
             AdvancePaymentOut(stream=p.stream, due=p.due, amount=round(p.amount, 2), counted=round(p.counted, 2),
                                       days=p.days, interval_days=p.interval_days, paid=b.today is not None and p.due <= b.today)

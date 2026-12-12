@@ -364,7 +364,11 @@
   "register.more": "Autres plages tarifaires",
   "settings.energy_factor_hint_gas": "kWh par unité du compteur : pouvoir calorifique × coefficient de conversion (sur la facture de gaz), p. ex. 10,5 pour m³",
 
-  "analysis.tip.advances.prorated": "La part de tes acomptes qui revient à la période du {from} au {to}. Chaque acompte paie les jours jusqu’au suivant. Si seule une partie de ces jours tombe dans la période, seule cette partie compte.",
+  "analysis.tip.advances.prorated": "Ce que tu paies en acomptes pour cette période.",
+
+  "analysis.tip.advances.from_first_reading": "Le calcul commence à ton premier relevé du {date}, car avant il n’y a pas de coûts.",
+
+  "analysis.tip.advances.partial": "Un acompte paie toujours la période jusqu’au suivant. L’acompte du {date} paie {interval} jours, dont {days, plural, one {# tombe} other {# tombent}} dans cette période. Seule cette part compte donc ici.",
   "analysis.tip.advances.contract": "Tous les acomptes que tu paies sur cette période de contrat – comme plus tard sur ta facture.",
   "analysis.tip.advances.first_reading": "Meterbook ne connaît ta consommation qu’à partir du premier relevé du {date}. D’un acompte antérieur, seule la part à partir de ce jour compte donc.",
   "analysis.tip.advances.share": "{date} : {amount} pour {days} jours sur {interval}",
@@ -396,7 +400,8 @@
   "analysis.tip.total": "= total",
   "analysis.tip.consumption": "Mesuré : c’est ce que montrent tes relevés du {from} au {to}. S’il y a plusieurs jours entre deux relevés, la consommation est répartie également sur ces jours.",
   "analysis.tip.consumption_forecast": "Estimé : il n’y a pas encore de relevés pour les jours jusqu’au {to}. Meterbook estime la consommation d’après tes valeurs précédentes. La fourchette montre où elle arrivera probablement.",
-  "analysis.tip.energy": "Le coût de ce que tu as consommé : consommation fois le prix par unité de ton contrat. Un bouclier tarifaire est inclus si tu en as saisi un.",
+  "analysis.tip.energy": "Le coût de ce que tu as consommé : consommation fois le prix par unité de ton contrat.",
+  "analysis.tip.energy_cap": "Le bouclier tarifaire de ton contrat est inclus.",
   "analysis.tip.energy_avg": "En moyenne {price} par {unit}",
   "analysis.tip.feed_in": "Ce que tu reçois pour l’électricité injectée : quantité injectée fois le tarif par unité de ton contrat.",
   "analysis.tip.base": "Le montant fixe que tu paies même sans consommer. Il est réparti également sur tous les jours, ici sur {days} jours.",

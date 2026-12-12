@@ -108,6 +108,7 @@ class Bucket:
     advances_prorated: bool = False
     advance_shares: list[AdvanceShare] = field(default_factory=list)
     today: date | None = None  # the day the shares are paid up to (due on or before it)
+    price_cap: bool = False  # a contract's price cap applies to some of the bucket's costed days
     # water with a separate waste water advance: its share of advances_total / advances_paid and its schedule
     waste_water_advances_total: float = 0.0
     waste_water_advances_paid: float = 0.0
@@ -648,6 +649,11 @@ class MeterStatistics:
             b.forecast_costs = self._costs(expected, future[0], future[-1])
         if has_data and data_end == self.last and self.forecast_enabled and self.last_day_share < 1:
             self._add_rest_of_last_day(b)
+        lo = b.covered_from or start
+        b.price_cap = any(
+            c.price_cap is not None and c.price_cap.start <= end and c.price_cap.end >= lo
+            and (c.start is None or c.start <= end) and (c.end is None or c.end >= lo)
+            for c in self.contracts)
         if not self.energy_only and self.contracts:
             # a retired meter has no costs after its last reading, so its advances end there as well
             advance_end = end if self.forecast_enabled else min(end, self.last)

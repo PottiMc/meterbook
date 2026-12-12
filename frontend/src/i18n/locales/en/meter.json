@@ -364,7 +364,11 @@
   "register.more": "More rates",
   "settings.energy_factor_hint_gas": "kWh per meter unit: calorific value × conversion factor (on the gas bill), e.g. 10.5 for m³",
 
-  "analysis.tip.advances.prorated": "This much of your advance payments belongs to {from} – {to}. Each advance pays for the days until the next one. If only some of those days fall in this period, only that part counts.",
+  "analysis.tip.advances.prorated": "What you pay in advances for this period.",
+
+  "analysis.tip.advances.from_first_reading": "Counting starts at your first meter reading on {date}, because there are no costs before it.",
+
+  "analysis.tip.advances.partial": "An advance always pays for the time until the next one. The advance of {date} pays for {interval} days, {days, plural, one {# of them falls} other {# of them fall}} in this period. So only that part counts here.",
   "analysis.tip.advances.contract": "All advance payments you make in this contract period – just like on your bill later.",
   "analysis.tip.advances.first_reading": "Meterbook only knows your usage from your first meter reading on {date}. So of an advance paid before that, only the part from that day on counts.",
   "analysis.tip.advances.share": "{date}: {amount} for {days} of {interval} days",
@@ -396,7 +400,8 @@
   "analysis.tip.total": "= total",
   "analysis.tip.consumption": "Measured: this is what your meter readings show from {from} to {to}. If there are several days between two readings, the usage is spread evenly over them.",
   "analysis.tip.consumption_forecast": "Estimated: there are no readings yet for the days up to {to}. Meterbook estimates the usage from your previous values. The range shows where it will probably end up.",
-  "analysis.tip.energy": "What the amount you used costs: usage times the price per unit from your contract. A price cap is included if you entered one.",
+  "analysis.tip.energy": "What the amount you used costs: usage times the price per unit from your contract.",
+  "analysis.tip.energy_cap": "The price cap from your contract is included.",
   "analysis.tip.energy_avg": "On average {price} per {unit}",
   "analysis.tip.feed_in": "What you get for the electricity you fed in: amount fed in times the rate per unit from your contract.",
   "analysis.tip.base": "The fixed charge you pay even if you use nothing. It is spread evenly over all days, here over {days} days.",

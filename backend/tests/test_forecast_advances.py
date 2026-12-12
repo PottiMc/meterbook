@@ -5,7 +5,7 @@ import pytest
 from meterbook.domain.advances import advances_in_range, due_dates
 from meterbook.domain.consumption import DailySeries
 from meterbook.domain.forecast import Forecaster
-from meterbook.domain.model import Contract, Meter, MeterKind, Reading, Tariff
+from meterbook.domain.model import Contract, Meter, MeterKind, PriceCap, Reading, Tariff
 from meterbook.domain.periods import Period, buckets
 from meterbook.domain.service import MeterStatistics
 
@@ -87,6 +87,18 @@ def test_contract_without_term_counts_advances_from_the_first_reading():
     assert contract.advances_total == pytest.approx(170 * 5 / 30 + 170)
     # recommendation from the 22 covered days (0.72 months), not as if they were a whole month
     assert contract.recommended_advance == pytest.approx(contract.projected_costs / (22 / 30.4375))
+
+
+def test_bucket_says_whether_a_price_cap_applies_to_its_days():
+    meter = Meter("1", EL, "Strom", "kWh", readings=[Reading(datetime(2023, 1, 1), 0), Reading(datetime(2024, 12, 31), 7000)])
+    cap = PriceCap(reduced_price_ct=40, contingent=2000, start=date(2023, 1, 1), end=date(2023, 12, 31))
+    c = Contract(EL, "S", unit_price_ct=45, price_cap=cap)
+    stats = MeterStatistics([meter], [c], "1", today=date(2025, 1, 10))
+    # the explanation of the energy costs names the price cap only where it is counted in
+    assert stats.bucket(date(2023, 6, 1), date(2023, 6, 30), "6/2023", period=Period.MONTH).price_cap
+    assert not stats.bucket(date(2024, 6, 1), date(2024, 6, 30), "6/2024", period=Period.MONTH).price_cap
+    plain = MeterStatistics([meter], [Contract(EL, "S", unit_price_ct=45)], "1", today=date(2025, 1, 10))
+    assert not plain.bucket(date(2023, 6, 1), date(2023, 6, 30), "6/2023", period=Period.MONTH).price_cap
 
 
 def test_successor_schedule_replaces_predecessor_and_newest_keeps_running():

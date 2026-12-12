@@ -364,7 +364,11 @@
   "register.more": "Weitere Tarifzeiten",
   "settings.energy_factor_hint_gas": "kWh je Zählereinheit: Brennwert × Umrechnungsfaktor (steht auf der Gasrechnung), z. B. 10,5 bei m³",
 
-  "analysis.tip.advances.prorated": "So viel von deinen Abschlägen gehört zur Zeit vom {from} bis {to}. Jeder Abschlag bezahlt die Tage bis zum nächsten Abschlag. Liegt nur ein Teil dieser Tage im Zeitraum, zählt auch nur dieser Teil.",
+  "analysis.tip.advances.prorated": "Das zahlst du an Abschlägen für diesen Zeitraum.",
+
+  "analysis.tip.advances.from_first_reading": "Gerechnet wird erst ab deinem ersten Zählerstand am {date}, denn vorher gibt es keine Kosten.",
+
+  "analysis.tip.advances.partial": "Ein Abschlag bezahlt immer die Zeit bis zum nächsten Abschlag. Der Abschlag vom {date} bezahlt {interval} Tage, {days, plural, one {davon liegt # in diesem Zeitraum} other {davon liegen # in diesem Zeitraum}}. Deshalb zählt hier nur dieser Teil.",
   "analysis.tip.advances.contract": "Alle Abschläge, die du in diesem Vertragszeitraum zahlst – so wie später auf deiner Abrechnung.",
   "analysis.tip.advances.first_reading": "Meterbook kennt deinen Verbrauch erst ab dem ersten Zählerstand am {date}. Von einem Abschlag davor zählt deshalb nur der Teil ab diesem Tag.",
   "analysis.tip.advances.share": "{date}: {amount} für {days} von {interval} Tagen",
@@ -396,7 +400,8 @@
   "analysis.tip.total": "= Gesamt",
   "analysis.tip.consumption": "Gemessen: Das zeigen deine Zählerstände vom {from} bis {to}. Liegen zwischen zwei Ablesungen mehrere Tage, wird der Verbrauch gleichmäßig auf diese Tage verteilt.",
   "analysis.tip.consumption_forecast": "Geschätzt: Für die Tage bis zum {to} gibt es noch keine Zählerstände. Meterbook schätzt den Verbrauch aus deinen bisherigen Werten. Die Spanne zeigt, wo er wahrscheinlich landet.",
-  "analysis.tip.energy": "Das kostet die Menge, die du verbraucht hast: Verbrauch mal Preis pro Einheit aus deinem Vertrag. Eine Preisbremse ist eingerechnet, falls du eine eingetragen hast.",
+  "analysis.tip.energy": "Das kostet die Menge, die du verbraucht hast: Verbrauch mal Preis pro Einheit aus deinem Vertrag.",
+  "analysis.tip.energy_cap": "Die Preisbremse aus deinem Vertrag ist eingerechnet.",
   "analysis.tip.energy_avg": "Im Schnitt {price} je {unit}",
   "analysis.tip.feed_in": "Das bekommst du für den eingespeisten Strom: eingespeiste Menge mal Vergütung pro Einheit aus deinem Vertrag.",
   "analysis.tip.base": "Die feste Gebühr, die du auch ohne Verbrauch zahlst. Sie wird gleichmäßig auf alle Tage verteilt, hier auf {days} Tage.",

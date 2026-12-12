@@ -383,6 +383,8 @@ export interface BucketOut {
   advances_paid: number;
   /** advances counted by the share of their days inside the bucket (week, month, year), not on their due date */
   advances_prorated?: boolean;
+  /** a contract's price cap applies to some of the bucket's days */
+  price_cap?: boolean;
   /** the payments behind advances_total */
   advance_payments?: AdvancePayment[];
   /** advances_total - projected_costs; positive = refund */

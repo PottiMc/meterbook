@@ -364,7 +364,11 @@
   "register.more": "Flere tariffperioder",
   "settings.energy_factor_hint_gas": "kWh per målerenhet: brennverdi × omregningsfaktor (står på gassregningen), f.eks. 10,5 for m³",
 
-  "analysis.tip.advances.prorated": "Den delen av a konto-betalingene dine som hører til perioden {from} – {to}. Hver betaling dekker dagene fram til neste. Ligger bare en del av de dagene i perioden, teller bare den delen.",
+  "analysis.tip.advances.prorated": "Dette betaler du a konto for denne perioden.",
+
+  "analysis.tip.advances.from_first_reading": "Beregningen starter ved den første avlesningen din {date}, fordi det ikke er kostnader før det.",
+
+  "analysis.tip.advances.partial": "En a konto-betaling dekker alltid tiden fram til neste. Betalingen {date} dekker {interval} dager, hvorav {days} ligger i denne perioden. Derfor teller bare den delen her.",
   "analysis.tip.advances.contract": "Alle a konto-betalinger du betaler i denne avtaleperioden – akkurat som på avregningen din senere.",
   "analysis.tip.advances.first_reading": "Meterbook kjenner forbruket ditt først fra den første avlesningen {date}. Av en betaling før det teller derfor bare delen fra den dagen.",
   "analysis.tip.advances.share": "{date}: {amount} for {days} av {interval} dager",
@@ -396,7 +400,8 @@
   "analysis.tip.total": "= totalt",
   "analysis.tip.consumption": "Målt: det viser avlesningene dine fra {from} til {to}. Er det flere dager mellom to avlesninger, fordeles forbruket jevnt på dem.",
   "analysis.tip.consumption_forecast": "Anslått: for dagene fram til {to} finnes det ennå ingen avlesninger. Meterbook anslår forbruket ut fra de tidligere verdiene dine. Spennet viser hvor det trolig havner.",
-  "analysis.tip.energy": "Dette koster det du har brukt: forbruk ganger prisen per enhet fra avtalen din. Et pristak er regnet med hvis du har lagt inn et.",
+  "analysis.tip.energy": "Dette koster det du har brukt: forbruk ganger prisen per enhet fra avtalen din.",
+  "analysis.tip.energy_cap": "Pristaket fra avtalen din er regnet med.",
   "analysis.tip.energy_avg": "I snitt {price} per {unit}",
   "analysis.tip.feed_in": "Dette får du for strømmen du har levert: levert mengde ganger godtgjørelsen per enhet fra avtalen din.",
   "analysis.tip.base": "Det faste gebyret du betaler også uten forbruk. Det fordeles jevnt på alle dager, her på {days} dager.",

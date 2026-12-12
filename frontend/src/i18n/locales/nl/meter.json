@@ -364,7 +364,11 @@
   "register.more": "Meer tariefperioden",
   "settings.energy_factor_hint_gas": "kWh per meter-eenheid: calorische waarde × correctiefactor (staat op de gasrekening), bijv. 10,5 bij m³",
 
-  "analysis.tip.advances.prorated": "Het deel van je voorschotten dat bij de periode {from} – {to} hoort. Elk voorschot betaalt de dagen tot het volgende. Valt maar een deel van die dagen in de periode, dan telt alleen dat deel.",
+  "analysis.tip.advances.prorated": "Dit betaal je aan voorschotten voor deze periode.",
+
+  "analysis.tip.advances.from_first_reading": "Er wordt pas gerekend vanaf je eerste meterstand op {date}, want daarvoor zijn er geen kosten.",
+
+  "analysis.tip.advances.partial": "Een voorschot betaalt altijd de tijd tot het volgende. Het voorschot van {date} betaalt {interval} dagen, waarvan er {days} in deze periode vallen. Daarom telt hier alleen dat deel.",
   "analysis.tip.advances.contract": "Alle voorschotten die je in deze contractperiode betaalt – net als later op je jaarafrekening.",
   "analysis.tip.advances.first_reading": "Meterbook kent je verbruik pas vanaf de eerste meterstand op {date}. Van een voorschot daarvoor telt daarom alleen het deel vanaf die dag.",
   "analysis.tip.advances.share": "{date}: {amount} voor {days} van {interval} dagen",
@@ -396,7 +400,8 @@
   "analysis.tip.total": "= totaal",
   "analysis.tip.consumption": "Gemeten: dit laten je meterstanden van {from} tot {to} zien. Zitten er meerdere dagen tussen twee meterstanden, dan wordt het verbruik gelijk over die dagen verdeeld.",
   "analysis.tip.consumption_forecast": "Geschat: voor de dagen tot {to} zijn er nog geen meterstanden. Meterbook schat het verbruik op basis van je eerdere waarden. De bandbreedte laat zien waar het waarschijnlijk uitkomt.",
-  "analysis.tip.energy": "Wat je verbruik kost: verbruik maal de prijs per eenheid uit je contract. Een prijsplafond is meegerekend als je dat hebt ingevoerd.",
+  "analysis.tip.energy": "Wat je verbruik kost: verbruik maal de prijs per eenheid uit je contract.",
+  "analysis.tip.energy_cap": "Het prijsplafond uit je contract is meegerekend.",
   "analysis.tip.energy_avg": "Gemiddeld {price} per {unit}",
   "analysis.tip.feed_in": "Wat je krijgt voor de teruggeleverde stroom: teruggeleverde hoeveelheid maal de vergoeding per eenheid uit je contract.",
   "analysis.tip.base": "De vaste kosten die je ook zonder verbruik betaalt. Ze worden gelijk over alle dagen verdeeld, hier over {days} dagen.",

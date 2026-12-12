@@ -364,7 +364,11 @@
   "register.more": "Więcej stref czasowych",
   "settings.energy_factor_hint_gas": "kWh na jednostkę licznika: wartość opałowa × współczynnik konwersji (podany na rachunku za gaz), np. 10,5 dla m³",
 
-  "analysis.tip.advances.prorated": "Część twoich zaliczek przypadająca na okres {from} – {to}. Każda zaliczka opłaca dni do następnej. Jeśli w tym okresie leży tylko część tych dni, liczy się tylko ta część.",
+  "analysis.tip.advances.prorated": "Tyle płacisz zaliczek za ten okres.",
+
+  "analysis.tip.advances.from_first_reading": "Liczenie zaczyna się od twojego pierwszego odczytu z {date}, bo wcześniej nie ma kosztów.",
+
+  "analysis.tip.advances.partial": "Zaliczka zawsze opłaca czas do następnej. Zaliczka z {date} opłaca {interval} dni, z czego {days, plural, one {# przypada} few {# przypadają} many {# przypada} other {# przypada}} na ten okres. Dlatego liczy się tu tylko ta część.",
   "analysis.tip.advances.contract": "Wszystkie zaliczki, które płacisz w tym okresie umowy – tak jak później na rozliczeniu.",
   "analysis.tip.advances.first_reading": "Meterbook zna twoje zużycie dopiero od pierwszego odczytu z {date}. Z wcześniejszej zaliczki liczy się więc tylko część od tego dnia.",
   "analysis.tip.advances.share": "{date}: {amount} za {days} z {interval} dni",
@@ -396,7 +400,8 @@
   "analysis.tip.total": "= razem",
   "analysis.tip.consumption": "Zmierzone: to pokazują twoje odczyty od {from} do {to}. Jeśli między dwoma odczytami jest kilka dni, zużycie rozkłada się na nie równo.",
   "analysis.tip.consumption_forecast": "Szacowane: dla dni do {to} nie ma jeszcze odczytów. Meterbook szacuje zużycie na podstawie twoich dotychczasowych wartości. Zakres pokazuje, gdzie prawdopodobnie się znajdzie.",
-  "analysis.tip.energy": "Tyle kosztuje twoje zużycie: zużycie razy cena za jednostkę z twojej umowy. Mrożenie cen jest uwzględnione, jeśli je wpisano.",
+  "analysis.tip.energy": "Tyle kosztuje twoje zużycie: zużycie razy cena za jednostkę z twojej umowy.",
+  "analysis.tip.energy_cap": "Mrożenie cen z twojej umowy jest uwzględnione.",
   "analysis.tip.energy_avg": "Średnio {price} za {unit}",
   "analysis.tip.feed_in": "Tyle dostajesz za oddany prąd: oddana ilość razy stawka za jednostkę z twojej umowy.",
   "analysis.tip.base": "Stała opłata, którą płacisz nawet bez zużycia. Rozkłada się ją równo na wszystkie dni, tutaj na {days} dni.",

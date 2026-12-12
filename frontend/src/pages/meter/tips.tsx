@@ -43,14 +43,21 @@ function groupPayments(payments: AdvancePayment[]): AdvancePayment[][] {
 export function AdvancesTip({ b, currency }: { b: BucketOut; currency: string }) {
   const payments = b.advance_payments ?? [];
   const from = coveredStart(b);
+  // a payment that counts only in part, as the example for the explanation
+  const part = b.advances_prorated ? payments.find((p) => !isWhole(p)) : undefined;
   return (
     <InfoTip title={t("meter.analysis.tiles.advances")}>
-      <p>
-        {b.advances_prorated
-          ? t("meter.analysis.tip.advances.prorated", { from: fmtDayMonth(from), to: fmtDayMonth(b.end) })
-          : t("meter.analysis.tip.advances.contract")}
-      </p>
-      {!b.advances_prorated && from > b.start && <p>{t("meter.analysis.tip.advances.first_reading", { date: fmtDate(from) })}</p>}
+      <p>{b.advances_prorated ? t("meter.analysis.tip.advances.prorated") : t("meter.analysis.tip.advances.contract")}</p>
+      {from > b.start && (
+        <p>
+          {b.advances_prorated
+            ? t("meter.analysis.tip.advances.from_first_reading", { date: fmtDate(from) })
+            : t("meter.analysis.tip.advances.first_reading", { date: fmtDate(from) })}
+        </p>
+      )}
+      {part && (
+        <p>{t("meter.analysis.tip.advances.partial", { date: fmtDayMonth(part.due), interval: part.interval_days, days: part.days ?? 0 })}</p>
+      )}
       {payments.length > 0 && (
         <div className="infotip-calc">
           {groupPayments(payments).map((g) => {
@@ -183,6 +190,7 @@ export function CostLineTip({ kind, label, b, unit, currency, value }: { kind: C
   return (
     <InfoTip title={label}>
       <p>{text}</p>
+      {kind === "energy" && b.price_cap && <p>{t("meter.analysis.tip.energy_cap")}</p>}
       {avgPrice !== null && (
         <div className="infotip-calc">
           <TipRow

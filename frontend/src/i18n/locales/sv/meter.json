@@ -364,7 +364,11 @@
   "register.more": "Fler tariffperioder",
   "settings.energy_factor_hint_gas": "kWh per mätarenhet: värmevärde × omräkningsfaktor (står på gasfakturan), t.ex. 10,5 för m³",
 
-  "analysis.tip.advances.prorated": "Den del av dina förskott som hör till perioden {from} – {to}. Varje förskott betalar dagarna fram till nästa. Ligger bara en del av de dagarna i perioden räknas bara den delen.",
+  "analysis.tip.advances.prorated": "Det här betalar du i förskott för perioden.",
+
+  "analysis.tip.advances.from_first_reading": "Beräkningen börjar vid din första avläsning den {date}, eftersom det inte finns några kostnader före den.",
+
+  "analysis.tip.advances.partial": "Ett förskott betalar alltid tiden fram till nästa. Förskottet den {date} betalar {interval} dagar, varav {days} ligger i den här perioden. Därför räknas bara den delen här.",
   "analysis.tip.advances.contract": "Alla förskott du betalar under den här avtalsperioden – precis som på din faktura senare.",
   "analysis.tip.advances.first_reading": "Meterbook känner till din förbrukning först från den första avläsningen den {date}. Av ett tidigare förskott räknas därför bara delen från den dagen.",
   "analysis.tip.advances.share": "{date}: {amount} för {days} av {interval} dagar",
@@ -396,7 +400,8 @@
   "analysis.tip.total": "= totalt",
   "analysis.tip.consumption": "Uppmätt: det visar dina avläsningar från {from} till {to}. Är det flera dagar mellan två avläsningar fördelas förbrukningen jämnt på dem.",
   "analysis.tip.consumption_forecast": "Uppskattat: för dagarna fram till {to} finns ännu inga avläsningar. Meterbook uppskattar förbrukningen utifrån dina tidigare värden. Spannet visar var den troligen hamnar.",
-  "analysis.tip.energy": "Vad det du har förbrukat kostar: förbrukning gånger priset per enhet i ditt avtal. Ett pristak räknas in om du har lagt in ett.",
+  "analysis.tip.energy": "Vad det du har förbrukat kostar: förbrukning gånger priset per enhet i ditt avtal.",
+  "analysis.tip.energy_cap": "Pristaket i ditt avtal är inräknat.",
   "analysis.tip.energy_avg": "I snitt {price} per {unit}",
   "analysis.tip.feed_in": "Vad du får för den inmatade elen: inmatad mängd gånger ersättningen per enhet i ditt avtal.",
   "analysis.tip.base": "Den fasta avgiften som du betalar även utan förbrukning. Den fördelas jämnt på alla dagar, här på {days} dagar.",

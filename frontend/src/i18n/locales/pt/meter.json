@@ -364,7 +364,11 @@
   "register.more": "Mais tarifas",
   "settings.energy_factor_hint_gas": "kWh por unidade do contador: poder calorífico × fator de conversão (consta da fatura do gás), p. ex. 10,5 para m³",
 
-  "analysis.tip.advances.prorated": "A parte dos teus pagamentos por conta que corresponde ao período de {from} a {to}. Cada pagamento cobre os dias até ao seguinte. Se só uma parte desses dias cair no período, só essa parte conta.",
+  "analysis.tip.advances.prorated": "O que pagas em pagamentos por conta por este período.",
+
+  "analysis.tip.advances.from_first_reading": "O cálculo começa na tua primeira leitura, em {date}, porque antes não há custos.",
+
+  "analysis.tip.advances.partial": "Um pagamento por conta cobre sempre o tempo até ao seguinte. O pagamento de {date} cobre {interval} dias, dos quais {days, plural, one {# cai} other {# caem}} neste período. Por isso aqui só conta essa parte.",
   "analysis.tip.advances.contract": "Todos os pagamentos por conta que fazes neste período de contrato – tal como depois na tua fatura.",
   "analysis.tip.advances.first_reading": "O Meterbook só conhece o teu consumo a partir da primeira leitura, em {date}. Por isso, de um pagamento anterior só conta a parte a partir desse dia.",
   "analysis.tip.advances.share": "{date}: {amount} por {days} de {interval} dias",
@@ -396,7 +400,8 @@
   "analysis.tip.total": "= total",
   "analysis.tip.consumption": "Medido: é o que mostram as tuas leituras de {from} a {to}. Se houver vários dias entre duas leituras, o consumo é distribuído igualmente por esses dias.",
   "analysis.tip.consumption_forecast": "Estimado: ainda não há leituras para os dias até {to}. O Meterbook estima o consumo a partir dos teus valores anteriores. O intervalo mostra onde deverá ficar.",
-  "analysis.tip.energy": "Quanto custa o que consumiste: consumo vezes o preço por unidade do teu contrato. Um teto de preço está incluído, se o tiveres introduzido.",
+  "analysis.tip.energy": "Quanto custa o que consumiste: consumo vezes o preço por unidade do teu contrato.",
+  "analysis.tip.energy_cap": "O teto de preço do teu contrato está incluído.",
   "analysis.tip.energy_avg": "Em média {price} por {unit}",
   "analysis.tip.feed_in": "Quanto recebes pela eletricidade injetada: quantidade injetada vezes a tarifa por unidade do teu contrato.",
   "analysis.tip.base": "O valor fixo que pagas mesmo sem consumir. É distribuído igualmente por todos os dias, aqui por {days} dias.",
