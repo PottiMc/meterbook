@@ -56,7 +56,7 @@ export function AdvancesTip({ b, currency }: { b: BucketOut; currency: string })
         </p>
       )}
       {part && (
-        <p>{t("meter.analysis.tip.advances.partial", { date: fmtDayMonth(part.due), interval: part.interval_days, days: part.days ?? 0 })}</p>
+        <p>{t("meter.analysis.tip.advances.partial", { date: fmtDate(part.due), interval: part.interval_days, days: part.days ?? 0 })}</p>
       )}
       {payments.length > 0 && (
         <div className="infotip-calc">
