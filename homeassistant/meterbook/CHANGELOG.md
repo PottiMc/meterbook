@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.3-beta.2
+
+- The info tips are written in plain language: each first says what the number means for you,
+  then how it is worked out. The calculation lines with your own numbers stay. The advances tip
+  now also says what "is right", "is enough" and "recommended" next to the advance mean.
+
 ## 0.8.3-beta.1
 
 - Advances in week, month and year count only for the days of the period: each payment pays until
