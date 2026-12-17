@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.8.4-beta.1
+
+- Feed-in with advances: some grid operators pay the feed-in remuneration as monthly advances
+  and settle by calendar year. The payouts entered in a feed-in contract (amount, rhythm, months
+  without payment) are now evaluated like advances, the other way round: the expected
+  remuneration minus the payouts received. The analysis shows "payouts received" and "you still
+  get ≈ X €" or "you pay back ≈ X €", with an info tip that shows the calculation; the overview
+  card and the Home Assistant balance sensor say the same (+ = money still owed to you).
+- The year counts every payout due in the calendar year in full, as the operator settles it;
+  weeks and months count the share for their days.
+- The fitting payout per instalment (the year's remuneration spread over the payouts) is shown
+  only for a full year: a few summer months would suggest far too much.
+- A new payout plan can be entered as a price change from its date, also for feed-in.
+
 ## 0.8.3
 
 - New users: a contract usually ran before the first reading in Meterbook. The days of its
