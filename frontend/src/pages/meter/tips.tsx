@@ -54,7 +54,7 @@ function groupPayments(payments: AdvancePayment[]): AdvancePayment[][] {
 
 /* ---------- money tiles ---------- */
 
-export function AdvancesTip({ b, currency }: { b: BucketOut; currency: string }) {
+export function AdvancesTip({ b, currency, feedIn = false }: { b: BucketOut; currency: string; feedIn?: boolean }) {
   const payments = b.advance_payments ?? [];
   const from = coveredStart(b);
   // a payment that counts only in part, as the example for the explanation
@@ -62,9 +62,17 @@ export function AdvancesTip({ b, currency }: { b: BucketOut; currency: string })
   // a payment from another year than the period (e.g. December before) gets its year
   const day = payments.some((p) => p.due.slice(0, 4) !== b.start.slice(0, 4)) ? fmtDate : fmtDayMonth;
   return (
-    <InfoTip title={t("meter.analysis.tiles.advances")}>
-      <p>{b.advances_prorated ? t("meter.analysis.tip.advances.prorated") : t("meter.analysis.tip.advances.contract")}</p>
-      {from > b.start && <p>{t("meter.analysis.tip.advances.first_reading", { date: fmtDate(from) })}</p>}
+    <InfoTip title={feedIn ? t("meter.analysis.tiles.payouts") : t("meter.analysis.tiles.advances")}>
+      <p>
+        {feedIn
+          ? t("meter.analysis.tip.payouts.intro", { prorated: b.advances_prorated ? "yes" : "no" })
+          : b.advances_prorated
+            ? t("meter.analysis.tip.advances.prorated")
+            : t("meter.analysis.tip.advances.contract")}
+      </p>
+      {from > b.start && (
+        <p>{t(feedIn ? "meter.analysis.tip.payouts.first_reading" : "meter.analysis.tip.advances.first_reading", { date: fmtDate(from) })}</p>
+      )}
       {part && (
         <p>{t("meter.analysis.tip.advances.partial", { date: fmtDate(part.due), interval: part.interval_days, days: part.days ?? 0 })}</p>
       )}
@@ -86,14 +94,15 @@ export function AdvancesTip({ b, currency }: { b: BucketOut; currency: string })
             return <TipRow key={`${p.stream}-${p.due}`} label={row} value={fmtMoney(counted, currency)} muted={!p.paid} />;
           })}
           <TipRow label={t("meter.analysis.tip.advances.total")} value={fmtMoney(b.advances_total, currency)} strong />
-          <TipRow label={t("meter.analysis.tip.advances.paid")} value={fmtMoney(b.advances_paid, currency)} muted />
+          <TipRow label={t(feedIn ? "meter.analysis.tip.payouts.paid" : "meter.analysis.tip.advances.paid")} value={fmtMoney(b.advances_paid, currency)} muted />
         </div>
       )}
     </InfoTip>
   );
 }
 
-export function BalanceTip({ b, currency, finished }: { b: BucketOut; currency: string; finished: boolean }) {
+export function BalanceTip({ b, currency, finished, feedIn = false }: { b: BucketOut; currency: string; finished: boolean; feedIn?: boolean }) {
+  if (feedIn) return <PayoutBalanceTip b={b} currency={currency} finished={finished} />;
   const balance = b.balance ?? 0;
   const refund = balance >= 0;
   const rec = b.recommended_advance;
@@ -133,6 +142,48 @@ export function BalanceTip({ b, currency, finished }: { b: BucketOut; currency: 
         </>
       )}
       {!finished && rec === null && b.advances_prorated && <p>{t("meter.analysis.tip.rec.none")}</p>}
+    </InfoTip>
+  );
+}
+
+/** Feed-in: the remuneration earned against the payouts received, and the payout that would fit. */
+function PayoutBalanceTip({ b, currency, finished }: { b: BucketOut; currency: string; finished: boolean }) {
+  const balance = b.balance ?? 0;
+  const owed = balance >= 0;
+  const rec = b.recommended_advance;
+  const { days, months } = coveredMonths(b);
+  const parts = estimateParts(b);
+  const after = parts.consumptionAfter > 1e-9 || parts.costsAfter > 0.005;
+  return (
+    <InfoTip title={owed ? t("meter.analysis.feed_in_owed") : t("meter.analysis.feed_in_repay")}>
+      <p>{t("meter.analysis.tip.payout_balance.intro")}</p>
+      {finished && <p>{t("meter.analysis.tip.payout_balance.finished")}</p>}
+      <div className="infotip-calc">
+        <TipRow label={t("meter.analysis.tip.payout_balance.revenue")} value={fmtMoney(b.projected_costs, currency)} />
+        <TipRow label={t("meter.analysis.tip.payout_balance.payouts")} value={fmtMoney(b.advances_total, currency)} />
+        <TipRow label={t("meter.analysis.tip.payout_balance.result", { owed: owed ? "yes" : "no" })} value={fmtMoney(Math.abs(balance), currency)} strong />
+      </div>
+      {parts.before && b.data_end && after && (
+        <p>{t("meter.analysis.tip.payout_balance.estimated_both", { first: fmtDate(parts.before.first), last: fmtDate(b.data_end) })}</p>
+      )}
+      {parts.before && !(b.data_end && after) && (
+        <p>{t("meter.analysis.tip.payout_balance.estimated_before", { first: fmtDate(parts.before.first) })}</p>
+      )}
+      {!parts.before && after && b.data_end && <p>{t("meter.analysis.tip.payout_balance.forecast", { date: fmtDate(b.data_end) })}</p>}
+      {!finished && rec !== null && b.advance_amount !== null && (
+        <>
+          <p className="infotip-title">{t("meter.analysis.tip.payout_rec.title")}</p>
+          <p>{t("meter.analysis.tip.payout_rec.intro")}</p>
+          <div className="infotip-calc">
+            <TipRow label={t("meter.analysis.tip.payout_balance.revenue")} value={fmtMoney(b.projected_costs, currency)} />
+            <TipRow label={t("meter.analysis.tip.rec.days", { days, months: fmtNumber(months, 2) })} value="" muted />
+            <TipRow label={t("meter.analysis.tip.payout_rec.per_month")} value={fmtMoney(b.projected_costs / months, currency)} />
+            <TipRow label={t("meter.analysis.tip.payout_rec.per_payment")} value={fmtMoney(rec, currency)} strong />
+          </div>
+          <p>{t("meter.analysis.tip.payout_rec.instalments")}</p>
+        </>
+      )}
+      {!finished && rec === null && b.advance_amount !== null && <p>{t("meter.analysis.tip.payout_rec.none")}</p>}
     </InfoTip>
   );
 }

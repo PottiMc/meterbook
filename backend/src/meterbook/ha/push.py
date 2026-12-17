@@ -99,12 +99,14 @@ def sensors_for_property(session: Session, property_id: int, today: date | None 
                     common | money | {"friendly_name": f"{m.name} costs projection {today.year}"}))
         if b.balance is not None:
             out.append((f"{base}_advance_balance", round(b.balance, 2),
-                        common | money | {"friendly_name": f"{m.name} advance balance (+ refund)",
+                        common | money | {"friendly_name": f"{m.name} advance balance (+ still owed to you)" if b.feed_in
+                                          else f"{m.name} advance balance (+ refund)",
                                           "advances_paid": round(b.advances_paid, 2),
                                           "advances_total": round(b.advances_total, 2)}))
         if b.recommended_advance is not None:
             out.append((f"{base}_recommended_advance", round(b.recommended_advance, 2),
-                        common | money | {"friendly_name": f"{m.name} recommended advance",
+                        common | money | {"friendly_name": f"{m.name} expected payout" if b.feed_in
+                                          else f"{m.name} recommended advance",
                                           "current_advance": b.advance_amount}))
         if b.recommended_waste_water_advance is not None:
             out.append((f"{base}_recommended_waste_water_advance", round(b.recommended_waste_water_advance, 2),

@@ -116,6 +116,8 @@ class Bucket:
     # advances counted by the share of their days inside the bucket (calendar periods) instead of on
     # their due date (contract periods, where the bill counts the payments due in it)
     advances_prorated: bool = False
+    # feed-in: the advances are payouts to the owner and the costs are the remuneration earned
+    feed_in: bool = False
     advance_shares: list[AdvanceShare] = field(default_factory=list)
     today: date | None = None  # the day the shares are paid up to (due on or before it)
     price_cap: bool = False  # a contract's price cap applies to some of the bucket's costed days
@@ -147,9 +149,16 @@ class Bucket:
 
     @property
     def balance(self) -> float | None:
-        """Advances minus projected costs: positive = refund, negative = back payment."""
+        """What the settlement brings: positive = money to the owner, negative = money from the owner.
+
+        Consumption: advances minus projected costs (positive = refund, negative = back payment).
+        Feed-in: the remuneration earned minus the payouts received (positive = still owed to the
+        owner, negative = paid out too much, to be paid back).
+        """
         if self.advances_total <= 0:
             return None
+        if self.feed_in:
+            return self.projected_costs - self.advances_total
         return self.advances_total - self.projected_costs
 
     @property
@@ -163,8 +172,9 @@ class Bucket:
     @property
     def _recommends(self) -> bool:
         # a week or a month (or a short rest of a year) says nothing about a whole year's advance:
-        # one winter month would ask for far too much, one summer month for far too little
-        return not self.advances_prorated or self.covered_days >= 360
+        # one winter month would ask for far too much, one summer month for far too little.
+        # Feed-in follows the sun even more: only a whole year says what a year's payouts should be
+        return (not self.advances_prorated and not self.feed_in) or self.covered_days >= 360
 
     def _per_payment(self, costs: float, per_year: float | None, period_months: float | None) -> float:
         # the exact months of the covered days: 22 days are 0.72 months, not a whole one; whole
@@ -767,7 +777,8 @@ class MeterStatistics:
             return None
         b = Bucket(label=label, name=name, start=start, end=end,
                    data_start=data_start if has_data else None, data_end=data_end if has_data else None,
-                   covered_from=before[0] if before else max(start, self.first))
+                   covered_from=before[0] if before else max(start, self.first),
+                   feed_in=self.current.kind == MeterKind.ELECTRICITY_FEED_IN)
         if has_data:
             b.consumption = self.series.total(data_start, data_end)
             b.costs = self._costs(self.series.values, data_start, data_end)
@@ -807,8 +818,9 @@ class MeterStatistics:
             advance_end = end if self.forecast_enabled else min(end, self.last)
             # no costs before the first reading: advances for that time are not set against costs
             # contract periods: the payments due in them, as the bill counts them; calendar periods
-            # (week, month, year): only the share of each payment that pays for the bucket's own days
-            b.advances_prorated = period != Period.CONTRACT
+            # (week, month, year): only the share of each payment that pays for the bucket's own days.
+            # Feed-in is settled by calendar year with the payouts due in it, so its years count whole payments
+            b.advances_prorated = period != Period.CONTRACT and not (b.feed_in and period == Period.YEAR)
             b.today = self.today
             b.advance_shares = advance_shares(self.contracts, start, advance_end, b.covered_from or start,
                                               b.advances_prorated)
