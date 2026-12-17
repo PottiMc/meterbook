@@ -442,6 +442,21 @@ function verdict(meter: MeterOut, o: OverviewMeterOut | undefined, currency: str
   const yearCosts = part && part.est.costs !== null ? part.est.costs : o.projected_costs;
   const rest = (value: string) => (part ? t("overview.verdict.rest_of_year", { amount: value, from: fmtDayMonth(part.from) }) : undefined);
   if (isFeedIn(meter.kind)) {
+    if (costs && o.advances_total > 0 && o.balance !== null) {
+      // payouts from the grid operator: what the year's settlement brings (+ = still owed to you)
+      const owed = o.balance >= 0;
+      return {
+        tone: owed ? "good" : "bad",
+        icon: owed ? "refund" : "payment",
+        text: t(owed ? "overview.verdict.feed_in_owed" : "overview.verdict.feed_in_repay", { amount: fmtMoney0(Math.abs(o.balance), currency) }),
+        extra: t("overview.verdict.revenue_vs_payouts", {
+          revenue: fmtMoney0(o.projected_costs, currency),
+          payouts: fmtMoney0(o.advances_total, currency),
+          year: o.year,
+        }),
+        tip: t("overview.tip.verdict_feed_in", { year: o.year }),
+      };
+    }
     return costs
       ? {
           tone: "good",

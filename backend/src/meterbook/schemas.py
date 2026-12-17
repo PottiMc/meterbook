@@ -395,7 +395,9 @@ class BucketOut(BaseModel):
     estimated_costs: float = Field(0.0, description="Part of forecast_costs before the first reading")
     estimate_basis: str | None = Field(None, description="What the estimate before the first reading rests on: "
                                        "readings | supplier (yearly figure) | advance | household (setup)")
-    balance: float | None = Field(None, description="advances_total - projected_costs; positive = refund")
+    balance: float | None = Field(None, description="What the settlement brings, positive = money to you: "
+                                   "advances_total - projected_costs (refund); feed-in: projected_costs - "
+                                   "advances_total (remuneration still owed)")
     recommended_advance: float | None = Field(None, description="Advance per payment period covering projected costs")
     advance_amount: float | None = Field(None, description="Current advance per payment period")
     advance_period_months: float | None = None

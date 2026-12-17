@@ -972,7 +972,13 @@ function Editor({
                     "waste_water_base_price",
                     wwMode === "fixed" ? t("contracts.ww_fixed_label", cp) : t("contracts.field.waste_water_base_price", cp),
                   )}
-                {!feedIn && show.advances && changeInput(i, c, "advance_amount", t(water ? "contracts.water_advance_label" : "contracts.field.advance_amount", cp))}
+                {show.advances &&
+                  changeInput(
+                    i,
+                    c,
+                    "advance_amount",
+                    t(feedIn ? "contracts.advance_payout_label" : water ? "contracts.water_advance_label" : "contracts.field.advance_amount", cp),
+                  )}
                 {water && show.wwAdvance && wwMode !== "included" &&
                   changeInput(i, c, "waste_water_advance_amount", t("contracts.field.waste_water_advance_amount", cp))}
                 {show.credit && changeInput(i, c, "credit_yearly", t("contracts.change.credit_yearly", cp))}

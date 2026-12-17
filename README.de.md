@@ -62,7 +62,8 @@ Vertragsdaten sind ersetzt. Die Oberfläche gibt es auch auf Deutsch.</sub>
   in jedem Land alles sichtbar.
 - **Auswertung:** Tag, Woche, Monat, Jahr, Vertragslaufzeit oder freier Zeitraum; Monatsvergleich
   mit den Vorjahren, Verbrauchs-Heatmap, Kostenaufteilung, Abschlagssaldo (Rückerstattung oder
-  Nachzahlung) und empfohlener Abschlag, wetterbereinigter Vergleich.
+  Nachzahlung) und empfohlener Abschlag, wetterbereinigter Vergleich. Zahlt der Netzbetreiber die
+  Einspeisevergütung in Abschlägen aus, zeigt die Einspeisung, was du noch bekommst oder zurückzahlst.
 - **Prognose:** ein Haushaltsmodell aus Verbrauchern (Grundlast, Heizung, Warmwasser, Wärmepumpe,
   Pool, E-Auto, Klimaanlage, PV mit Speicher, weitere Verbraucher), an den eigenen Ablesungen
   kalibriert und mit dem Wetter aller vergangenen Jahre gerechnet. Jede Prognose hat eine Spanne
@@ -232,6 +233,11 @@ Unter *Mehr → Import*:
 - Abschläge: erste Fälligkeit zum Vertragsbeginn (oder an einem angegebenen Tag), dann alle n Monate
   am Fälligkeitstag. Ein Vertrag ohne Laufzeit zahlt ebenso am Fälligkeitstag und wird in
   Kalenderjahren abgerechnet. Saldo = Abschläge − hochgerechnete Kosten (positiv = Rückerstattung).
+- Einspeisung mit Abschlägen: Der Netzbetreiber zahlt Abschläge auf die Vergütung aus und rechnet
+  das Kalenderjahr ab. Saldo = hochgerechnete Vergütung − erhaltene Abschläge (positiv = du bekommst
+  noch Geld, negativ = du zahlst zurück). Im Jahr zählen die darin fälligen Abschläge ganz, wie in der
+  Jahresabrechnung. Den passenden Abschlag (Vergütung des Jahres verteilt auf die Abschläge) gibt es
+  erst für ein ganzes Jahr, weil die Anlage im Sommer viel mehr einspeist als im Winter.
 - Vor dem ersten Zählerstand: Meist lief ein Vertrag schon, bevor der erste Stand in Meterbook
   steht. Die Tage seines Abrechnungszeitraums davor werden geschätzt, damit Abschläge und Kosten
   dieselbe Zeit abdecken. Der Jahreswert kommt aus dem Jahresverbrauch laut Versorger

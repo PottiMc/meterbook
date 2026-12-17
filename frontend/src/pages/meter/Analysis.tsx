@@ -490,7 +490,8 @@ function PerPersonBlock({ b, unit }: { b: BucketOut; unit: string }) {
 
 function Tiles({ b, currency, feedIn, hideAdvances, today }: { b: BucketOut; currency: string; feedIn: boolean; hideAdvances: boolean; today: string }) {
   const finished = b.end < today;
-  if (!feedIn && !hideAdvances && b.advances_total > 0 && b.balance !== null) {
+  if (!hideAdvances && b.advances_total > 0 && b.balance !== null) {
+    // money to you: a refund, or (feed-in) remuneration the grid operator still owes
     const refund = b.balance >= 0;
     const paidPct = Math.min(100, (b.advances_paid / b.advances_total) * 100);
     const rec = b.recommended_advance;
@@ -503,8 +504,8 @@ function Tiles({ b, currency, feedIn, hideAdvances, today }: { b: BucketOut; cur
       <div className="tiles">
         <div className="tile2">
           <span className="tile2-label">
-            <Icon name="wallet" size={16} /> {t("meter.analysis.tiles.advances")}
-            <AdvancesTip b={b} currency={currency} />
+            <Icon name="wallet" size={16} /> {feedIn ? t("meter.analysis.tiles.payouts") : t("meter.analysis.tiles.advances")}
+            <AdvancesTip b={b} currency={currency} feedIn={feedIn} />
           </span>
           <span className="tile2-value">{fmtMoney0(b.advances_paid, currency)}</span>
           <span className="tile2-sub">{t("meter.analysis.tiles.of_total", { total: fmtMoney0(b.advances_total, currency) })}</span>
@@ -523,8 +524,8 @@ function Tiles({ b, currency, feedIn, hideAdvances, today }: { b: BucketOut; cur
         <div className={`tile2 tone-${refund ? "good" : "bad"} is-tinted`}>
           <span className="tile2-label">
             <Icon name={refund ? "refund" : "payment"} size={16} />{" "}
-            {finished ? t("meter.analysis.tiles.calculated") : refund ? t("meter.analysis.refund") : t("meter.analysis.additional_payment")}
-            <BalanceTip b={b} currency={currency} finished={finished} />
+            {finished ? t("meter.analysis.tiles.calculated") : balanceLabel(b.balance, feedIn)}
+            <BalanceTip b={b} currency={currency} finished={finished} feedIn={feedIn} />
           </span>
           <span className="tile2-value">
             {finished ? (refund ? "+" : "−") : "≈ "}
@@ -543,18 +544,16 @@ function Tiles({ b, currency, feedIn, hideAdvances, today }: { b: BucketOut; cur
             <span className="tile2-sub">
               {Math.abs(rec - b.advance_amount) <= 1
                 ? t("meter.analysis.tiles.advance_ok", { amount: fmtMoney0(b.advance_amount, currency) })
-                : t("meter.analysis.tiles.advance_rec", {
+                : feedIn
+                  ? t("meter.analysis.tiles.payout_rec", { amount: `${fmtMoney0(rec, currency)}${interval ? ` ${interval}` : ""}` })
+                  : t("meter.analysis.tiles.advance_rec", {
                     amount: `${fmtMoney0(rec, currency)}${interval ? ` ${interval}` : ""}`,
                     refund: refund ? "yes" : "no",
                   })}
             </span>
           ) : (
             <span className="tile2-sub">
-              {finished
-                ? refund
-                  ? t("meter.analysis.refund")
-                  : t("meter.analysis.additional_payment")
-                : t("meter.analysis.tiles.expected")}
+              {finished ? balanceLabel(b.balance, feedIn) : t("meter.analysis.tiles.expected")}
             </span>
           )}
         </div>
@@ -588,6 +587,12 @@ function Tiles({ b, currency, feedIn, hideAdvances, today }: { b: BucketOut; cur
       </div>
     </div>
   );
+}
+
+/** What the settlement brings: refund / additional payment, for feed-in still owed to you / to pay back. */
+function balanceLabel(balance: number, feedIn: boolean): string {
+  if (feedIn) return balance >= 0 ? t("meter.analysis.feed_in_owed") : t("meter.analysis.feed_in_repay");
+  return balance >= 0 ? t("meter.analysis.refund") : t("meter.analysis.additional_payment");
 }
 
 /** The contract ran before the first reading: that time is estimated. Says on what, and how to make it exact. */
@@ -977,9 +982,9 @@ function BucketDetail({ b, unit, currency, feedIn, ratio, noCosts }: { b: Bucket
           </dd>
         </div>
       )}
-      {!noCosts && !ratio && !feedIn && b.advances_total > 0 && b.balance !== null && (
+      {!noCosts && !ratio && b.advances_total > 0 && b.balance !== null && (
         <div>
-          <dt>{b.balance >= 0 ? t("meter.analysis.refund") : t("meter.analysis.additional_payment")}</dt>
+          <dt>{balanceLabel(b.balance, feedIn)}</dt>
           <dd className={b.balance >= 0 ? "text-good" : "text-bad"}>{fmtMoney(Math.abs(b.balance), currency)}</dd>
         </div>
       )}

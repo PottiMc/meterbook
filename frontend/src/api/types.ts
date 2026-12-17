@@ -398,7 +398,8 @@ export interface BucketOut {
   estimate_basis?: "readings" | "supplier" | "advance" | "household" | null;
   /** the payments behind advances_total */
   advance_payments?: AdvancePayment[];
-  /** advances_total - projected_costs; positive = refund */
+  /** what the settlement brings, positive = money to you: advances_total - projected_costs (refund);
+   *  feed-in: projected_costs - advances_total (remuneration still owed) */
   balance: number | null;
   recommended_advance: number | null;
   advance_amount: number | null;

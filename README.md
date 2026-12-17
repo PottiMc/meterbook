@@ -64,7 +64,8 @@ replaced.</sub>
   in any country.
 - **Analysis:** day, week, month, year, contract period or custom range; month-by-month comparison
   with previous years, consumption heatmap, cost breakdown, advance payment balance (refund or
-  back payment) and recommended advance, weather-adjusted comparison.
+  back payment) and recommended advance, weather-adjusted comparison. If the grid operator pays the
+  feed-in remuneration in advances, feed-in shows what is still owed to you or what you pay back.
 - **Forecast:** a consumer-based household model (base load, heating, hot water, heat pump, pool,
   EV, air conditioning, PV with battery, other consumers), calibrated on your readings and run over
   the weather of all past years. Every forecast comes with a range and can be split by consumer.
@@ -221,6 +222,11 @@ Under *More → Import*:
 - Advance payments: first due on the contract start (or a given date), then on the payment day every
   n months. A contract without a term pays on its payment day as well and is billed in calendar
   years. Balance = advances − projected costs (positive = refund).
+- Feed-in with advances: the grid operator pays advances on the remuneration and settles the
+  calendar year. Balance = projected remuneration − advances received (positive = still owed to you,
+  negative = to pay back). A year counts the advances due in it in full, as the annual statement
+  does. The fitting advance (the year's remuneration spread over the advances) needs a whole year,
+  since a plant feeds in far more in summer than in winter.
 - Before the first reading: a contract usually ran before the first reading in Meterbook. The days
   of its billing period before that reading are estimated, so advances and costs cover the same
   time. The yearly figure comes from the supplier's yearly consumption (meter settings, setup
