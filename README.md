@@ -140,8 +140,8 @@ Assistant builds it on the device, which takes a few minutes.
 
 ### Docker (standalone)
 
-With Docker Compose, from a copy of this repository ([docker-compose.yml](docker-compose.yml)
-builds the image from the sources):
+With Docker Compose ([docker-compose.yml](docker-compose.yml) uses the released image; to build
+from the sources instead, uncomment `build: .` there and run `docker compose up -d --build`):
 
 ```sh
 docker compose up -d

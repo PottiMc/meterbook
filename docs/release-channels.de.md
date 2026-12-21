@@ -49,15 +49,23 @@ Version, `stage` und `environment: METERBOOK_INSTANCE: beta`) und die Version in
 
 1. Version `X.Y.Z-beta.N` in `config.yaml` und `meterbook/__init__.py` setzen.
 2. Einen Abschnitt dafür in `homeassistant/meterbook/CHANGELOG.md` anlegen.
-3. `beta` pushen, dann taggen: `git tag vX.Y.Z-beta.N && git push origin vX.Y.Z-beta.N`. Der
-   Workflow baut die Images; eine Vorabversion wird nie zum Docker-Image `:latest`.
+3. Committen, taggen und **zuerst den Tag** pushen: `git tag vX.Y.Z-beta.N && git push origin
+   vX.Y.Z-beta.N`. Der Workflow baut die Images; eine Vorabversion wird nie zum Docker-Image
+   `:latest`. `beta` erst pushen, wenn die Images veröffentlicht sind: Home Assistant bietet das
+   Update an, sobald der Branch die neue Version trägt, und die Installation scheitert, solange
+   das Image fehlt.
 
 **Stabiles Release** (aus einer getesteten Beta):
 
 1. Auf `main`: `git merge beta`, dann die stabile Identität zurückholen: `git checkout main --
    repository.yaml homeassistant/meterbook/config.yaml`, dort und in `meterbook/__init__.py` die
-   Version `X.Y.Z` setzen und den Changelog-Abschnitt für `X.Y.Z` anlegen.
-2. `main` pushen, `vX.Y.Z` taggen.
+   Version `X.Y.Z` setzen und den Changelog-Abschnitt für `X.Y.Z` anlegen. Dann
+   `git diff beta -- homeassistant/meterbook/config.yaml` prüfen: Bis auf die Identitätszeilen muss
+   es leer sein, sonst ist ein auf `beta` ergänzter Schlüssel (z. B. `homeassistant:`) verloren
+   gegangen und muss übernommen werden.
+2. `vX.Y.Z` taggen und den Tag pushen; `main` erst pushen, wenn die Images veröffentlicht sind.
+   Der CI-Job `metadata` lehnt einen Tag ab, dessen Versionen, Changelog oder Kanal-Identität nicht
+   zusammenpassen.
 3. Zurück auf `beta`: `git merge main`, die Beta-Identität behalten (`git checkout beta --
    repository.yaml homeassistant/meterbook/config.yaml` vor dem Commit des Merges) und in
    `config.yaml` die Version `X.Y.Z` setzen (in `__init__.py` steht sie schon). `beta` pushen:

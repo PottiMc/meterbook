@@ -145,8 +145,9 @@ lokalen Apps installieren. Home Assistant baut es dann auf dem Gerät, das dauer
 
 ### Docker (eigenständig)
 
-Mit Docker Compose, aus einer Kopie dieses Repositorys ([docker-compose.yml](docker-compose.yml)
-baut das Image aus den Quellen):
+Mit Docker Compose ([docker-compose.yml](docker-compose.yml) nutzt das veröffentlichte Image; um
+es stattdessen aus den Quellen zu bauen, dort `build: .` einkommentieren und
+`docker compose up -d --build` ausführen):
 
 ```sh
 docker compose up -d
