@@ -15,12 +15,17 @@ FROM python:3.12-slim AS runtime
 # set by the image workflow; Home Assistant reads the io.hass labels of an add-on image
 ARG BUILD_VERSION=dev
 ARG BUILD_ARCH=amd64
+# io.hass.type is "app" since apps replaced add-ons ("addon" is the legacy value; the Supervisor
+# accepts both). The OCI description is what the GitHub package page shows.
 LABEL io.hass.version="${BUILD_VERSION}" \
-      io.hass.type="addon" \
+      io.hass.type="app" \
       io.hass.arch="${BUILD_ARCH}" \
       org.opencontainers.image.title="Meterbook" \
+      org.opencontainers.image.description="Self-hosted meter reading and utility cost tracker with Home Assistant integration" \
       org.opencontainers.image.version="${BUILD_VERSION}" \
+      org.opencontainers.image.url="https://github.com/PottiMc/meterbook" \
       org.opencontainers.image.source="https://github.com/PottiMc/meterbook" \
+      org.opencontainers.image.documentation="https://github.com/PottiMc/meterbook#readme" \
       org.opencontainers.image.licenses="AGPL-3.0-or-later"
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
