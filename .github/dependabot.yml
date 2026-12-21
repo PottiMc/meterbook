@@ -1,0 +1,46 @@
+# Update proposals as pull requests against beta, so they ship in a beta before a release
+# (docs/release-channels.md). Security updates (Settings → Advanced Security) come in addition.
+# Grouped per ecosystem and monthly, to keep the noise low; major versions come one by one.
+version: 2
+updates:
+  # keeps the commit pins in .github/workflows current
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: beta
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # base images in the Dockerfile
+  - package-ecosystem: docker
+    directory: /
+    target-branch: beta
+    schedule:
+      interval: monthly
+    ignore:
+      # the Python and Node versions are chosen on purpose (numpy < 2.4 for older CPUs, see
+      # backend/pyproject.toml); new major/minor versions are an explicit decision
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: uv
+    directory: /backend
+    target-branch: beta
+    schedule:
+      interval: monthly
+    groups:
+      python:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    target-branch: beta
+    schedule:
+      interval: monthly
+    groups:
+      frontend:
+        update-types: [minor, patch]
