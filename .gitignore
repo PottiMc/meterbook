@@ -2,7 +2,10 @@
 lokal/
 data/
 *.sqlite
+*.sqlite-*
 *.db
+.env
+.env.*
 
 # Python
 __pycache__/

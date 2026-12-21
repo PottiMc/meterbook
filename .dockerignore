@@ -2,8 +2,19 @@
 **/.venv
 **/__pycache__
 **/.pytest_cache
+**/.ruff_cache
+**/*.tsbuildinfo
 frontend/dist
+# local data never goes into the build context: databases, backups, imports, secrets
 data
+backend/data
+**/*.sqlite
+**/*.sqlite-*
+**/*.db
+**/.env
+**/.env.*
 lokal
 build
 .git
+# Claude Code worktrees: full copies of the repository
+.claude

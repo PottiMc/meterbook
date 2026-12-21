@@ -1,10 +1,14 @@
 # Standalone (without Home Assistant Supervisor). Connect Home Assistant in the app under
 # More → Home Assistant with its URL and a long-lived access token.
+#   docker compose up -d                  the released image (amd64 and arm64)
+#   docker compose up -d --build          built from these sources instead (uncomment "build")
 services:
   meterbook:
-    build: .
-    image: meterbook:latest
+    image: ghcr.io/pottimc/meterbook:latest
+    # build: .
     restart: unless-stopped
+    # a small init as PID 1, as Home Assistant runs the app: forwards signals, reaps processes
+    init: true
     # Meterbook has no login of its own: reachable from this machine only. To reach it from other
     # devices, put a reverse proxy with authentication in front of it.
     ports:
@@ -12,6 +16,7 @@ services:
     volumes:
       - meterbook-data:/data
     environment:
+      # your time zone
       TZ: Europe/Berlin
       # host names the browser may use (protection against DNS rebinding); "*" = any
       METERBOOK_ALLOWED_HOSTS: localhost,127.0.0.1
