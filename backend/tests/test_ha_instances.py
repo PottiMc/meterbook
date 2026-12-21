@@ -123,3 +123,34 @@ def test_addon_is_the_default_without_any_token(client, instances, monkeypatch):
     prop = client.post("/api/properties", json={"title": "Haus"}).json()["id"]
     body = client.get(f"/api/ha/properties/{prop}/connection").json()
     assert body["default_mode"] == "addon" and body["effective"] == "addon"
+
+
+def test_an_address_that_is_not_home_assistant_is_reported_not_crashed(client, monkeypatch):
+    """A web page (login page of a proxy, another app) answers 200 with HTML instead of JSON."""
+    page = httpx.MockTransport(lambda r: httpx.Response(200, text="<html>Sign in</html>",
+                                                        headers={"content-type": "text/html"}))
+    monkeypatch.setattr(ha_client, "DEFAULT_TRANSPORT", page)
+    monkeypatch.delenv("SUPERVISOR_TOKEN", raising=False)
+    client.put("/api/ha/settings", json={"url": "http://proxy.local", "token": "t"})
+    r = client.post("/api/ha/test")
+    assert r.status_code == 200
+    assert r.json()["ok"] is False and r.json()["message_code"] == "ha.unreachable"
+    assert client.get("/api/ha/entities").status_code == 502
+
+
+def test_one_broken_instance_does_not_stop_the_others(client, instances, monkeypatch):
+    home, holiday = instances
+    by_host = {"ha.local": home.handler,
+               "ferien.local": lambda r: httpx.Response(200, text="<html>maintenance</html>")}
+    monkeypatch.setattr(ha_client, "DEFAULT_TRANSPORT", httpx.MockTransport(lambda r: by_host[r.url.host](r)))
+    client.put("/api/ha/settings", json={"url": "http://ha.local:8123", "token": home.token})
+    p2, m2 = water_meter(client, "Ferienhaus", "sensor.wasser")  # created first: its instance comes first
+    p1, m1 = water_meter(client, "Haus", "sensor.wasser")
+    client.put(f"/api/ha/properties/{p2}/connection",
+               json={"mode": "own", "url": "http://ferien.local:8123", "token": holiday.token})
+    home.add("sensor.wasser", "101.5", "m³", device_class="water", history=[(at(21, 19), "101.5")])
+
+    summary = scheduler.run_once(client.app.state.db, now=at(21, 21))
+    results = {r["meter_id"]: r for r in summary["pulled"]}
+    assert results[m1]["value"] == pytest.approx(101.5)
+    assert results.get(m2, {}).get("value") is None
