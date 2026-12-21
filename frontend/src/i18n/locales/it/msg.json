@@ -153,7 +153,7 @@
   "backup.damaged": "Il backup è danneggiato: {error}",
   "ha.token_required_for_new_url": "Inserisci di nuovo il token per il nuovo indirizzo",
   "security.client_denied": "Accesso solo tramite Home Assistant (ingress)",
-  "security.host_denied": "Nome host sconosciuto",
+  "security.host_denied": "Il nome host «{host}» non è consentito. Per raggiungere Meterbook con questo nome, aggiungilo a METERBOOK_ALLOWED_HOSTS",
   "security.cross_site": "Richiesta da un altro sito rifiutata",
 
   "ha.reminder_target_invalid": "«{target}» non è un servizio notify (ad es. notify.mobile_app_telefono)",

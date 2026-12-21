@@ -160,10 +160,17 @@ Set `TZ` to your time zone. `docker build -t meterbook .` builds the image from 
 Meterbook has no login of its own, so both examples make it reachable from this machine only. To use
 it from other devices, put a reverse proxy with authentication in front of it.
 
+Meterbook answers only when it is addressed as `localhost` or by an IP address (`127.0.0.1`,
+`192.168.1.5`, `[::1]`, any port). To reach it by a host name, such as the name of a reverse proxy,
+of your NAS (`nas`) or a `.local` name, set `METERBOOK_ALLOWED_HOSTS` to that name, e.g.
+`-e METERBOOK_ALLOWED_HOSTS=meterbook.example.com`. Other names get the error "Host name … is not
+allowed". This protects against DNS rebinding: a website you visit could otherwise point a name of
+its own at your machine and read or overwrite your data.
+
 | Environment variable | Meaning |
 |---|---|
 | `TZ` | Time zone of the container, e.g. `Europe/Berlin`. |
-| `METERBOOK_ALLOWED_HOSTS` | Host names the server answers to, comma-separated (protection against DNS rebinding). Empty or `*`: any. The compose file sets `localhost,127.0.0.1`; behind a reverse proxy add the host name the requests arrive with. |
+| `METERBOOK_ALLOWED_HOSTS` | Further host names the server answers to, comma-separated, e.g. `meterbook.example.com,nas` (protection against DNS rebinding). `localhost`, `*.localhost` and IP addresses always work. Needed to reach Meterbook by a host name (reverse proxy, NAS name, `.local`): set the name the browser uses. `*`: any name (no protection). As a Home Assistant app not needed. |
 | `METERBOOK_ALLOWED_CLIENTS` | Client addresses or networks allowed to connect, comma-separated. Default: everybody (as a Home Assistant app: only the ingress proxy). |
 | `METERBOOK_PORT` | Port inside the container, default `8099`. |
 | `METERBOOK_DATA_DIR` | Data folder, `/data` in the image. |

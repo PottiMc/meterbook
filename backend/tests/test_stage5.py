@@ -2,6 +2,7 @@
 long-term statistics for Home Assistant."""
 
 import json
+import logging
 from datetime import date, datetime, timedelta
 from urllib.parse import unquote
 from zoneinfo import ZoneInfo
@@ -12,7 +13,7 @@ from fastapi.testclient import TestClient
 
 from meterbook.domain import reminder_dates
 from meterbook.ha import client as ha_client
-from meterbook.ha import scheduler, statistics_import
+from meterbook.ha import scheduler, settings, statistics_import
 from meterbook.main import create_app
 
 from test_home_assistant import FakeHA
@@ -156,6 +157,14 @@ def test_reminder_settings(client, ha):
     assert out["reminder_enabled"] and out["reminder_days"] == 14 and out["reminder_time"] == "07:30"
     assert out["reminder_repeat_days"] == 0 and out["reminder_target"] == "notify.mobile_app_phone"
     assert client.put("/api/ha/settings", json={"reminder_target": "notify mobile"}).status_code == 422
+    # only notify services: the setting must not call any other service of Home Assistant
+    for other in ("lock.unlock", "script.open_garage", "homeassistant.restart", "notify.x.y", "notify."):
+        r = client.put("/api/ha/settings", json={"reminder_target": other})
+        assert r.status_code == 422 and r.json()["detail_code"] == "ha.reminder_target_invalid", other
+    assert client.get("/api/ha/settings").json()["reminder_target"] == "notify.mobile_app_phone"
+    out = client.put("/api/ha/settings", json={"reminder_target": "mobile_app_phone"}).json()
+    assert out["reminder_target"] == "mobile_app_phone"  # short for notify.mobile_app_phone
+    assert client.put("/api/ha/settings", json={"reminder_target": ""}).json()["reminder_target"] == ""
     assert client.put("/api/ha/settings", json={"reminder_link": "javascript:alert(1)"}).status_code == 422
     assert client.put("/api/ha/settings", json={"reminder_time": "7 Uhr"}).status_code == 422
 
@@ -233,6 +242,26 @@ def test_reminder_falls_back_to_a_home_assistant_notification(client, ha):
     assert summary["reminded"][0]["channel"] == "persistent"
     service, data = ha.calls[-1]
     assert service == "persistent_notification.create" and "Stichtag 10.11.2026" in data["message"]
+
+
+def test_stored_target_of_another_domain_is_not_called(client, ha, caplog):
+    prop = _property(client)
+    meter = _meter(client, prop, reading_reminder_dates=["11-10"])
+    client.post(f"/api/meters/{meter['id']}/readings", json={"at": "2026-11-01T10:00:00", "value": 1})
+    _connect(client, ha)
+    client.put("/api/ha/settings", json={"reminder_enabled": True, "reminder_days": 0, "pull_enabled": False})
+    db = client.app.state.db
+    with db.sessionmaker() as session:  # stored before only notify services were accepted
+        settings.put(session, "reminder_target", "lock.unlock")
+        session.commit()
+    with caplog.at_level(logging.WARNING, logger="meterbook.ha"):
+        summary = scheduler.run_once(db, now=datetime(2026, 11, 12, 18, 30, tzinfo=BERLIN))
+    assert summary["reminded"][0]["channel"] == "persistent"
+    assert [service for service, _ in ha.calls if not service.startswith("persistent_notification.")] == []
+    assert "lock.unlock" in caplog.text
+    out = client.post("/api/ha/reminder/test", params={"property_id": prop}).json()
+    assert out["channel"] == "persistent"
+    assert all(service.startswith("persistent_notification.") for service, _ in ha.calls)
 
 
 def test_reminder_test_endpoint(client, ha):

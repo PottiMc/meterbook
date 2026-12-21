@@ -11,7 +11,13 @@ Further rules for every setup:
 * Requests that change data must come from Meterbook's own pages (against cross-site request
   forgery): browsers mark others with ``Sec-Fetch-Site: cross-site``/``same-site`` or an ``Origin``
   of another host.
-* ``METERBOOK_ALLOWED_HOSTS`` (standalone only) limits the ``Host`` header, against DNS rebinding.
+* The ``Host`` header must name Meterbook, against DNS rebinding (a foreign website whose name
+  resolves to the machine Meterbook runs on would otherwise read its data): standalone, the server
+  answers only ``localhost``, ``*.localhost`` and IP addresses (``127.0.0.1``, ``[::1]``,
+  ``192.168.1.5``, any port). A host name (reverse proxy, NAS name, ``.local``) has to be listed in
+  ``METERBOOK_ALLOWED_HOSTS`` (comma-separated; ``*`` turns the check off). As a Home Assistant app
+  the check is off unless the variable is set: ingress passes on the browser's ``Host`` (the name
+  Home Assistant is reached by), and only the ingress proxy may connect anyway.
 * Request bodies are limited in size; responses carry security headers.
 """
 
@@ -68,9 +74,31 @@ def allowed_clients() -> list[Network] | None:
 
 
 def allowed_hosts() -> set[str] | None:
+    """Host names the server answers besides :func:`local_host`; None = any host (no check).
+
+    Standalone the default is the empty set: only ``localhost`` and IP addresses. As Home Assistant
+    app no check by default (ingress passes the browser's ``Host`` on, see the module docstring).
+    """
     raw = os.environ.get("METERBOOK_ALLOWED_HOSTS", "")
-    hosts = {h.strip().lower() for h in raw.split(",") if h.strip()}
-    return None if not hosts or "*" in hosts else hosts
+    hosts = {h.strip().lower().rstrip(".") for h in raw.split(",") if h.strip()}
+    if "*" in hosts or (not hosts and is_addon()):
+        return None
+    return hosts
+
+
+def local_host(name: str) -> bool:
+    """Whether a host name cannot be a foreign website's: ``localhost``, ``*.localhost`` or an IP address.
+
+    DNS rebinding needs a domain name of the attacker's; an IP address or ``localhost`` (which
+    browsers resolve to the loopback address themselves) never is one.
+    """
+    if name == "localhost" or name.endswith(".localhost"):
+        return True
+    try:
+        ipaddress.ip_address(name)
+    except ValueError:
+        return False
+    return True
 
 
 def _client_allowed(host: str | None, networks: list[Network]) -> bool:
@@ -85,7 +113,10 @@ def _client_allowed(host: str | None, networks: list[Network]) -> bool:
 
 def _hostname(value: str) -> str:
     """"example.com:8123" / "[::1]:8099" -> host name without port, lower case."""
-    return (urlsplit(f"//{value}").hostname or "").lower()
+    try:
+        return (urlsplit(f"//{value}").hostname or "").lower()
+    except ValueError:  # e.g. "[::1" or a port that is no number
+        return ""
 
 
 def cross_site(headers: dict[str, str]) -> bool:
@@ -129,9 +160,14 @@ class AccessGuard:
                 await _deny(scope, send, 403, Msg("security.client_denied",
                                                   "Access only through Home Assistant (ingress)"))
                 return
-            if self.hosts is not None and _hostname(headers.get("host", "")) not in self.hosts:
-                await _deny(scope, send, 403, Msg("security.host_denied", "Unknown host name"))
-                return
+            if self.hosts is not None:
+                host = _hostname(headers.get("host", "")).rstrip(".")
+                if host not in self.hosts and not local_host(host):
+                    await _deny(scope, send, 403, Msg(
+                        "security.host_denied",
+                        f"Host name “{host}” is not allowed. To reach Meterbook by this name, "
+                        f"add it to METERBOOK_ALLOWED_HOSTS", host=host))
+                    return
         if scope["type"] == "http":
             if scope["method"] not in SAFE_METHODS and cross_site(headers):
                 await _deny(scope, send, 403, Msg("security.cross_site",
