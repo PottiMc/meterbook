@@ -119,6 +119,11 @@ export function SettingsTab({ meter }: { meter: MeterOut }) {
     ? t("meter.settings.temp_auto_with", { answer: autoDep ? t("common.yes") : t("common.no"), reason: autoReason ?? "" })
     : t("meter.settings.temp_auto");
 
+  // an energy meter in MWh, GJ … still on factor 1 (saved before the factor followed the unit) is billed
+  // as if it counted kWh: offer the factor of its unit (gas keeps its own calorific value hint)
+  const unitFactor = f.kind === "gas" ? 1 : defaultEnergyFactor(f.kind, f.unit);
+  const suspectFactor = unitFactor !== 1 && parseDecimal(f.energy_factor) === 1 ? unitFactor : null;
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const energy = parseDecimal(f.energy_factor);
@@ -253,6 +258,14 @@ export function SettingsTab({ meter }: { meter: MeterOut }) {
             <span>{t("meter.settings.energy_factor")}</span>
             <input inputMode="decimal" value={f.energy_factor} onChange={(e) => set("energy_factor", e.target.value)} />
             <small className="hint">{f.kind === "gas" ? t("meter.settings.energy_factor_hint_gas") : t("meter.settings.energy_factor_hint")}</small>
+            {suspectFactor !== null && (
+              <small className="hint">
+                {t("meter.settings.energy_factor_suspect", { unit: f.unit, factor: fmtInput(suspectFactor) })}{" "}
+                <button type="button" className="link-btn" onClick={() => set("energy_factor", numStr(suspectFactor))}>
+                  {t("meter.settings.energy_factor_apply", { factor: fmtInput(suspectFactor) })}
+                </button>
+              </small>
+            )}
           </label>
           <label className="field">
             <span>{t("meter.settings.share")}</span>

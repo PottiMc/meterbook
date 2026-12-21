@@ -108,6 +108,8 @@
   "settings.calculation": "Calcul",
   "settings.energy_factor": "Facteur énergétique",
   "settings.energy_factor_hint": "kWh par unité du compteur, p. ex. 1000 pour MWh ou 277,78 pour GJ ; sinon 1",
+  "settings.energy_factor_suspect": "Ce compteur compte en {unit}, mais le facteur 1 le calcule comme des kWh. Le bon facteur est {factor}.",
+  "settings.energy_factor_apply": "Mettre {factor}",
   "settings.share": "Part (%)",
   "settings.share_hint": "Part de la consommation attribuée à ce logement",
   "settings.decimals": "Décimales",

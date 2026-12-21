@@ -108,6 +108,8 @@
   "settings.calculation": "Obliczenia",
   "settings.energy_factor": "Współczynnik energii",
   "settings.energy_factor_hint": "kWh na jednostkę licznika, np. 1000 dla MWh lub 277,78 dla GJ; w innym razie 1",
+  "settings.energy_factor_suspect": "Ten licznik liczy w {unit}, ale współczynnik 1 liczy jak kWh. Właściwy współczynnik to {factor}.",
+  "settings.energy_factor_apply": "Ustaw {factor}",
   "settings.share": "Udział (%)",
   "settings.share_hint": "Część zużycia przypisana do tej nieruchomości",
   "settings.decimals": "Miejsca po przecinku",

@@ -108,6 +108,8 @@
   "settings.calculation": "Berekening",
   "settings.energy_factor": "Energiefactor",
   "settings.energy_factor_hint": "kWh per meterenheid, bijv. 1000 bij MWh of 277,78 bij GJ; anders 1",
+  "settings.energy_factor_suspect": "Deze meter telt in {unit}, maar factor 1 rekent als kWh. De juiste factor is {factor}.",
+  "settings.energy_factor_apply": "Zet op {factor}",
   "settings.share": "Aandeel (%)",
   "settings.share_hint": "Aandeel in het verbruik dat aan dit object wordt toegerekend",
   "settings.decimals": "Decimalen",

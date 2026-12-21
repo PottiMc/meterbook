@@ -108,6 +108,8 @@
   "settings.calculation": "Berechnung",
   "settings.energy_factor": "Energiefaktor",
   "settings.energy_factor_hint": "kWh je Zählereinheit, z. B. 1000 bei MWh oder 277,78 bei GJ; sonst 1",
+  "settings.energy_factor_suspect": "Der Zähler zählt in {unit}, Faktor 1 rechnet aber wie kWh. Richtig wäre {factor}.",
+  "settings.energy_factor_apply": "Auf {factor} setzen",
   "settings.share": "Anteil (%)",
   "settings.share_hint": "Anteil am Verbrauch, der diesem Objekt zugerechnet wird",
   "settings.decimals": "Nachkommastellen",

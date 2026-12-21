@@ -108,6 +108,8 @@
   "settings.calculation": "Beräkning",
   "settings.energy_factor": "Energifaktor",
   "settings.energy_factor_hint": "kWh per mätarenhet, t.ex. 1000 för MWh eller 277,78 för GJ; annars 1",
+  "settings.energy_factor_suspect": "Mätaren räknar i {unit}, men faktor 1 räknar som kWh. Rätt faktor är {factor}.",
+  "settings.energy_factor_apply": "Sätt till {factor}",
   "settings.share": "Andel (%)",
   "settings.share_hint": "Andel av förbrukningen som räknas till denna bostad",
   "settings.decimals": "Decimaler",

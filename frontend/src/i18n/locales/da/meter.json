@@ -108,6 +108,8 @@
   "settings.calculation": "Beregning",
   "settings.energy_factor": "Energifaktor",
   "settings.energy_factor_hint": "kWh pr. målerenhed, fx 1000 ved MWh eller 277,78 ved GJ; ellers 1",
+  "settings.energy_factor_suspect": "Måleren tæller i {unit}, men faktor 1 regner som kWh. Den rigtige faktor er {factor}.",
+  "settings.energy_factor_apply": "Sæt til {factor}",
   "settings.share": "Andel (%)",
   "settings.share_hint": "Andel af forbruget, der henregnes til denne bolig",
   "settings.decimals": "Decimaler",
