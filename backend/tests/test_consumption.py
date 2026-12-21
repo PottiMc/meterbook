@@ -70,3 +70,14 @@ def test_falling_level_gauge_with_refill():
 def test_empty_readings():
     s = daily_consumption([])
     assert s.values == {} and s.first is None
+
+
+def test_falling_refill_at_one_time_does_not_depend_on_the_input_order():
+    # level before and after the refill entered at the same time, the higher value first
+    s = daily_consumption(
+        [r("2024-01-01T00:00", 1000), r("2024-02-01T00:00", 1500), r("2024-02-01T00:00", 400),
+         r("2024-03-01T00:00", 1200)],
+        direction=Direction.FALLING,
+    )
+    assert sum(s.values.values()) == pytest.approx(600 + 300)
+    assert [a.kind for a in s.anomalies] == ["refill"]

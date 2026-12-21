@@ -134,7 +134,11 @@ def daily_consumption(
     share: float = 1.0,
     allow_negative: bool = False,
 ) -> DailySeries:
-    ordered = sorted(readings, key=lambda r: r.at)
+    if direction == Direction.FALLING:
+        # a refill entered at one time (level before and after): the lower value comes first
+        ordered = sorted(readings, key=lambda r: (r.at, r.value))
+    else:
+        ordered = sorted(readings, key=lambda r: r.at)
     series = DailySeries()
     if not ordered:
         return series
