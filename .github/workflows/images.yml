@@ -1,5 +1,5 @@
 # Tests on every push and pull request; for a release tag (v<version>) also the images:
-#   ghcr.io/<owner>/meterbook-amd64:<version>, …-aarch64:<version>   Home Assistant add-on
+#   ghcr.io/<owner>/meterbook-amd64:<version>, …-aarch64:<version>   Home Assistant app
 #   ghcr.io/<owner>/meterbook:<version> and :latest                    standalone (both platforms)
 # A beta tag (v0.7.0-beta.1, from branch beta) gets the same images but never :latest; see
 # docs/release-channels.md.
@@ -25,19 +25,89 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test:
+  metadata:
+    name: Version, changelog and channel
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Check
+        env:
+          # the target branch of a pull request, else the pushed branch or tag
+          REF: ${{ github.base_ref || github.ref_name }}
+        run: |
+          config=homeassistant/meterbook/config.yaml
+          addon=$(sed -n 's/^version: *"\{0,1\}\([^"]*\)"\{0,1\} *$/\1/p' "$config")
+          app=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' backend/src/meterbook/__init__.py)
+          fail=0
+          error() { echo "::error::$1"; fail=1; }
+          if [ -z "$addon" ] || [ "$addon" != "$app" ]; then
+            error "config.yaml has version '$addon', meterbook/__init__.py has '$app'"
+          fi
+          if ! grep -qxF "## $addon" homeassistant/meterbook/CHANGELOG.md; then
+            error "homeassistant/meterbook/CHANGELOG.md has no section '## $addon'"
+          fi
+          # The channel is the app identity in config.yaml and repository.yaml: stable on main and
+          # for a release tag, beta on beta and for a pre-release tag (docs/release-channels.md).
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            if [ "${GITHUB_REF_NAME#v}" != "$addon" ]; then
+              error "tag $GITHUB_REF_NAME does not match version $addon"
+            fi
+            case "$addon" in *-*) channel=beta ;; *) channel=stable ;; esac
+          else
+            case "$REF" in main) channel=stable ;; beta) channel=beta ;; *) channel= ;; esac
+          fi
+          beta_instance=$(grep -c '^ *METERBOOK_INSTANCE: *"\{0,1\}beta' "$config" || true)
+          experimental=$(grep -c '^stage: *experimental' "$config" || true)
+          beta_repo=$(grep -ci '^name:.*beta' repository.yaml || true)
+          case "$channel" in
+            stable)
+              if [ "$beta_instance$experimental$beta_repo" != "000" ]; then
+                error "stable channel with the beta identity in config.yaml or repository.yaml: stable users would get Meterbook Beta and meterbook_beta_ sensors (git checkout main -- repository.yaml $config)"
+              fi
+              case "$addon" in *-*) error "stable channel with the pre-release version $addon" ;; esac
+              ;;
+            beta)
+              if [ "$beta_instance" = 0 ] || [ "$experimental" = 0 ]; then
+                error "beta channel without the beta identity (METERBOOK_INSTANCE: beta, stage: experimental) in config.yaml: it would share the stable app's sensors"
+              fi
+              ;;
+          esac
+          [ "$fail" = 0 ] && echo "Version $addon, channel ${channel:-none}"
+          exit "$fail"
+
+  backend:
+    name: Backend tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # the oldest supported version (requires-python) and the one in the image
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.12.0" # as in the Dockerfile
+          python-version: ${{ matrix.python }}
       - name: Backend tests
         working-directory: backend
         run: uv run --frozen pytest -q
+
+  frontend:
+    name: Frontend checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # the pnpm version comes from "packageManager" in frontend/package.json, as in the image build
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          version: 10
+          package_json_file: frontend/package.json
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
@@ -51,7 +121,7 @@ jobs:
           pnpm build
 
   images:
-    needs: test
+    needs: [metadata, backend, frontend]
     # only for a version tag; started by hand, choose the tag as ref (a branch never overwrites a release)
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
@@ -65,15 +135,9 @@ jobs:
       - name: Version
         id: version
         run: |
-          addon=$(sed -n 's/^version: *"\{0,1\}\([^"]*\)"\{0,1\} *$/\1/p' homeassistant/meterbook/config.yaml)
-          app=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' backend/src/meterbook/__init__.py)
-          if [ "$addon" != "$app" ]; then
-            echo "::error::config.yaml has $addon, meterbook/__init__.py has $app"; exit 1
-          fi
-          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "${GITHUB_REF_NAME#v}" != "$addon" ]; then
-            echo "::error::tag $GITHUB_REF_NAME does not match version $addon"; exit 1
-          fi
-          echo "version=$addon" >> "$GITHUB_OUTPUT"
+          # checked against meterbook/__init__.py, the changelog and the tag in the metadata job
+          version=$(sed -n 's/^version: *"\{0,1\}\([^"]*\)"\{0,1\} *$/\1/p' homeassistant/meterbook/config.yaml)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
