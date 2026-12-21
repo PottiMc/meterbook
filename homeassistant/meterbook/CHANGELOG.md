@@ -2,6 +2,15 @@
 
 ## 0.8.4-beta.2
 
+- New: take over a meter's history from Home Assistant. The daily pull only reaches back as far as
+  the recorder keeps its history (10 days by default), but Home Assistant keeps the long-term
+  statistics of meter sensors forever. "Import history" (meter → Readings → Home Assistant) reads
+  the meter reading at the end of every day, week or month, optionally for a chosen period, shows a
+  preview and writes the readings when you confirm. Periods that already have a reading stay as
+  they are, the unit is converted to the meter's unit, and suspicious values (meter replacement,
+  spikes) go to the review list with the same checks as the daily pull. A backup is made first.
+  The setup assistant offers this for all linked meters at once, right after the sensors are
+  linked.
 - Docker without Home Assistant: Meterbook now answers only when it is opened by `localhost` or
   an IP address. A web page you visit can no longer reach it through a made-up host name (DNS
   rebinding) and read your data. **If you open Meterbook by a name** (reverse proxy, NAS name,
