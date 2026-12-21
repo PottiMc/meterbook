@@ -10,6 +10,7 @@ import { countryName, profileTax, rateName, rateOfRegister, useCountryProfile } 
 import { currencyParams, fmtDate, fmtInput, fmtMoney, fmtMoneyInput, fmtPriceInput, fromLocalInput, parseDecimal, toCents } from "../lib/format";
 import { isFeedIn, isWater, kindInfo, MONTHS_LONG, MONTHS_SHORT, priceUnitLabel } from "../lib/kinds";
 import { useCurrentProperty } from "../lib/property";
+import { LEAVE_WITHOUT_ASKING, useUnsavedChangesGuard } from "../lib/useUnsavedChangesGuard";
 import { useSubmitOnce } from "../lib/useSubmitOnce";
 import { t, type TKey } from "../i18n";
 import { rich } from "./meter/rich";
@@ -750,7 +751,7 @@ function Editor({
       } finally {
         if (sideJobs.length) invalidateMeters();
       }
-      navigate("/contracts");
+      navigate("/contracts", { state: LEAVE_WITHOUT_ASKING });
     };
     const savedId = contractId ?? createdId;
     // a fast double click must not save (or create) the contract twice
@@ -1066,7 +1067,7 @@ function Editor({
       <ErrorBox error={create.error ?? update.error ?? remove.error ?? sideError} />
       <div className={`form-actions sticky-actions ${contractId ? "" : "hide-sm"}`}>
         {contractId && (
-          <ConfirmButton title={t("contracts.form.delete_title")} onConfirm={() => remove.mutate(contractId, { onSuccess: () => navigate("/contracts") })}>
+          <ConfirmButton title={t("contracts.form.delete_title")} onConfirm={() => remove.mutate(contractId, { onSuccess: () => navigate("/contracts", { state: LEAVE_WITHOUT_ASKING }) })}>
             <Icon name="trash" size={16} /> <span className="hide-sm">{t("common.delete")}</span>
           </ConfirmButton>
         )}
@@ -1101,13 +1102,15 @@ export function ContractForm() {
   }, [editId, copyId, source.data, search, profile, ready]);
 
   const navigate = useNavigate();
-  // Esc closes the form only while nothing was entered: after a click on a toggle the focus is on a
-  // button, and Esc would throw away everything typed so far (the close button stays for that)
+  // Once something was entered, closing the form (close button, Esc, nav bar, back button, closing
+  // the tab) asks first: after a click on a toggle the focus is on a button, and Esc would otherwise
+  // throw away everything typed so far
   const touched = useRef(false);
+  const guard = useUnsavedChangesGuard(() => touched.current);
   useEffect(() => {
     document.documentElement.classList.add("has-modal");
     const onKey = (e: KeyboardEvent) => {
-      if (touched.current) return;
+      if (document.querySelector("dialog[open]")) return; // Esc belongs to the open dialog (e.g. that question)
       if (e.key === "Escape" && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement)) navigate("/contracts");
     };
     document.addEventListener("keydown", onKey);
@@ -1161,6 +1164,7 @@ export function ContractForm() {
           />
         )}
       </div>
+      {guard}
     </div>
   );
 }

@@ -12,6 +12,7 @@ import { weatherService } from "../lib/setup";
 import { SECTION_KEY, sectionErrors, serverErrors, summaries, validate, type Errors } from "../lib/household";
 import { useCurrentProperty } from "../lib/property";
 import { useMedia } from "../lib/useMedia";
+import { useUnsavedChangesGuard } from "../lib/useUnsavedChangesGuard";
 import { FormContext } from "./household/form";
 import { headline, ImpactLine, ImpactPanel, ImpactStatus, impactRows } from "./household/ImpactPanel";
 import {
@@ -180,12 +181,8 @@ function Editor({ propertyId, data }: { propertyId: number; data: PropertySetupO
       },
     );
 
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  // leaving the page (or closing the tab) with unsaved edits asks first; switching sections does not
+  const guard = useUnsavedChangesGuard(dirty);
 
   /* layout & navigation: desktop shows one section inline, phones open it as a sheet */
   const wide = useMedia("(min-width: 1100px)");
@@ -353,6 +350,7 @@ function Editor({ propertyId, data }: { propertyId: number; data: PropertySetupO
         <ImpactPanel rows={rows} status={status} loading={impact.isLoading} />
         <p className="hint impact-explain">{t("household.impact.explain")}</p>
       </Sheet>
+      {guard}
     </FormContext.Provider>
   );
 }

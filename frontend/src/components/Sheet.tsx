@@ -2,6 +2,11 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Icon } from "./Icon";
 import { t } from "../i18n";
 
+/** Lets the page scroll again, unless another sheet or a full-screen form is still open underneath. */
+function unlockScroll() {
+  if (!document.querySelector("dialog.sheet[open], .fullsheet")) document.documentElement.classList.remove("has-modal");
+}
+
 /**
  * Modal sheet on a native <dialog> (focus trap, Esc and backdrop for free): slides up from the
  * bottom on phones, a centred dialog from 768 px on. Content is only mounted while open, so
@@ -40,8 +45,8 @@ export function Sheet({
     } else if (!open && d.open) {
       d.close();
     }
-    if (!open) document.documentElement.classList.remove("has-modal");
-    return () => document.documentElement.classList.remove("has-modal");
+    if (!open) unlockScroll();
+    return unlockScroll;
   }, [open]);
 
   return (
