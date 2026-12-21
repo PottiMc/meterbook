@@ -29,6 +29,7 @@ export function Sheet({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const downOnBackdrop = useRef(false);
 
   useEffect(() => {
     const d = ref.current;
@@ -52,9 +53,14 @@ export function Sheet({
         e.preventDefault();
         onClose();
       }}
+      onPointerDown={(e) => {
+        downOnBackdrop.current = e.target === ref.current;
+      }}
       onClick={(e) => {
-        // a click on the dialog element itself is a click on the backdrop
-        if (e.target === ref.current) onClose();
+        // a click on the dialog element itself is a click on the backdrop – but only if it also
+        // started there: selecting text in a field and releasing outside must not close the sheet
+        if (e.target === ref.current && downOnBackdrop.current) onClose();
+        downOnBackdrop.current = false;
       }}
     >
       {open && (
