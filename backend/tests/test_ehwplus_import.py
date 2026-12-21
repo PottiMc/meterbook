@@ -92,3 +92,55 @@ def test_bonus_without_contract_start_is_named():
     warnings: list[str] = []
     ehwplus._contract({"name": "Neukunde", "contractType": "ELECTRICITY", "bonusFirstYear": 100}, False, warnings)
     assert any(getattr(w, "code", None) == "ehw.bonus_no_start" for w in warnings)
+
+
+def _mutated(path, value):
+    import copy
+    import json as _json
+
+    data = copy.deepcopy(_json.loads(SAMPLE_BYTES()))
+    target = data
+    for key in path[:-1]:
+        target = target[key]
+    target[path[-1]] = value
+    return _json.dumps(data).encode()
+
+
+def SAMPLE_BYTES():
+    return (Path(__file__).parent / "fixtures" / "ehwplus_sample.json").read_bytes()
+
+
+@pytest.mark.parametrize(("path", "value"), [
+    (("counters", 0, "entries", "entries", 0, "date"), "0001-01-01T00:00:00"),  # broke every statistic later
+    (("counters", 0, "entries", "entries", 0, "date"), "9999-12-31T00:00:00"),
+    (("counters", 0, "entries", "entries", 0, "value"), "NaN"),  # stored as NULL: the commit failed
+    (("counters", 0, "entries", "entries", 0, "value"), "1e999"),
+    (("counters", 0, "counterName"), -1),
+    (("counters", 0, "uuid"), 17),
+    (("counters", 0, "excludedContracts"), [{"a": 1}]),
+    (("currency",), True),
+    (("title",), 1000000),
+    (("contracts", 0, "uuid"), 10**25),
+    (("contracts", 0, "name"), ["x"]),
+    (("contracts", 0, "contractStartTime"), "0001-01-01T00:00:00"),
+    (("livingAreaInQm",), "big"),
+    (("houseHoldSize",), 10**25),
+    (("counters", 0, "uuid"), None),
+    (("contracts", 0, "pricePerUnitInCentsRaw"), "NaN"),
+    (("contracts", 0, "advancePaymentData"), {"amount": 50, "periodInMonths": 10**25}),
+])
+def test_damaged_files_are_refused_not_crashed(tmp_path, monkeypatch, path, value):
+    from fastapi.testclient import TestClient
+
+    from meterbook.main import create_app
+
+    monkeypatch.setenv("METERBOOK_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("METERBOOK_STATIC_DIR", str(tmp_path / "none"))
+    client = TestClient(create_app(f"sqlite:///{tmp_path / 't.sqlite'}", run_scheduler=False))
+    r = client.post("/api/import/ehwplus/preview", files={"file": ("x.json", _mutated(path, value), "application/json")})
+    assert r.status_code == 422 and r.json()["detail_code"] == "import.unreadable", r.text[:300]
+
+
+def test_deeply_nested_file_is_refused():
+    with pytest.raises(ValueError):
+        ehwplus.parse(b'{"counters": ' + b"[" * 100_000 + b"]" * 100_000 + b"}")

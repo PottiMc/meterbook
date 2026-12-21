@@ -13,8 +13,9 @@ Format notes (checked against a real export):
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any
 
 from ..domain import legacy_values
@@ -82,7 +83,15 @@ class ImportResult:
         }
 
 
-def _dt(value: str | None) -> datetime | None:
+# Dates outside this range are typos or damage (like the API's own check, api.EARLIEST); far-off
+# dates also overflow the day-by-day series of the statistics.
+EARLIEST = date(1900, 1, 1)
+READING_FUTURE_DAYS = 366
+CONTRACT_FUTURE_DAYS = 366 * 30
+MAX_ADVANCE_PERIOD_MONTHS = 120  # like schemas.MAX_ADVANCE_PERIOD_MONTHS
+
+
+def _dt(value: str | None, future_days: int = READING_FUTURE_DAYS) -> datetime | None:
     if not value:
         return None
     if not isinstance(value, str):
@@ -90,12 +99,34 @@ def _dt(value: str | None) -> datetime | None:
     parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     # Meterbook stores local wall-clock times without zone (like EHW+ itself); an offset would
     # make aware and naive times meet in comparisons
-    return parsed.replace(tzinfo=None) if parsed.tzinfo else parsed
+    parsed = parsed.replace(tzinfo=None) if parsed.tzinfo else parsed
+    if not EARLIEST <= parsed.date() <= date.today() + timedelta(days=future_days):
+        raise ValueError(f"Timestamp outside the possible range: {value!r}")
+    return parsed
 
 
 def _date(value: str | None) -> date | None:
-    parsed = _dt(value)
+    parsed = _dt(value, CONTRACT_FUTURE_DAYS)
     return parsed.date() if parsed else None
+
+
+def _text(value: Any, what: str, numbers: bool = False) -> str | None:
+    """A text field; ``numbers``: a number is taken as its text (meter and customer numbers)."""
+    if value is None or isinstance(value, str):
+        return value
+    if numbers and isinstance(value, int) and not isinstance(value, bool):
+        return str(value)
+    raise ValueError(f"{what}: text expected, not {value!r}")
+
+
+def _number(value: Any, what: str, whole: bool = False) -> float | int | None:
+    """A finite number field (``whole``: a whole number that fits the database); None stays None."""
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) \
+            or (whole and (not isinstance(value, int) or abs(value) >= 2**63)):
+        raise ValueError(f"{what}: number expected, not {value!r}")
+    return value
 
 
 def _kind(raw: str | None, warnings: list[str], meter: str | None = None, contract: str | None = None) -> MeterKind:
@@ -113,12 +144,28 @@ def _kind(raw: str | None, warnings: list[str], meter: str | None = None, contra
     return kind
 
 
+def _float(value: Any, what: str, default: float = 0.0) -> float:
+    """A price, amount or factor: a finite number (also given as text), ``default`` when empty."""
+    if value is None or value == "":
+        return default
+    try:
+        number = float(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{what}: number expected, not {value!r}") from exc
+    if not math.isfinite(number):
+        raise ValueError(f"{what}: number expected, not {value!r}")
+    return number
+
+
 def _meter(counter: dict[str, Any], warnings: list[str]) -> tuple[Meter, int]:
-    name = counter.get("counterName") or counter.get("uuid")
+    key = _text(counter["uuid"], "uuid")
+    if not key:
+        raise ValueError("A meter has no uuid.")
+    name = _text(counter.get("counterName"), "counterName") or key
     kind = _kind(counter.get("counterType"), warnings, meter=name)
     entries = (counter.get("entries") or {}).get("entries") or []
     container = counter.get("entries") or {}
-    raw_unit = (counter.get("counterUnit") or "").strip()
+    raw_unit = (_text(counter.get("counterUnit"), "counterUnit") or "").strip()
     unit = UNITS.get(raw_unit.lower(), raw_unit)
 
     divisor = 1.0
@@ -151,6 +198,8 @@ def _meter(counter: dict[str, Any], warnings: list[str]) -> tuple[Meter, int]:
         if at is None or e.get("value") is None:
             continue
         value = float(e["value"]) / divisor
+        if not math.isfinite(value):
+            raise ValueError(f"Meter “{name}”: invalid value {e['value']!r}")
         if (at, value) in seen:
             duplicates += 1
             continue
@@ -159,20 +208,20 @@ def _meter(counter: dict[str, Any], warnings: list[str]) -> tuple[Meter, int]:
     readings.sort(key=lambda r: r.at)
 
     meter = Meter(
-        key=counter["uuid"],
+        key=key,
         kind=kind,
         name=name,
         unit=unit,
         readings=readings,
         direction=direction,
         energy_factor=energy_factor,
-        successor_key=counter.get("uuidOfSubsequentlyUsedCounter"),
+        successor_key=_text(counter.get("uuidOfSubsequentlyUsedCounter"), "uuidOfSubsequentlyUsedCounter"),
         retired=bool(counter.get("outdated")),
         seasonal=bool(counter.get("markedAsSeasonalCounter")),
         exclude_from_statistics=bool(counter.get("excludeFromStatistics")),
-        meter_number=counter.get("counterId") or None,
-        decimals=counter.get("customFractionDigits"),
-        excluded_contracts=set(counter.get("excludedContracts") or []),
+        meter_number=_text(counter.get("counterId"), "counterId", numbers=True) or None,
+        decimals=_number(counter.get("customFractionDigits"), "customFractionDigits", whole=True),
+        excluded_contracts={_text(c, "excludedContracts") for c in counter.get("excludedContracts") or []},
     )
     if divisor != 1.0:
         warnings.append(Msg("ehw.litres_converted",
@@ -193,8 +242,15 @@ def _meter(counter: dict[str, Any], warnings: list[str]) -> tuple[Meter, int]:
     return meter, duplicates
 
 
+def _advance_period(value: Any) -> float:
+    months = _float(value, "periodInMonths") or 1.0
+    if not 0 < months <= MAX_ADVANCE_PERIOD_MONTHS:
+        raise ValueError(f"periodInMonths: {value!r} is no possible interval")
+    return months
+
+
 def _contract(raw: dict[str, Any], litre_based: bool, warnings: list[str], currency: str = "EUR") -> Contract:
-    name = (raw.get("name") or "").strip() or "Ohne Namen"
+    name = (_text(raw.get("name"), "contract name") or "").strip() or "Ohne Namen"
     kind = _kind(raw.get("contractType"), warnings, contract=name)
     unit_factor = 1000.0 if litre_based else 1.0  # price per litre → per m³
 
@@ -202,8 +258,8 @@ def _contract(raw: dict[str, Any], litre_based: bool, warnings: list[str], curre
     limit = raw.get("upperPriceLimit") or {}
     if limit.get("upperPriceLimitEnabled") and limit.get("from") and limit.get("to"):
         cap = PriceCap(
-            reduced_price_ct=float(limit.get("reducedPriceInCents") or 0) * unit_factor,
-            contingent=float(limit.get("reliefContingentInKWh") or 0),
+            reduced_price_ct=_float(limit.get("reducedPriceInCents"), "reducedPriceInCents") * unit_factor,
+            contingent=_float(limit.get("reliefContingentInKWh"), "reliefContingentInKWh"),
             start=_date(limit["from"]),
             end=_date(limit["to"]),
         )
@@ -212,25 +268,25 @@ def _contract(raw: dict[str, Any], litre_based: bool, warnings: list[str], curre
     contract = Contract(
         kind=kind,
         name=name,
-        key=raw.get("uuid") or "",
+        key=_text(raw.get("uuid"), "contract uuid") or "",
         start=_date(raw.get("contractStartTime")),
         end=_date(raw.get("contractEndTime")),
-        number=raw.get("number"),
-        customer_number=raw.get("customerNumber"),
-        cancellation_weeks=raw.get("cancellationPeriodInWeeks"),
-        unit_price_ct=float(raw.get("pricePerUnitInCentsRaw") or 0) * unit_factor,
+        number=_text(raw.get("number"), "contract number", numbers=True),
+        customer_number=_text(raw.get("customerNumber"), "customerNumber", numbers=True),
+        cancellation_weeks=_number(raw.get("cancellationPeriodInWeeks"), "cancellationPeriodInWeeks", whole=True),
+        unit_price_ct=_float(raw.get("pricePerUnitInCentsRaw"), "pricePerUnitInCentsRaw") * unit_factor,
         unit_price_gross=bool(raw.get("pricePerUnitIsGross", True)),
-        base_price=float(raw.get("basePrice") or 0),
+        base_price=_float(raw.get("basePrice"), "basePrice"),
         base_price_gross=bool(raw.get("basePriceIsGross", True)),
-        base_price_period_months=int(raw.get("basePricePeriod") or 12),
-        meter_costs_yearly=float(raw.get("meterCosts") or 0),
-        bonus_first_year=float(raw.get("bonusFirstYear") or 0),
-        tax_rate=float(raw.get("taxRate") or 0),
-        waste_water_price_ct=float(raw.get("pricePerUnitInCentsWasteWater") or 0) * unit_factor,
+        base_price_period_months=int(_float(raw.get("basePricePeriod"), "basePricePeriod") or 12),
+        meter_costs_yearly=_float(raw.get("meterCosts"), "meterCosts"),
+        bonus_first_year=_float(raw.get("bonusFirstYear"), "bonusFirstYear"),
+        tax_rate=_float(raw.get("taxRate"), "taxRate"),
+        waste_water_price_ct=_float(raw.get("pricePerUnitInCentsWasteWater"), "pricePerUnitInCentsWasteWater") * unit_factor,
         waste_water_gross=bool(raw.get("wasteWaterPriceIsGross", True)),
-        waste_water_tax_rate=float(raw.get("wasteWaterTaxRate") or 0),
-        advance_amount=float(advance.get("amount") or 0),
-        advance_period_months=float(advance.get("periodInMonths") or 1),
+        waste_water_tax_rate=_float(raw.get("wasteWaterTaxRate"), "wasteWaterTaxRate"),
+        advance_amount=_float(advance.get("amount"), "advance amount"),
+        advance_period_months=_advance_period(advance.get("periodInMonths")),
         price_cap=cap,
     )
     if contract.bonus_first_year and contract.start is None:
@@ -257,7 +313,10 @@ def _contract(raw: dict[str, Any], litre_based: bool, warnings: list[str], curre
 
 def parse(data: dict[str, Any] | str | bytes) -> ImportResult:
     if isinstance(data, (str, bytes)):
-        data = json.loads(data)
+        try:
+            data = json.loads(data)
+        except RecursionError as exc:
+            raise ValueError("The file is nested too deeply.") from exc
     if not isinstance(data, dict) or "counters" not in data:
         raise ValueError("Not an EHW+ property file: field “counters” is missing.")
     try:
@@ -272,18 +331,19 @@ def _parse(data: dict[str, Any]) -> ImportResult:
     warnings: list[str] = []
     address = data.get("address") or {}
     prop = PropertyInfo(
-        source_id=data.get("objectId") or "",
-        title=data.get("title") or data.get("houseName") or "Property",
+        source_id=_text(data.get("objectId"), "objectId", numbers=True) or "",
+        title=_text(data.get("title"), "title") or _text(data.get("houseName"), "houseName") or "Property",
         # EHW+ codes (HOUSE, APARTMENT) → the property types the frontend offers (detached, apartment, …)
-        object_type=legacy_values.object_type(data.get("objectType")),
-        living_area=data.get("livingAreaInQm"),
-        household_size=data.get("houseHoldSize"),
-        postal_code=address.get("postalCode"),
-        locality=address.get("locality"),
-        street=address.get("street"),
-        country=data.get("countryCode"),
-        currency=data.get("currency") or "EUR",
-        rooms=[r.get("name") or r.get("title") or "" for r in data.get("rooms") or []],
+        object_type=legacy_values.object_type(_text(data.get("objectType"), "objectType")),
+        living_area=_number(data.get("livingAreaInQm"), "livingAreaInQm"),
+        household_size=_number(data.get("houseHoldSize"), "houseHoldSize", whole=True),
+        postal_code=_text(address.get("postalCode"), "postalCode", numbers=True),
+        locality=_text(address.get("locality"), "locality"),
+        street=_text(address.get("street"), "street"),
+        country=_text(data.get("countryCode"), "countryCode"),
+        currency=_text(data.get("currency"), "currency") or "EUR",
+        rooms=[_text(r.get("name"), "room name") or _text(r.get("title"), "room title") or ""
+               for r in data.get("rooms") or []],
     )
 
     meters: list[Meter] = []
