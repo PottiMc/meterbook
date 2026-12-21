@@ -16,6 +16,7 @@ from . import backup, models
 from .api import MsgRoute, _get, _same_unit, check_token, claimed_preview, get_session
 from .db import data_dir
 from .domain.model import Reading
+from .domain.units import default_energy_factor
 from .ha.units import convert
 from .importers import csv_import
 from .messages import Msg, codes, fields
@@ -221,8 +222,9 @@ def _commit(session: Session, body: CsvCommitIn, path, archived) -> CsvCommitOut
         if action == "skip":
             continue
         if meter is None:
-            meter = models.Meter(property_id=body.property_id, kind=cm.kind, name=cm.name,
-                                 unit=cm.unit or csv_import.DEFAULT_UNITS.get(cm.kind or "other", ""),
+            unit = cm.unit or csv_import.DEFAULT_UNITS.get(cm.kind or "other", "")
+            meter = models.Meter(property_id=body.property_id, kind=cm.kind, name=cm.name, unit=unit,
+                                 energy_factor=default_energy_factor(cm.kind or "other", unit),
                                  meter_number=cm.number, source_key=f"csv:{cm.key}")
             session.add(meter)
             session.flush()

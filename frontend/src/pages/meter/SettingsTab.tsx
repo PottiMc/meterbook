@@ -8,7 +8,7 @@ import { ConfirmButton, ErrorBox, SectionHeader } from "../../components/ui";
 import { t, tField } from "../../i18n";
 import { fmtDate, fmtInput, parseDecimal } from "../../lib/format";
 import { analyzeFormula, normalizeFormula } from "../../lib/formula";
-import { DIRECTION_LABELS, isWater, kindInfo } from "../../lib/kinds";
+import { defaultEnergyFactor, DIRECTION_LABELS, isWater, kindInfo } from "../../lib/kinds";
 import { safeUrl } from "../../lib/url";
 import { locationIdLabel, rateOfRegister, useCountryProfile } from "../../lib/countries";
 import { useCurrentProperty } from "../../lib/property";
@@ -77,6 +77,16 @@ export function SettingsTab({ meter }: { meter: MeterOut }) {
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => {
     setSaved(false);
     setF((prev) => ({ ...prev, [k]: v }));
+  };
+  // a new unit (or kind) brings its own energy factor (MWh → 1000), unless the factor was set by hand
+  const setUnitOrKind = (k: "unit" | "kind", v: string) => {
+    setSaved(false);
+    setF((prev) => {
+      const next = { ...prev, [k]: v };
+      const current = parseDecimal(prev.energy_factor);
+      const wasDefault = current !== null && Math.abs(current - defaultEnergyFactor(prev.kind, prev.unit)) < 1e-6;
+      return wasDefault ? { ...next, energy_factor: numStr(defaultEnergyFactor(next.kind, next.unit)) } : next;
+    });
   };
 
   const successorOptions = (meters ?? []).filter((m) => m.id !== meter.id);
@@ -182,7 +192,7 @@ export function SettingsTab({ meter }: { meter: MeterOut }) {
           </label>
           <label className="field">
             <span>{t("meter.field.kind")}</span>
-            <select value={f.kind} onChange={(e) => set("kind", e.target.value)}>
+            <select value={f.kind} onChange={(e) => setUnitOrKind("kind", e.target.value)}>
               {METER_KINDS.map((k) => (
                 <option key={k} value={k}>
                   {kindInfo(k).label}
@@ -193,7 +203,7 @@ export function SettingsTab({ meter }: { meter: MeterOut }) {
           <UnitField
             kind={f.kind}
             value={f.unit}
-            onChange={(v) => set("unit", v)}
+            onChange={(v) => setUnitOrKind("unit", v)}
             listId="settings-units"
             hint={ratio ? t("meter.field.unit_ratio_hint") : undefined}
           />

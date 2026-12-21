@@ -20,7 +20,8 @@ from .formula import Formula, FormulaError
 from .formula import parse as parse_formula
 from .model import Contract, Meter
 from .periods import Period, buckets
-from .setup import REASON_VIRTUAL_METER, Setup, annual_estimate, energy_per_unit, expected_annual, temperature_dependent
+from .setup import (REASON_VIRTUAL_METER, Setup, annual_estimate, energy_per_unit, expected_annual, kwh_per_meter_unit,
+                    temperature_dependent)
 from .statistics import billing, chain, chain_series
 from .units import convert
 from .consumers import Household, day_features, pv_split_array, pv_surplus_keys, pv_yield
@@ -38,10 +39,11 @@ def model_role(meter: Meter, hh: Household) -> tuple[str, float] | None:
     if meter.formula or meter.waste_water_exempt:
         return None
     kind = meter.kind
+    # the model works in kWh: a meter in MWh, GJ … divides by its kWh per unit
     if kind == MeterKind.ELECTRICITY and not meter.parent_key:
-        return "main", 1.0
+        return "main", kwh_per_meter_unit(meter)
     if kind == MeterKind.HEAT_PUMP:
-        return "heat_pump", 1.0
+        return "heat_pump", kwh_per_meter_unit(meter)
     if kind == MeterKind.GAS:
         return "gas", energy_per_unit(meter)
     if kind == MeterKind.OIL:
@@ -49,11 +51,11 @@ def model_role(meter: Meter, hh: Household) -> tuple[str, float] | None:
         litres = convert(1.0, meter.unit, "l")
         return "oil", OIL_KWH_PER_LITRE * litres if litres is not None else 1.0
     if kind == MeterKind.HEAT:
-        return "heat", 1.0
+        return "heat", kwh_per_meter_unit(meter)
     if kind == MeterKind.WATER_COLD:
         return "water", 1.0
     if kind == MeterKind.ELECTRICITY_FEED_IN:
-        return "feed_in", 1.0
+        return "feed_in", kwh_per_meter_unit(meter)
     return None
 
 DAYS_PER_MONTH = 365.25 / 12

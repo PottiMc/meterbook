@@ -65,7 +65,8 @@ replaced.</sub>
 ## Features
 
 - **Meters:** electricity, PV feed-in, heat pump, cold and hot water, gas (m³ converted to kWh with
-  calorific value and z-number), heat, oil and free meters with any unit. Rising meters, level
+  calorific value and z-number), heat (also in MWh, GJ, MJ or Wh: a new meter gets the factor to kWh),
+  oil and free meters with any unit. Rising meters, level
   gauges that fall and get refilled, and meters with individual consumption values.
 - **Special meters:** submeters (e.g. a heat pump measured behind the main meter), multi-rate
   meters (up to six time-of-use registers: day/night, HP/HC, F1–F3, P1–P6 …), garden water meters

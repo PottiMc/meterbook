@@ -107,7 +107,7 @@
   "settings.virtual_readings_kept": "{n, plural, one {De # meterstand blijft} other {De # meterstanden blijven}} bewaard, maar {n, plural, one {wordt} other {worden}} niet meer gebruikt zolang de meter virtueel is.",
   "settings.calculation": "Berekening",
   "settings.energy_factor": "Energiefactor",
-  "settings.energy_factor_hint": "bijv. calorische waarde × correctiefactor bij gas; anders 1",
+  "settings.energy_factor_hint": "kWh per meterenheid, bijv. 1000 bij MWh of 277,78 bij GJ; anders 1",
   "settings.share": "Aandeel (%)",
   "settings.share_hint": "Aandeel in het verbruik dat aan dit object wordt toegerekend",
   "settings.decimals": "Decimalen",

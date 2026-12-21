@@ -66,8 +66,9 @@ Vertragsdaten sind ersetzt. Die Oberfläche gibt es auch auf Deutsch.</sub>
 ## Funktionen
 
 - **Zähler:** Strom, Einspeisung (PV), Wärmepumpe, Kalt- und Warmwasser, Gas (m³ werden mit
-  Brennwert und Zustandszahl in kWh umgerechnet), Wärme, Öl und freie Zähler mit beliebiger
-  Einheit. Steigende Zähler, fallende Füllstände mit Nachfüllen und Zähler mit Einzelwerten.
+  Brennwert und Zustandszahl in kWh umgerechnet), Wärme (auch in MWh, GJ, MJ oder Wh: ein neuer
+  Zähler bekommt den Faktor zu kWh), Öl und freie Zähler mit beliebiger Einheit. Steigende Zähler,
+  fallende Füllstände mit Nachfüllen und Zähler mit Einzelwerten.
 - **Besondere Zähler:** Unterzähler (z. B. eine Wärmepumpe hinter dem Hauptzähler),
   Mehrtarifzähler (bis zu sechs Zählwerke: HT/NT, HP/HC, F1–F3, P1–P6 …), Gartenwasserzähler mit
   Abzug beim Abwasser, virtuelle Zähler mit Formel über andere Zähler (`[2] - [5]`, `[7] / [5]`).

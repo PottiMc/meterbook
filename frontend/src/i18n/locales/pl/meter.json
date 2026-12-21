@@ -107,7 +107,7 @@
   "settings.virtual_readings_kept": "{n, plural, one {# odczyt pozostaje zapisany} few {# odczyty pozostają zapisane} many {# odczytów pozostaje zapisanych} other {# odczytu pozostaje zapisanego}}, ale nie {n, plural, one {jest używany} few {są używane} many {są używane} other {jest używany}}, dopóki licznik jest wirtualny.",
   "settings.calculation": "Obliczenia",
   "settings.energy_factor": "Współczynnik energii",
-  "settings.energy_factor_hint": "np. wartość opałowa × liczba stanu dla gazu; w innym razie 1",
+  "settings.energy_factor_hint": "kWh na jednostkę licznika, np. 1000 dla MWh lub 277,78 dla GJ; w innym razie 1",
   "settings.share": "Udział (%)",
   "settings.share_hint": "Część zużycia przypisana do tej nieruchomości",
   "settings.decimals": "Miejsca po przecinku",

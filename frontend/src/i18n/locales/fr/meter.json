@@ -107,7 +107,7 @@
   "settings.virtual_readings_kept": "{n, plural, one {Le # relevé reste enregistré, mais n'est plus utilisé} other {Les # relevés restent enregistrés, mais ne sont plus utilisés}} tant que le compteur est virtuel.",
   "settings.calculation": "Calcul",
   "settings.energy_factor": "Facteur énergétique",
-  "settings.energy_factor_hint": "p. ex. pouvoir calorifique × coefficient de conversion pour le gaz ; sinon 1",
+  "settings.energy_factor_hint": "kWh par unité du compteur, p. ex. 1000 pour MWh ou 277,78 pour GJ ; sinon 1",
   "settings.share": "Part (%)",
   "settings.share_hint": "Part de la consommation attribuée à ce logement",
   "settings.decimals": "Décimales",

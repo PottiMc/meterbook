@@ -107,7 +107,7 @@
   "settings.virtual_readings_kept": "Die {n, plural, one {# Ablesung bleibt} other {# Ablesungen bleiben}} gespeichert, {n, plural, one {wird} other {werden}} aber nicht mehr verwendet, solange der Zähler virtuell ist.",
   "settings.calculation": "Berechnung",
   "settings.energy_factor": "Energiefaktor",
-  "settings.energy_factor_hint": "z. B. Brennwert × Zustandszahl bei Gas; sonst 1",
+  "settings.energy_factor_hint": "kWh je Zählereinheit, z. B. 1000 bei MWh oder 277,78 bei GJ; sonst 1",
   "settings.share": "Anteil (%)",
   "settings.share_hint": "Anteil am Verbrauch, der diesem Objekt zugerechnet wird",
   "settings.decimals": "Nachkommastellen",

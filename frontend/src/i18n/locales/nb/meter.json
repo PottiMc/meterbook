@@ -107,7 +107,7 @@
   "settings.virtual_readings_kept": "{n, plural, one {Den # avlesningen blir} other {De # avlesningene blir}} lagret, men brukes ikke så lenge måleren er virtuell.",
   "settings.calculation": "Beregning",
   "settings.energy_factor": "Energifaktor",
-  "settings.energy_factor_hint": "f.eks. brennverdi × tilstandstall for gass; ellers 1",
+  "settings.energy_factor_hint": "kWh per målerenhet, f.eks. 1000 for MWh eller 277,78 for GJ; ellers 1",
   "settings.share": "Andel (%)",
   "settings.share_hint": "Andel av forbruket som regnes til denne boligen",
   "settings.decimals": "Desimaler",

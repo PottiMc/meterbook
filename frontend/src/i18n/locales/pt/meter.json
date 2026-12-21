@@ -107,7 +107,7 @@
   "settings.virtual_readings_kept": "{n, plural, one {A # leitura fica guardada, mas deixa} other {As # leituras ficam guardadas, mas deixam}} de ser usadas enquanto o contador for virtual.",
   "settings.calculation": "Cálculo",
   "settings.energy_factor": "Fator de energia",
-  "settings.energy_factor_hint": "p. ex. poder calorífico × fator de conversão no gás; caso contrário 1",
+  "settings.energy_factor_hint": "kWh por unidade do contador, p. ex. 1000 em MWh ou 277,78 em GJ; caso contrário 1",
   "settings.share": "Quota (%)",
   "settings.share_hint": "Parte do consumo atribuída a este imóvel",
   "settings.decimals": "Casas decimais",

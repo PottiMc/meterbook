@@ -107,7 +107,7 @@
   "settings.virtual_readings_kept": "The {n, plural, one {# reading is} other {# readings are}} kept, but no longer used while the meter is virtual.",
   "settings.calculation": "Calculation",
   "settings.energy_factor": "Energy factor",
-  "settings.energy_factor_hint": "e.g. calorific value × conversion factor for gas; otherwise 1",
+  "settings.energy_factor_hint": "kWh per meter unit, e.g. 1000 for MWh or 277.78 for GJ; otherwise 1",
   "settings.share": "Share (%)",
   "settings.share_hint": "Share of consumption allocated to this property",
   "settings.decimals": "Decimal places",
