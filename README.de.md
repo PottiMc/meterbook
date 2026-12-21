@@ -151,7 +151,8 @@ Token) oder keine. In den Einstellungen eines Zählers wählst du den Sensor, de
   eine Vorschau. Zeiträume mit vorhandener Ablesung bleiben unverändert, die Werte werden in die
   Einheit des Zählers umgerechnet, und auffällige Werte (Zählerwechsel, Ausreißer) landen mit
   denselben Prüfungen wie beim täglichen Abruf in der Prüfliste. Vor dem Import wird eine
-  Sicherung angelegt.
+  Sicherung angelegt. Der Einrichtungsassistent bietet das gleich nach dem Zuordnen der Sensoren
+  für alle Zähler auf einmal an.
 - **Sensoren an Home Assistant senden** (standardmäßig aus): je Zähler Stand, Verbrauch und Kosten
   des laufenden Jahres, Hochrechnung fürs Jahr, Abschlagssaldo und empfohlener Abschlag als
   `sensor.meterbook_…`, dazu `sensor.meterbook_<objekt>_review` mit der Zahl der Werte in der

@@ -118,5 +118,13 @@
   "done.next_household": "Husstand & teknik i detaljer",
   "done.next_household_sub": "Poolstørrelse, ladetider, andre forbrugere, egen temperaturføler",
   "done.to_overview": "Til oversigten",
-  "bills.err_annual": "{meter}: årsforbruget er ikke et gyldigt tal."
+  "bills.err_annual": "{meter}: årsforbruget er ikke et gyldigt tal.",
+
+  "history.title": "Hent historik",
+  "history.lead": "Home Assistant har ofte gemt dine sensorers målerstande i årevis. Skal de hentes? Så er sammenligninger med tidligere år og prognosen klar med det samme.",
+  "history.found": "{n, plural, one {# aflæsning} other {# aflæsninger}} siden {since}",
+  "history.review": "{n, plural, one {# mistænkelig værdi} other {# mistænkelige værdier}} til kontrollisten",
+  "history.hint": "Dage, der allerede har en aflæsning, forbliver uændrede. Først oprettes en sikkerhedskopi. Senere finder du det ved måleren under »Aflæsninger«.",
+  "history.skip": "Hent ikke",
+  "history.import": "{n, plural, one {Hent # aflæsning} other {Hent # aflæsninger}}"
 }

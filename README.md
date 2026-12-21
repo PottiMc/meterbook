@@ -145,7 +145,8 @@ token) or none. On a meter's settings page you pick the sensor that provides its
   month, optionally for a chosen period, and shows a preview first. Periods that already have a
   reading are skipped, values are converted to the meter's unit, and suspicious values (a reset,
   a spike) go to the review list with the same checks as the daily pull. A backup is made before
-  the import.
+  the import. The setup assistant offers this for all meters at once, right after the sensors are
+  linked.
 - **Sensors back to Home Assistant** (off by default): per meter the reading, consumption and costs
   of the current year, the projection for the year, the advance payment balance and the recommended
   advance as `sensor.meterbook_…`, plus `sensor.meterbook_<property>_review` with the number of

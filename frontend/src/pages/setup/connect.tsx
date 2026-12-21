@@ -19,6 +19,7 @@ import { objectTypeLabel } from "../../lib/propertyForm";
 import { t, type TKey } from "../../i18n";
 import { ConnectionCard } from "../HomeAssistant";
 import { runningIndex, StepActions, StepHead, type QuestionStep, type StepProps } from "./frame";
+import { historyCandidates, HistoryPart } from "./history";
 
 /* ---------- meters ---------- */
 
@@ -218,6 +219,10 @@ function HaForm({ propertyId, next, back, meters }: StepProps & { meters: MeterO
   const readable = meters.filter((m) => !m.retired && !m.formula);
   const [links, setLinks] = useState<Record<number, string>>(() => Object.fromEntries(readable.map((m) => [m.id, m.ha_entity_id ?? ""])));
   const changed = readable.filter((m) => (links[m.id] ?? "") !== (m.ha_entity_id ?? ""));
+  // after the sensors: offer the history from the long-term statistics of Home Assistant
+  const [phase, setPhase] = useState<"links" | "history">("links");
+  const candidates = connected ? historyCandidates(readable, links) : [];
+  const done = () => (candidates.length > 0 ? setPhase("history") : next());
 
   const apply = useMutation({
     mutationFn: async () => {
@@ -228,11 +233,12 @@ function HaForm({ propertyId, next, back, meters }: StepProps & { meters: MeterO
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (changed.length === 0) return next();
-    apply.mutate(undefined, { onSuccess: next });
+    if (changed.length === 0) return done();
+    apply.mutate(undefined, { onSuccess: done });
   };
 
   if (!s) return null;
+  if (phase === "history") return <HistoryPart meters={candidates} back={() => setPhase("links")} next={next} />;
   return (
     <div className="wiz-step">
       <StepHead

@@ -118,5 +118,13 @@
   "done.next_household": "Foyer & équipements en détail",
   "done.next_household_sub": "Taille de la piscine, heures de recharge, autres consommateurs, sonde de température personnelle",
   "done.to_overview": "Vers l'aperçu",
-  "bills.err_annual": "{meter} : la consommation annuelle n’est pas un nombre valide."
+  "bills.err_annual": "{meter} : la consommation annuelle n’est pas un nombre valide.",
+
+  "history.title": "Reprendre l’historique",
+  "history.lead": "Home Assistant a souvent enregistré les index de tes capteurs depuis des années. Faut-il les reprendre ? Les comparaisons avec les années précédentes et la prévision sont alors disponibles tout de suite.",
+  "history.found": "{n, plural, one {# relevé} other {# relevés}} depuis le {since}",
+  "history.review": "{n, plural, one {# valeur suspecte} other {# valeurs suspectes}} pour la liste à vérifier",
+  "history.hint": "Les jours qui ont déjà un relevé restent inchangés. Une sauvegarde est créée avant. Plus tard, tu trouves cela sur le compteur sous « Relevés ».",
+  "history.skip": "Ne pas reprendre",
+  "history.import": "{n, plural, one {Reprendre # relevé} other {Reprendre # relevés}}"
 }

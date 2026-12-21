@@ -118,5 +118,13 @@
   "done.next_household": "Gospodarstwo i technika w szczegółach",
   "done.next_household_sub": "Wielkość basenu, godziny ładowania, inne odbiorniki, własny czujnik temperatury",
   "done.to_overview": "Przejdź do przeglądu",
-  "bills.err_annual": "{meter}: roczne zużycie nie jest prawidłową liczbą."
+  "bills.err_annual": "{meter}: roczne zużycie nie jest prawidłową liczbą.",
+
+  "history.title": "Przejmij historię",
+  "history.lead": "Home Assistant często od lat zapisuje stany liczników Twoich czujników. Czy je przejąć? Wtedy porównania z poprzednimi latami i prognoza są od razu dostępne.",
+  "history.found": "{n, plural, one {# odczyt} few {# odczyty} many {# odczytów} other {# odczytu}} od {since}",
+  "history.review": "{n, plural, one {# podejrzana wartość} few {# podejrzane wartości} many {# podejrzanych wartości} other {# podejrzanej wartości}} do sprawdzenia",
+  "history.hint": "Dni, które mają już odczyt, pozostają bez zmian. Najpierw tworzona jest kopia zapasowa. Później znajdziesz to przy liczniku w zakładce „Odczyty”.",
+  "history.skip": "Nie przejmuj",
+  "history.import": "{n, plural, one {Przejmij # odczyt} few {Przejmij # odczyty} many {Przejmij # odczytów} other {Przejmij # odczytu}}"
 }
