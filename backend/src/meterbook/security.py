@@ -8,8 +8,9 @@ list: addresses or networks separated by commas, ``*`` for everybody.
 
 Further rules for every setup:
 
-* Requests that change data must not come from another site (cross-site request forgery):
-  browsers mark those with ``Sec-Fetch-Site: cross-site`` or an ``Origin`` of another host.
+* Requests that change data must come from Meterbook's own pages (against cross-site request
+  forgery): browsers mark others with ``Sec-Fetch-Site: cross-site``/``same-site`` or an ``Origin``
+  of another host.
 * ``METERBOOK_ALLOWED_HOSTS`` (standalone only) limits the ``Host`` header, against DNS rebinding.
 * Request bodies are limited in size; responses carry security headers.
 """
@@ -88,10 +89,15 @@ def _hostname(value: str) -> str:
 
 
 def cross_site(headers: dict[str, str]) -> bool:
-    """Whether a browser sent this request from another site."""
+    """Whether a browser sent this request from anywhere but Meterbook's own pages.
+
+    ``Sec-Fetch-Site: same-site`` counts as foreign as well: that is another app on the same host
+    (another port) or on a sibling subdomain, which may post forms just like a foreign site. The
+    app's own requests are ``same-origin``; ``none`` is the user's own action (address bar).
+    """
     site = headers.get("sec-fetch-site")
     if site is not None:
-        return site == "cross-site"
+        return site not in ("same-origin", "none")
     origin = headers.get("origin")
     if origin is None:
         return False  # no browser, or a same-origin request of an old browser

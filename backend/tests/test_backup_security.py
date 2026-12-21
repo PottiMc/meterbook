@@ -261,6 +261,10 @@ def test_standalone_is_open_unless_hosts_are_limited(env, monkeypatch):
         ({"sec-fetch-site": "same-origin"}, True),
         ({"sec-fetch-site": "none"}, True),
         ({"sec-fetch-site": "cross-site", "origin": "https://evil.example"}, False),
+        # another app on the same host or a sibling subdomain (e.g. http://localhost:3000) is "same-site":
+        # it may post forms (an uploaded backup, then its restore) just like a foreign site
+        ({"sec-fetch-site": "same-site", "origin": "http://testserver:3000"}, False),
+        ({"sec-fetch-site": "same-site"}, False),
         ({"origin": "https://evil.example"}, False),
         ({"origin": "null"}, False),
         ({"origin": "http://testserver"}, True),
