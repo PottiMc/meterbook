@@ -1,5 +1,5 @@
 ﻿meter;kind;unit;timestamp;value;comment
-Main meter;electricity;kWh;2026-01-01 08:00;10000.0;Start of year
-Main meter;electricity;kWh;2026-02-01 08:00;10250.5;
-Water meter;water_cold;m³;2026-01-01;100.00;Date without time works too
-Water meter;water_cold;m³;2026-02-01;103.50;
+Electricity meter;electricity;kWh;2026-01-01 08:00;12345.6;start of the year
+Electricity meter;electricity;kWh;2026-02-01 08:00;12687.1;
+Water meter;water_cold;m³;01.01.2026;345.25;German dates work as well
+Water meter;water_cold;m³;01.02.2026;348.90;
