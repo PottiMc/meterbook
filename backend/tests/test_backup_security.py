@@ -298,6 +298,27 @@ def test_request_body_limit():
     assert r.status_code == 413 and r.json()["detail_code"] == "import.too_large"
 
 
+def test_request_body_limit_without_content_length(env):
+    """A body sent in chunks (no Content-Length) is counted while it is read."""
+    client = TestClient(security.AccessGuard(create_app(f"sqlite:///{env / 'meterbook.sqlite'}", run_scheduler=False),
+                                             max_body=100))
+
+    def chunks(total: int):
+        yield b'{"title": "'
+        for _ in range(total // 10):
+            yield b"x" * 10
+        yield b'"}'
+
+    r = client.post("/api/properties", content=chunks(1000), headers={"content-type": "application/json"})
+    assert r.status_code == 413 and r.json()["detail_code"] == "import.too_large"
+    r = client.post("/api/properties", content=chunks(20), headers={"content-type": "application/json"})
+    assert r.status_code == 201, r.text
+    head = b'--b\r\nContent-Disposition: form-data; name="file"; filename="x.sqlite"\r\n\r\n'
+    r = client.post("/api/backups/upload", content=iter([head, b"x" * 500, b"\r\n--b--\r\n"]),
+                    headers={"content-type": "multipart/form-data; boundary=b"})
+    assert r.status_code == 413 and r.json()["detail_code"] == "import.too_large"
+
+
 def test_upload_limit(env, monkeypatch):
     import meterbook.api as api_module
 
