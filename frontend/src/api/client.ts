@@ -117,7 +117,14 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     init.body = JSON.stringify(body);
     (init.headers as Record<string, string>)["Content-Type"] = "application/json";
   }
-  const res = await fetch(apiUrl(path), init);
+  let res: Response;
+  try {
+    res = await fetch(apiUrl(path), init);
+  } catch {
+    // server unreachable (e.g. the app restarting): the browser's own text ("Failed to fetch",
+    // "Load failed", …) is English and says nothing to the user
+    throw new ApiError(0, t("common.error.network"));
+  }
   if (res.status === 204) return undefined as T;
   const text = await res.text();
   let data: unknown = undefined;
