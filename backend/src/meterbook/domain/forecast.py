@@ -85,7 +85,8 @@ class Forecaster:
         if values:
             return DayForecast(sum(values) / len(values), min(values), max(values))
         base = self._fallback or 0.0
-        return DayForecast(base, base * (1 - FALLBACK_SPREAD), base * (1 + FALLBACK_SPREAD))
+        spread = abs(base) * FALLBACK_SPREAD  # a meter running backwards has a negative base
+        return DayForecast(base, base - spread, base + spread)
 
     def future_days(self, start: date, end: date) -> list[date]:
         """Days in the inclusive range that lie after the last reading."""

@@ -22,11 +22,15 @@ from .model import Contract, Meter
 from .periods import Period, buckets
 from .setup import REASON_VIRTUAL_METER, Setup, annual_estimate, energy_per_unit, expected_annual, temperature_dependent
 from .statistics import billing, chain, chain_series
+from .units import convert
 from .consumers import Household, day_features, pv_split_array, pv_surplus_keys, pv_yield
 from .household_model import (MEASURED_SUBMETER, MIN_DAYS, Calibration, ModelForecaster, PvFit,
                               RegisterShareForecaster, WeatherScenarios, calibrate, fit_pv, reading_blocks, without)
 from .model import TIME_OF_USE, Direction, MeterKind
 from .weather_model import Temperature, WeatherForecaster, WeatherModel, fit, hdd
+
+
+OIL_KWH_PER_LITRE = 10.0
 
 
 def model_role(meter: Meter, hh: Household) -> tuple[str, float] | None:
@@ -41,7 +45,9 @@ def model_role(meter: Meter, hh: Household) -> tuple[str, float] | None:
     if kind == MeterKind.GAS:
         return "gas", energy_per_unit(meter)
     if kind == MeterKind.OIL:
-        return "oil", 10.0 if meter.unit.lower() in ("l", "liter") else 1.0
+        # heating oil holds about 10 kWh per litre; a meter in kWh needs no conversion
+        litres = convert(1.0, meter.unit, "l")
+        return "oil", OIL_KWH_PER_LITRE * litres if litres is not None else 1.0
     if kind == MeterKind.HEAT:
         return "heat", 1.0
     if kind == MeterKind.WATER_COLD:

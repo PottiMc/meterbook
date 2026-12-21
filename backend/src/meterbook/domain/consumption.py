@@ -105,7 +105,7 @@ def _rising_steps(readings: list[Reading], anomalies: list[Anomaly], allow_negat
         if value >= high:
             yield prev_at, at, value - high
             high = value
-        elif value < RESET_THRESHOLD * high:
+        elif 0 <= value < RESET_THRESHOLD * high:  # a reset restarts at zero, never below
             anomalies.append(Anomaly(at, "reset", high, value))
             yield prev_at, at, value
             high = value
@@ -134,7 +134,11 @@ def daily_consumption(
     share: float = 1.0,
     allow_negative: bool = False,
 ) -> DailySeries:
-    ordered = sorted(readings, key=lambda r: r.at)
+    if direction == Direction.FALLING:
+        # a refill entered at one time (level before and after): the lower value comes first
+        ordered = sorted(readings, key=lambda r: (r.at, r.value))
+    else:
+        ordered = sorted(readings, key=lambda r: r.at)
     series = DailySeries()
     if not ordered:
         return series

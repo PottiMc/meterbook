@@ -93,8 +93,10 @@ def buckets(
                 result.append((c_start, c_end, Msg("period.contract", f"{c.name} ({c_start:%Y-%m-%d} – {c_end:%Y-%m-%d})",
                                                    name=c.name, start=c_start, end=c_end)))
             if i + 1 == len(ordered) and c.end is not None:
-                # newest contract renews for the same term until a successor is entered
-                for next_start, next_end in _renewals(c_start, c_end, end):
+                # newest contract renews for the same term until a successor is entered; without a
+                # start the term is unknown (the range start is no term): it renews by years
+                term_start = c_start if c.start is not None else add_months(c_end + timedelta(days=1), -12)
+                for next_start, next_end in _renewals(term_start, c_end, end):
                     if next_end >= start:
                         result.append((next_start, next_end, Msg(
                         "period.contract_renewed", f"{c.name}, renewed ({next_start:%Y-%m-%d} – {next_end:%Y-%m-%d})",

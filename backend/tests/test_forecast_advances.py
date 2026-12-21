@@ -44,6 +44,13 @@ def test_forecast_fallback_without_a_year_of_history():
     assert sum(expected.values()) == pytest.approx(100) and low == pytest.approx(80) and high == pytest.approx(120)
 
 
+def test_forecast_range_stays_ordered_for_negative_consumption():
+    # a net meter that runs backwards (more feed-in than draw): low below expected below high
+    s = series(date(2024, 1, 1), 30, lambda d: -10.0)
+    day = Forecaster(s).day(date(2024, 3, 1))
+    assert day.low == pytest.approx(-12) and day.expected == pytest.approx(-10) and day.high == pytest.approx(-8)
+
+
 # --- advances ----------------------------------------------------------------
 
 
