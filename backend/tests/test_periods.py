@@ -41,3 +41,15 @@ def test_contract_buckets_in_range():
     ]
     b = buckets(Period.CONTRACT, date(2023, 3, 1), date(2024, 5, 1), contracts)
     assert [x[2].split(" ")[0] for x in b] == ["A", "B"]
+
+
+def test_contract_with_only_an_end_renews_by_years():
+    # minimum term until 31.12.2025, start unknown: it renews for a year, whatever range is asked for
+    c = Contract(MeterKind.ELECTRICITY, "A", end=date(2025, 12, 31))
+    for range_start in (date(2023, 4, 10), date(2025, 6, 1)):
+        b = buckets(Period.CONTRACT, range_start, date(2027, 6, 30), [c])
+        assert [(x[0], x[1]) for x in b] == [
+            (range_start, date(2025, 12, 31)),
+            (date(2026, 1, 1), date(2026, 12, 31)),
+            (date(2027, 1, 1), date(2027, 12, 31)),
+        ]
