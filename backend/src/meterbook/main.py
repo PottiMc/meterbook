@@ -6,6 +6,7 @@ import asyncio
 import contextlib
 import html
 import os
+import re
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -26,6 +27,22 @@ from .reminder_api import router as reminder_router
 from .weather_api import router as weather_router
 from .ha.scheduler import loop as ha_loop
 from .security import AccessGuard, allowed_clients, allowed_hosts
+
+
+# a path of this site: no scheme, no "//host", no backslash, quotes or spaces
+_PREFIX = re.compile(r"^(/[A-Za-z0-9._~%!$&'()*+,;=:@-]+)+/?$")
+
+
+def ingress_prefix(forwarded_prefix: str | None, ingress_path: str | None) -> str:
+    """The path the app is served under, without the trailing slash ("" at the root).
+
+    Home Assistant 2026.12 sends ``X-Forwarded-Prefix``; the older ``X-Ingress-Path`` has the same
+    value and goes away in 2027.12. Only one of them is used. Releases before 2026.12 pass on an
+    ``X-Forwarded-Prefix`` the client sent, so anything but a plain path of this site is ignored.
+    """
+    value = forwarded_prefix if forwarded_prefix else ingress_path
+    value = (value or "").strip()
+    return value.rstrip("/") if _PREFIX.match(value) and not value.startswith("//") else ""
 
 
 class ImmutableStaticFiles(StaticFiles):
@@ -81,7 +98,7 @@ def create_app(database_url: str | None = None, run_scheduler: bool | None = Non
         def index(request: Request) -> HTMLResponse:
             # Behind Home Assistant ingress the app lives under a path prefix; a <base>
             # tag lets the frontend resolve relative URLs (assets, api/) against it.
-            prefix = request.headers.get("X-Ingress-Path", "").rstrip("/")
+            prefix = ingress_prefix(request.headers.get("X-Forwarded-Prefix"), request.headers.get("X-Ingress-Path"))
             page = (static_dir / "index.html").read_text(encoding="utf-8")
             base = f'<base href="{html.escape(prefix, quote=True)}/">'
             page = page.replace("<head>", f"<head>\n    {base}", 1)
