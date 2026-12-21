@@ -128,7 +128,7 @@
   "statistics.explain_title": "Jak to działa",
   "statistics.explain_dashboard": "Każdy licznik pojawia się jako statystyka <code>meterbook:meter_…_consumption</code>, z umową także <code>…_costs</code>. Wybierz je w panelu energii (sieć, gaz lub woda).",
   "statistics.explain_history": "Uwzględniane są też lata sprzed Home Assistant, jedna wartość na dzień. Poprawione odczyty trafiają przy następnym przebiegu.",
-  "statistics.explain_remove": "Wyłączenie niczego nie usuwa. Niepotrzebne statystyki usuniesz w Home Assistant w Narzędzia deweloperskie → Statystyki.",
+  "statistics.explain_remove": "Wyłączenie niczego nie usuwa. Niepotrzebne statystyki usuniesz w Home Assistant w Ustawienia → Narzędzia → Statystyki.",
   "statistics.running": "Przesyłanie …",
   "statistics.now": "Prześlij teraz",
   "statistics.done": "Zapisano <b>{n, integer}</b> {n, plural, one {statystykę} few {statystyki} many {statystyk} other {statystyki}} z {rows, integer} wartościami dziennymi"

@@ -128,7 +128,7 @@
   "statistics.explain_title": "Come funziona",
   "statistics.explain_dashboard": "Ogni contatore compare come statistica <code>meterbook:meter_…_consumption</code>, con un contratto anche <code>…_costs</code>. Sceglile nella dashboard energia (rete, gas o acqua).",
   "statistics.explain_history": "Anche gli anni prima di Home Assistant vengono inclusi, un valore al giorno. Le letture corrette vengono riprese al passaggio successivo.",
-  "statistics.explain_remove": "Disattivare non cancella nulla. Rimuovi le statistiche non più necessarie in Home Assistant in Strumenti per sviluppatori → Statistiche.",
+  "statistics.explain_remove": "Disattivare non cancella nulla. Rimuovi le statistiche non più necessarie in Home Assistant in Impostazioni → Strumenti → Statistiche.",
   "statistics.running": "Trasferimento …",
   "statistics.now": "Trasferisci ora",
   "statistics.done": "<b>{n, integer}</b> {n, plural, one {statistica scritta} other {statistiche scritte}} con {rows, integer} valori giornalieri"

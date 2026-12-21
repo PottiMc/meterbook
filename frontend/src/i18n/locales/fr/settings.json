@@ -128,7 +128,7 @@
   "statistics.explain_title": "Comment ça marche",
   "statistics.explain_dashboard": "Chaque compteur apparaît comme statistique <code>meterbook:meter_…_consumption</code>, avec un contrat aussi <code>…_costs</code>. Choisissez-les dans le tableau de bord énergie (réseau, gaz ou eau).",
   "statistics.explain_history": "Les années antérieures à Home Assistant sont incluses, une valeur par jour. Les relevés corrigés sont repris au prochain passage.",
-  "statistics.explain_remove": "Désactiver ne supprime rien. Supprimez les statistiques inutiles dans Home Assistant sous Outils de développement → Statistiques.",
+  "statistics.explain_remove": "Désactiver ne supprime rien. Supprimez les statistiques inutiles dans Home Assistant sous Paramètres → Outils → Statistiques.",
   "statistics.running": "Transfert …",
   "statistics.now": "Transférer maintenant",
   "statistics.done": "<b>{n, integer}</b> {n, plural, one {statistique écrite} other {statistiques écrites}} avec {rows, integer} valeurs journalières"

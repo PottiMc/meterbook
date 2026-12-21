@@ -128,7 +128,7 @@
   "statistics.explain_title": "How it works",
   "statistics.explain_dashboard": "Every meter appears as statistic <code>meterbook:meter_…_consumption</code>, with a contract also <code>…_costs</code>. Pick them in the energy dashboard under grid consumption, gas or water.",
   "statistics.explain_history": "The years before Home Assistant come along too, one value per day. Corrected readings are taken over on the next run.",
-  "statistics.explain_remove": "Switching off deletes nothing. Remove statistics you no longer need in Home Assistant under Developer tools → Statistics.",
+  "statistics.explain_remove": "Switching off deletes nothing. Remove statistics you no longer need in Home Assistant under Settings → Tools → Statistics.",
   "statistics.running": "Transferring …",
   "statistics.now": "Transfer now",
   "statistics.done": "<b>{n, integer}</b> {n, plural, one {statistic} other {statistics}} written with {rows, integer} daily values"

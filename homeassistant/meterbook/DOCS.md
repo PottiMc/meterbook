@@ -24,7 +24,7 @@ Under **More → Home Assistant** you set:
 
 - **Daily pull** (default 20:00): for every meter with a linked sensor, the reading at that time is
   read from the history. Suspicious values (wrong unit, falling reading, unusually high consumption,
-  `unknown`) go to the **review list** and only count after you confirm them. Missed days (up to
+  `unknown`/`unavailable`) go to the **review list** and only count after you confirm them. Missed days (up to
   9 days back) are caught up.
 - **Send sensors**: reading, consumption and costs of the year, projection, advance payment balance
   and recommended advance appear as `sensor.meterbook_…`, plus `sensor.meterbook_<property>_review`
@@ -40,7 +40,7 @@ Under **More → Home Assistant** you set:
   written as external statistics (`meterbook:meter_<id>_consumption`, `…_costs`), including the
   history from your readings. Choose them in the **energy dashboard** (*Settings → Dashboards →
   Energy*), also for meters without a sensor. Switching it off keeps the statistics; remove them
-  under *Developer tools → Statistics* if you no longer need them. Do the same when a meter's
+  under *Settings → Tools → Statistics* if you no longer need them. Do the same when a meter's
   history gets shorter (first readings deleted, meter replaced): days no longer sent stay in Home
   Assistant until the statistic is removed; the next run writes it anew.
 
