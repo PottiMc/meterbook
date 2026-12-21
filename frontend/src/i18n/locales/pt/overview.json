@@ -66,6 +66,7 @@
   "hero.recorded_so_far": "registados",
   "hero.no_tariff": "Sem tarifa, não incluídos: {names}.",
   "hero.add_tariff": "Adicionar tarifa",
+  "no_tariff_yet": "Ainda sem tarifa: com o termo fixo e o preço unitário, o Meterbook calcula também os custos.",
   "summary.costs_new": "Os teus contadores são registados aqui desde {from} – estima-se que a energia te custe ≈ <b>{amount}</b> por ano.",
 
   "tip.hero": "Quanto te deverão custar todos os contadores com tarifa em {year}: o que foi medido mais uma estimativa para os dias sem leituras. A barra mostra quanto já está medido.",

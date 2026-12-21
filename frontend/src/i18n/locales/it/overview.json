@@ -66,6 +66,7 @@
   "hero.recorded_so_far": "di cui registrati",
   "hero.no_tariff": "Senza tariffa, non conteggiati: {names}.",
   "hero.add_tariff": "Aggiungi tariffa",
+  "no_tariff_yet": "Ancora nessuna tariffa: con quota fissa e prezzo unitario Meterbook calcola anche i costi.",
   "summary.costs_new": "I tuoi contatori sono registrati qui dal {from} – si stima che l’energia ti costi ≈ <b>{amount}</b> all’anno.",
 
   "tip.hero": "Quanto ti costeranno probabilmente tutti i contatori con tariffa nel {year}: quanto misurato più una stima per i giorni senza letture. La barra mostra quanto è già misurato.",

@@ -66,6 +66,7 @@
   "hero.recorded_so_far": "varav registrerat",
   "hero.no_tariff": "Utan tariff, inte medräknade: {names}.",
   "hero.add_tariff": "Lägg till tariff",
+  "no_tariff_yet": "Ingen tariff än: Med fast avgift och enhetspris räknar Meterbook även ut kostnaderna.",
   "summary.costs_new": "Dina mätare registreras här sedan {from} – energin kostar dig uppskattningsvis ≈ <b>{amount}</b> per år.",
 
   "tip.hero": "Så mycket kostar alla mätare med tariff dig troligen under {year}: det som har mätts plus en uppskattning för dagarna utan avläsningar. Stapeln visar hur mycket som redan är uppmätt.",
