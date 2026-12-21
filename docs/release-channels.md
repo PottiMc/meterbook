@@ -10,13 +10,15 @@ repository.
 | Branch | `main` | `beta` |
 | Repository URL in Home Assistant | `https://github.com/PottiMc/meterbook` | `https://github.com/PottiMc/meterbook#beta` |
 | App | Meterbook | Meterbook Beta (marked experimental) |
-| Versions | `0.7.0` | `0.8.0-beta.1`, `0.8.0-beta.2` …, after a release the release itself |
+| Versions | `X.Y.Z`, e.g. `0.8.3` | `X.Y.Z-beta.N`, e.g. `0.8.4-beta.1`; after a release the release itself |
 | Sensors, statistics, notifications | `meterbook_…` | `meterbook_beta_…` |
 
 ## For beta testers
 
-1. In Home Assistant open *Settings → Apps → Install app → ⋮ → Repositories* and add
-   `https://github.com/PottiMc/meterbook#beta`.
+[![Add the Meterbook beta repository to your Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FPottiMc%2Fmeterbook%23beta)
+
+1. Click the button above, or in Home Assistant open *Settings → Apps → Install app → ⋮ →
+   Repositories* and add `https://github.com/PottiMc/meterbook#beta`.
 2. Install "Meterbook Beta". It runs next to the stable app and has its own data.
 3. To test with your real data: in Meterbook choose *More → Backups → Download JSON*. In
    Meterbook Beta, the first page of the setup assistant offers *Take over from a backup*: pick
