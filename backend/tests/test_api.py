@@ -328,3 +328,43 @@ def test_reading_batch_and_plausibility_hints(client, imported):
 def test_overview_months(client, imported):
     overview = client.get(f"/api/properties/{imported}/overview").json()
     assert all(len(m["months"]) == 12 and len(m["months_previous"]) == 12 for m in overview)
+
+
+@pytest.mark.parametrize("params", [
+    {"period": "custom", "start": "1900-01-01", "end": "9999-12-31"},
+    {"period": "year", "start": "0001-01-01", "end": "2024-12-31"},
+])
+def test_statistics_refuse_dates_outside_the_possible_range(client, imported, params):
+    """Years like 9999 ran the day-by-day series for half a minute and then failed with 500."""
+    meter = client.get(f"/api/properties/{imported}/meters").json()[0]["id"]
+    for url, query in [(f"/api/meters/{meter}/statistics", params),
+                       (f"/api/properties/{imported}/rooms/statistics", {"start": params["start"], "end": params["end"]}),
+                       (f"/api/properties/{imported}/weather", {"start": params["start"], "end": params["end"]})]:
+        r = client.get(url, params=query)
+        assert r.status_code == 422 and r.json()["detail_code"] == "error.date_out_of_range", (url, r.text[:200])
+
+
+def test_numbers_too_large_for_the_database_are_refused(client, imported):
+    """Whole numbers past 64 bits failed with 500 when they reached SQLite."""
+    huge = 2**63
+    assert client.get(f"/api/properties/{huge}").status_code == 422
+    assert client.put(f"/api/properties/{imported}", json={"title": "H", "household_size": huge}).status_code == 422
+    r = client.post("/api/readings/batch", json={"at": "2024-01-01T00:00:00", "items": [{"meter_id": huge, "value": 1}]})
+    assert r.status_code == 422
+    assert client.get(f"/api/properties/{imported}").json()["household_size"] != huge
+
+
+@pytest.mark.parametrize("extra", [
+    {"advance_period_months": 1e6},  # the advance schedule overflowed: statistics answered 500 for good
+    {"waste_water_advance_amount": 5, "waste_water_advance_period_months": 1e6},
+    {"advance_day": -3},
+    {"waste_water_advance_amount": 5, "waste_water_advance_day": 40},
+])
+def test_contracts_with_impossible_advance_schedules_are_refused(client, extra):
+    prop = client.post("/api/properties", json={"title": "H"}).json()["id"]
+    meter = client.post(f"/api/properties/{prop}/meters", json={"kind": "water_cold", "name": "W", "unit": "m³"}).json()["id"]
+    client.post(f"/api/meters/{meter}/readings", json={"at": "2024-01-01T00:00:00", "value": 1})
+    client.post(f"/api/meters/{meter}/readings", json={"at": "2025-06-01T00:00:00", "value": 100})
+    body = {"kind": "water_cold", "name": "C", "start": "2024-01-01", "unit_price_ct": 300, "advance_amount": 50, **extra}
+    assert client.post(f"/api/properties/{prop}/contracts", json=body).status_code == 422
+    assert client.get(f"/api/meters/{meter}/statistics").status_code == 200

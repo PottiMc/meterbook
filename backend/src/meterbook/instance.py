@@ -1,6 +1,6 @@
 """Name of this Meterbook instance in Home Assistant.
 
-A second instance in the same Home Assistant (the beta add-on sets ``METERBOOK_INSTANCE=beta``)
+A second instance in the same Home Assistant (the beta app sets ``METERBOOK_INSTANCE=beta``)
 must not write to the sensors, statistics and notifications of the stable one. Without the
 variable everything keeps its usual name (``sensor.meterbook_…``, ``meterbook:…``).
 """

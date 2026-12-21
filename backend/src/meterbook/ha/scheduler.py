@@ -26,7 +26,12 @@ def refresh_weather(db: Database) -> int:
     count = 0
     with db.sessionmaker() as session:
         for prop in session.query(models.Property).filter(models.Property.latitude.is_not(None)).all():
-            result = refresh_property_weather(session, prop)
+            try:
+                result = refresh_property_weather(session, prop)
+            except Exception:  # noqa: BLE001 - one property must not stop the others
+                session.rollback()
+                log.exception("Weather refresh of property %s failed", prop.id)
+                continue
             count += result.service_days + result.ha_days
     return count
 
@@ -43,7 +48,12 @@ def refresh_consumer_sensors(db: Database) -> int:
         for conn, group in groups:
             with conn.client() as client:
                 for prop in group:
-                    result = consumer_sensors.refresh_property(session, prop, client)
+                    try:
+                        result = consumer_sensors.refresh_property(session, prop, client)
+                    except Exception:  # noqa: BLE001 - one property must not stop the others
+                        session.rollback()
+                        log.exception("Consumer sensors of property %s failed", prop.id)
+                        continue
                     count += result.days
                     if result.messages:
                         log.warning("Consumer sensors: %s", "; ".join(str(m) for m in result.messages[:3]))
@@ -125,14 +135,17 @@ async def loop(db: Database) -> None:
         try:
             if last_weather is None or datetime.now() - last_weather >= WEATHER_INTERVAL:
                 last_weather = datetime.now()
-                days = await asyncio.to_thread(refresh_weather, db)
-                if days:
-                    log.info("Weather: %d days updated", days)
+                try:
+                    days = await asyncio.to_thread(refresh_weather, db)
+                    if days:
+                        log.info("Weather: %d days updated", days)
+                except Exception:  # noqa: BLE001 - keep the loop alive
+                    log.exception("Weather refresh failed")
                 consumer_days = await asyncio.to_thread(refresh_consumer_sensors, db)
                 if consumer_days:
                     log.info("Consumer sensors: %d days updated", consumer_days)
         except Exception:  # noqa: BLE001 - keep the loop alive
-            log.exception("Weather refresh failed")
+            log.exception("Consumer sensor refresh failed")
         try:
             due = last_push is None or datetime.now() - last_push >= PUSH_INTERVAL
             summary = await asyncio.to_thread(run_once, db, due)

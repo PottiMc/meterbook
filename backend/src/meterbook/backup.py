@@ -3,7 +3,7 @@
 Every copy is made with SQLite's online backup API, so it is consistent even while the app
 writes; a plain file copy of a database in WAL mode is not (the ``-wal`` file holds the latest
 changes and is copied at another moment). Copies are stored in ``backups/`` next to the database,
-which for the add-on is its ``/data`` folder: Home Assistant backups include them.
+which for the app is its ``/data`` folder: Home Assistant backups include them.
 
 Kinds of copies and how many of each are kept:
 
@@ -19,7 +19,7 @@ upload      a database file uploaded in the app (e.g. from a former     5
             standalone installation), offered for restore
 ==========  ==========================================================  ====
 
-Command line (used by the add-on's ``backup_pre`` hook)::
+Command line (used by the app's ``backup_pre`` hook)::
 
     python -m meterbook.backup snapshot
 """
@@ -98,7 +98,13 @@ def list_backups(db_file: Path | None) -> list[BackupInfo]:
     if not directory.is_dir():
         return []
     infos = [i for p in directory.iterdir() if p.is_file() and (i := _info(p)) is not None]
-    return sorted(infos, key=lambda i: (i.created, i.name), reverse=True)
+    return sorted(infos, key=_order, reverse=True)
+
+
+def _order(info: BackupInfo) -> tuple[datetime, int]:
+    """Oldest first: by time, then by the number of the copy in the same second (.10 after .9)."""
+    match = _NAME.match(info.name)
+    return info.created, int(match[2]) if match and match[2] else 1
 
 
 def resolve(db_file: Path | None, name: str) -> Path | None:
@@ -138,13 +144,14 @@ def check_file(path: Path, read_only: bool = True) -> str | None:
 
 
 def _target(directory: Path, kind: str, now: datetime) -> Path:
+    """A new name, numbered after every copy of the same second (also after pruned ones: a reused
+    lower number would sort as the oldest copy and be pruned at once)."""
     stamp = now.strftime("%Y%m%d-%H%M%S")
-    path = directory / f"meterbook-{stamp}-{kind}.sqlite"
-    n = 2
-    while path.exists():
-        path = directory / f"meterbook-{stamp}.{n}-{kind}.sqlite"
-        n += 1
-    return path
+    numbers = [int(m[2]) if m[2] else 1 for p in directory.glob(f"meterbook-{stamp}*")
+               if (m := _NAME.match(p.name.removesuffix(".part").removesuffix(".upload"))) and m[1] == stamp]
+    if not numbers:
+        return directory / f"meterbook-{stamp}-{kind}.sqlite"
+    return directory / f"meterbook-{stamp}.{max(numbers) + 1}-{kind}.sqlite"
 
 
 def restrict(path: Path) -> None:

@@ -132,6 +132,16 @@ def _check_date(value: date | None, field: str, future_days: int = 366) -> None:
                                      "range", field=field, date=day))
 
 
+# how far ahead statistics and weather may be asked for (forecasts reach into the next years)
+QUERY_FUTURE_DAYS = 366 * 10
+
+
+def check_query_range(start: date | None, end: date | None) -> None:
+    """``start``/``end`` of a statistics query: within the possible range (the series run day by day)."""
+    _check_date(start, "start", future_days=QUERY_FUTURE_DAYS)
+    _check_date(end, "end", future_days=QUERY_FUTURE_DAYS)
+
+
 def _invalid_choice(field: str, value, allowed) -> HTTPException:
     options = ", ".join(sorted(allowed))
     return HTTPException(422, Msg("error.invalid_choice", f"{field} must be one of {options}",
@@ -357,6 +367,7 @@ def room_statistics(
     to avoid counting them twice; their consumption is still listed.
     """
     _get(session, models.Property, property_id)
+    check_query_range(start, end)
     today = date.today()
     start = start or date(today.year, 1, 1)
     end = end or today
@@ -1119,6 +1130,7 @@ def meter_statistics(
     current year (day period: the last 60 days). Buckets after the last reading carry
     a forecast; ``projected_*`` add it to the measured values.
     """
+    check_query_range(start, end)
     stats = _meter_statistics(session, meter_id)
     exceptions = _exceptions_for(session, meter_id)
     return StatisticsOut(

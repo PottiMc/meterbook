@@ -13,6 +13,7 @@ Rules (learned from EHW+ bugs):
 from __future__ import annotations
 
 import math
+import threading
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -149,10 +150,22 @@ def _logged(log: models.SyncLog, msg: Msg) -> Msg:
     return msg
 
 
+# The check whether a value was fetched already and its insert must not interleave: "pull now" clicked
+# twice, or the daily job at the same moment, would store the reading twice.
+_PULL_LOCK = threading.Lock()
+
+
 def pull_meter(
     session: Session, client: HAClient, meter: models.Meter, target: datetime, tz: ZoneInfo, force: bool = False
 ) -> PullResult:
     """Fetch the value at ``target`` (naive local time) and store it as reading."""
+    with _PULL_LOCK:
+        return _pull_meter(session, client, meter, target, tz, force)
+
+
+def _pull_meter(
+    session: Session, client: HAClient, meter: models.Meter, target: datetime, tz: ZoneInfo, force: bool
+) -> PullResult:
     entity_id = meter.ha_entity_id or ""
     done = session.scalars(
         select(models.SyncLog).where(

@@ -209,6 +209,17 @@ def test_open_meteo_error_message():
         openmeteo.DEFAULT_TRANSPORT = None
 
 
+@pytest.mark.parametrize("module", [openmeteo, brightsky])
+def test_a_web_page_instead_of_the_weather_service_is_a_weather_error(module):
+    """A captive portal or a maintenance page answers 200 with HTML."""
+    module.DEFAULT_TRANSPORT = httpx.MockTransport(lambda r: httpx.Response(200, text="<html>Wartung</html>"))
+    try:
+        with pytest.raises(module.WeatherError):
+            module.fetch(51.3, 9.5, date.today() - timedelta(days=3), date.today())
+    finally:
+        module.DEFAULT_TRANSPORT = None
+
+
 @pytest.mark.parametrize("lat,lon,expected", [
     (52.52, 13.40, True), (48.14, 11.58, True), (53.55, 9.99, True), (49.44, 7.77, True), (47.67, 9.17, True),
     (54.90, 8.31, True), (51.15, 14.99, True), (50.78, 6.08, True), (47.41, 10.28, True),
@@ -242,3 +253,22 @@ def test_service_follows_location_and_setting(client):
     days = client.get(f"/api/properties/{prop}/setup").json()["weather_days"]
     assert client.put(f"/api/properties/{prop}/setup", json={"latitude": 49.45, "longitude": 7.75}).json()[
         "weather_days"] == days > 0
+
+
+def test_one_property_failing_does_not_stop_the_weather_of_the_others(client, monkeypatch):
+    from meterbook import weather_api
+    from meterbook.ha import scheduler
+
+    first = client.post("/api/properties", json={"title": "A"}).json()["id"]
+    second = client.post("/api/properties", json={"title": "B"}).json()["id"]
+    for prop in (first, second):
+        client.put(f"/api/properties/{prop}/setup", json={"setup": {}, "latitude": 51.31, "longitude": 9.48})
+    original = weather_api.refresh_property_weather
+
+    def refresh(session, prop):
+        if prop.id == first:
+            raise RuntimeError("bug")
+        return original(session, prop)
+
+    monkeypatch.setattr(weather_api, "refresh_property_weather", refresh)
+    assert scheduler.refresh_weather(client.app.state.db) > 1000

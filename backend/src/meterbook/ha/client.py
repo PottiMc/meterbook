@@ -2,7 +2,7 @@
 
 Works in two setups:
 
-* as Home Assistant add-on: ``SUPERVISOR_TOKEN`` is set by the Supervisor and
+* as Home Assistant app: ``SUPERVISOR_TOKEN`` is set by the Supervisor and
   the API is reachable at ``http://supervisor/core/api``;
 * standalone: URL and long-lived access token from the settings.
 """
@@ -79,7 +79,11 @@ class HAClient:
         if response.status_code >= 400:
             raise HAError(Msg("ha.http_error", f"Home Assistant reports error {response.status_code}",
                               status=response.status_code))
-        return response.json()
+        try:
+            return response.json()
+        except ValueError as exc:
+            # a web page instead of the API: a proxy's login page, another app at this address
+            raise _unreachable(ValueError(f"the answer of {path} is not JSON (is this the address of Home Assistant?)")) from exc
 
     def config(self) -> dict[str, Any]:
         return self._get("/api/config")
@@ -138,7 +142,7 @@ class HAClient:
                         if reply.get("id") == number and reply.get("type") == "result":
                             break
                     replies.append(reply)
-        except (OSError, TimeoutError, WebSocketException) as exc:
+        except (OSError, TimeoutError, WebSocketException, ValueError) as exc:  # ValueError: no JSON
             raise _unreachable(exc) from exc
         return replies
 

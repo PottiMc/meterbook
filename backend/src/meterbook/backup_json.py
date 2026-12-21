@@ -6,7 +6,7 @@ from the backup list. Values a newer version does not know are left out, columns
 did not have get their defaults.
 
 Secrets are not part of the file: the access token of a Home Assistant entered by hand has to be
-entered again after a restore (the add-on needs none).
+entered again after a restore (the app needs none).
 """
 
 from __future__ import annotations
@@ -100,7 +100,7 @@ def _in(column, value: Any) -> Any:
 def parse(raw: bytes) -> dict[str, Any]:
     try:
         data = json.loads(raw.decode("utf-8-sig"))
-    except (UnicodeDecodeError, ValueError) as exc:
+    except (UnicodeDecodeError, ValueError, RecursionError) as exc:  # RecursionError: nested too deep
         raise JsonBackupError(f"no JSON file: {exc}") from exc
     if not isinstance(data, dict) or data.get("format") != FORMAT:
         raise JsonBackupError("not a Meterbook JSON backup")
@@ -110,6 +110,10 @@ def parse(raw: bytes) -> dict[str, Any]:
     tables = data.get("tables")
     if not isinstance(tables, dict) or not {"property", "meter", "reading"} <= tables.keys():
         raise JsonBackupError("the backup has no properties, meters or readings")
+    for name, entry in tables.items():
+        if not isinstance(entry, dict) or not isinstance(entry.get("columns"), list) \
+                or not isinstance(entry.get("rows"), list):
+            raise JsonBackupError(f"table {name}: columns and rows are missing")
     return data
 
 

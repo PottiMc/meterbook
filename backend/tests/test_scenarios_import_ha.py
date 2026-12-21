@@ -439,6 +439,27 @@ def test_unknown_api_route_is_404_not_the_app_page(tmp_path, monkeypatch):
     assert '<base href="/">' in app.get("/").text
 
 
+@pytest.mark.parametrize(("headers", "base"), [
+    # Home Assistant 2026.12+: X-Forwarded-Prefix, X-Ingress-Path (deprecated) carries the same value
+    ({"X-Forwarded-Prefix": "/api/hassio_ingress/new/", "X-Ingress-Path": "/api/hassio_ingress/new"},
+     "/api/hassio_ingress/new/"),
+    ({"X-Forwarded-Prefix": "/api/hassio_ingress/new"}, "/api/hassio_ingress/new/"),
+    ({"X-Ingress-Path": "/api/hassio_ingress/old"}, "/api/hassio_ingress/old/"),
+    # never a base on another site: older Home Assistant releases pass on a prefix the client sent
+    ({"X-Forwarded-Prefix": "//evil.example/x"}, "/"),
+    ({"X-Forwarded-Prefix": "https://evil.example/"}, "/"),
+    ({"X-Ingress-Path": "/a\\b"}, "/"),
+])
+def test_app_page_base_follows_the_ingress_prefix(tmp_path, monkeypatch, headers, base):
+    static = tmp_path / "dist"
+    (static / "assets").mkdir(parents=True)
+    (static / "index.html").write_text("<html><head><title>m</title></head></html>", encoding="utf-8")
+    monkeypatch.setenv("METERBOOK_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("METERBOOK_STATIC_DIR", str(static))
+    app = TestClient(create_app(f"sqlite:///{tmp_path / 't.sqlite'}", run_scheduler=False))
+    assert f'<base href="{base}">' in app.get("/meters/3", headers=headers).text
+
+
 def test_onboarding_double_submit_and_abort(client):
     assert client.get("/api/onboarding").json()["auto_start"] is True
     for _ in range(2):

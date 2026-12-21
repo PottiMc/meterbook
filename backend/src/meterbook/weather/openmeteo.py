@@ -13,7 +13,7 @@ from datetime import date, timedelta
 import httpx
 
 from ..messages import Msg
-from .common import DayWeather, WeatherError, round_location
+from .common import DayWeather, WeatherError, json_of, round_location
 
 ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
@@ -42,7 +42,7 @@ def _get(client: httpx.Client, url: str, params: dict) -> dict:
             reason = None
         raise WeatherError(Msg("weather.http_error", f"Weather service reports error {response.status_code}"
                                + (f": {reason}" if reason else ""), status=response.status_code))
-    return response.json()
+    return json_of(response)
 
 
 def _days(data: dict) -> dict[date, tuple]:

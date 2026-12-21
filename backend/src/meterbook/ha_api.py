@@ -25,7 +25,7 @@ NOT_CONNECTED = Msg("ha.not_connected", "Home Assistant is not connected yet (ad
 
 
 class HASettingsOut(BaseModel):
-    mode: str = Field(description="addon (Supervisor token) | token | none")
+    mode: str = Field(description="addon (running as Home Assistant app: Supervisor token) | token | none")
     url: str
     has_token: bool
     pull_enabled: bool
@@ -38,7 +38,7 @@ class HASettingsOut(BaseModel):
     reminder_time: str
     reminder_repeat_days: int = Field(description="Remind again after so many days (0: once)")
     reminder_target: str = Field(description="notify service, e.g. notify.mobile_app_phone; empty: HA notification")
-    reminder_link: str = Field(description="Opened when the notification is tapped; empty: the add-on panel")
+    reminder_link: str = Field(description="Opened when the notification is tapped; empty: the app panel")
     reminder_default_link: str = Field(description="What is opened without an own link (empty: nothing)")
 
 
@@ -68,8 +68,8 @@ class PropertyConnectionOut(BaseModel):
     mode: str = Field(description="default (installation-wide) | own (own instance) | none")
     url: str = Field(description="address of the own instance")
     has_token: bool = Field(description="the own instance has a token (never returned)")
-    effective: str = Field(description="what is used: addon | token (installation-wide) | own | none")
-    default_mode: str = Field(description="the installation-wide connection: addon | token | none")
+    effective: str = Field(description="what is used: addon (Home Assistant app) | token (installation-wide) | own | none")
+    default_mode: str = Field(description="the installation-wide connection: addon (Home Assistant app) | token | none")
 
 
 class PropertyConnectionIn(BaseModel):

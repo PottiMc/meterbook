@@ -83,6 +83,16 @@ def test_retention_keeps_the_newest(env):
     assert daily[0].created == start + timedelta(days=backup.KEEP["daily"] + 2)
 
 
+def test_retention_within_one_second_keeps_the_newest(env):
+    """Copies of the same second are numbered .2, .3, … .10: .10 is newer than .9, not older than .2."""
+    client = _app(env)
+    engine = client.app.state.db.engine
+    now = datetime(2026, 1, 1, 12)
+    created = [backup.create(engine, "manual", now=now) for _ in range(backup.KEEP["manual"] + 2)]
+    manual = [b.name for b in backup.list_backups(client.app.state.db.file) if b.kind == "manual"]
+    assert manual == [b.name for b in reversed(created)][: backup.KEEP["manual"]]
+
+
 def test_restore_replaces_data_and_keeps_the_previous_state(env):
     client = _app(env)
     _property(client, "Before")
@@ -125,6 +135,19 @@ def test_upload_rejects_other_files(env):
         conn.commit()
     r = client.post("/api/backups/upload", files={"file": ("p.sqlite", plain.read_bytes(), "application/octet-stream")})
     assert r.status_code == 422 and "not a Meterbook database" in r.json()["detail"]
+    assert client.get("/api/backups").json()["backups"] == []
+
+
+@pytest.mark.parametrize("raw", [
+    # nested deeper than the JSON parser recurses
+    b'{"format": "meterbook-backup", "x": ' + b"[" * 100_000 + b"]" * 100_000 + b"}",
+    # the main tables are no tables: the result would be an empty database offered for restore
+    b'{"format": "meterbook-backup", "format_version": 1, "tables": {"property": 1, "meter": [], "reading": "x"}}',
+])
+def test_upload_rejects_broken_json_backups(env, raw):
+    client = _app(env)
+    r = client.post("/api/backups/upload", files={"file": ("b.json", raw, "application/json")})
+    assert r.status_code == 422 and r.json()["detail_code"] == "backup.upload_invalid"
     assert client.get("/api/backups").json()["backups"] == []
 
 
@@ -261,6 +284,10 @@ def test_standalone_is_open_unless_hosts_are_limited(env, monkeypatch):
         ({"sec-fetch-site": "same-origin"}, True),
         ({"sec-fetch-site": "none"}, True),
         ({"sec-fetch-site": "cross-site", "origin": "https://evil.example"}, False),
+        # another app on the same host or a sibling subdomain (e.g. http://localhost:3000) is "same-site":
+        # it may post forms (an uploaded backup, then its restore) just like a foreign site
+        ({"sec-fetch-site": "same-site", "origin": "http://testserver:3000"}, False),
+        ({"sec-fetch-site": "same-site"}, False),
         ({"origin": "https://evil.example"}, False),
         ({"origin": "null"}, False),
         ({"origin": "http://testserver"}, True),
@@ -291,6 +318,27 @@ def test_request_body_limit():
     client = TestClient(security.AccessGuard(app, max_body=10))
     assert client.post("/x", content=b"12345").status_code == 200
     r = client.post("/x", content=b"x" * 11)
+    assert r.status_code == 413 and r.json()["detail_code"] == "import.too_large"
+
+
+def test_request_body_limit_without_content_length(env):
+    """A body sent in chunks (no Content-Length) is counted while it is read."""
+    client = TestClient(security.AccessGuard(create_app(f"sqlite:///{env / 'meterbook.sqlite'}", run_scheduler=False),
+                                             max_body=100))
+
+    def chunks(total: int):
+        yield b'{"title": "'
+        for _ in range(total // 10):
+            yield b"x" * 10
+        yield b'"}'
+
+    r = client.post("/api/properties", content=chunks(1000), headers={"content-type": "application/json"})
+    assert r.status_code == 413 and r.json()["detail_code"] == "import.too_large"
+    r = client.post("/api/properties", content=chunks(20), headers={"content-type": "application/json"})
+    assert r.status_code == 201, r.text
+    head = b'--b\r\nContent-Disposition: form-data; name="file"; filename="x.sqlite"\r\n\r\n'
+    r = client.post("/api/backups/upload", content=iter([head, b"x" * 500, b"\r\n--b--\r\n"]),
+                    headers={"content-type": "multipart/form-data; boundary=b"})
     assert r.status_code == 413 and r.json()["detail_code"] == "import.too_large"
 
 

@@ -116,6 +116,33 @@ def test_connection_test(client, ha):
     assert result["ok"] and result["time_zone"] == "Europe/Berlin"
 
 
+def test_two_pulls_at_once_store_the_value_once(client, ha, monkeypatch):
+    """A double click on "pull now" (or the daily job at the same moment) must not store the reading twice."""
+    import threading
+
+    prop, meter = setup_water(client, ha, [(at(21, 6), "104000"), (at(21, 19, 30), "104050")])
+    both_inside = threading.Barrier(2, timeout=1)
+
+    def handler(request):
+        if request.url.path.startswith("/api/history/"):
+            try:
+                both_inside.wait()  # without serialisation both requests read HA before either stores
+            except threading.BrokenBarrierError:
+                pass
+        return ha.handler(request)
+
+    monkeypatch.setattr(ha_client, "DEFAULT_TRANSPORT", httpx.MockTransport(handler))
+    before = len(client.get(f"/api/meters/{meter}/readings").json())
+    threads = [threading.Thread(target=client.post, args=("/api/ha/pull",), kwargs={"json": {"day": "2026-11-21"}})
+               for _ in range(2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    readings = client.get(f"/api/meters/{meter}/readings").json()
+    assert len(readings) == before + 1
+
+
 def test_water_sensors_are_offered(client, ha):
     ha.add("sensor.wasser", "1", "m³", device_class="water")
     ha.add("sensor.temperatur", "3", "°C", device_class="temperature", state_class="measurement")

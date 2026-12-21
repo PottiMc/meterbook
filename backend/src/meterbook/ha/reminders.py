@@ -31,7 +31,7 @@ from .client import HAClient, HAError, supervisor_token
 
 log = logging.getLogger("meterbook.ha")
 
-# the add-on container's host name is "<repository>-<slug>", its panel "/hassio/ingress/<repository>_<slug>"
+# the app container's host name is "<repository>-<slug>", its panel "/hassio/ingress/<repository>_<slug>"
 ADDON_HOST = re.compile(r"^([a-z0-9]+)-(meterbook)$")
 TARGET = re.compile(r"^[a-z0-9_]+(\.[a-z0-9_]+)?$")
 
@@ -154,7 +154,7 @@ def compose(due: list[DueMeter], lang: str, property_title: str | None = None,
 
 
 def link(session: Session) -> str:
-    """Opened when the notification is tapped: the configured link, else the add-on's panel."""
+    """Opened when the notification is tapped: the configured link, else the app's panel."""
     return settings.get(session, "reminder_link").strip() or default_link()
 
 

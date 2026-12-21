@@ -1,15 +1,16 @@
 """Access rules for the HTTP server.
 
-As a Home Assistant add-on Meterbook is reached only through ingress: Home Assistant checks the
+As a Home Assistant app Meterbook is reached only through ingress: Home Assistant checks the
 login and the Supervisor's proxy (172.30.32.2) forwards the request. Other containers in the
-add-on network could still reach port 8099 directly, past that login, so the add-on answers only
+app network could still reach port 8099 directly, past that login, so the app answers only
 the ingress proxy and itself (`allowed_clients`). ``METERBOOK_ALLOWED_CLIENTS`` overrides the
 list: addresses or networks separated by commas, ``*`` for everybody.
 
 Further rules for every setup:
 
-* Requests that change data must not come from another site (cross-site request forgery):
-  browsers mark those with ``Sec-Fetch-Site: cross-site`` or an ``Origin`` of another host.
+* Requests that change data must come from Meterbook's own pages (against cross-site request
+  forgery): browsers mark others with ``Sec-Fetch-Site: cross-site``/``same-site`` or an ``Origin``
+  of another host.
 * ``METERBOOK_ALLOWED_HOSTS`` (standalone only) limits the ``Host`` header, against DNS rebinding.
 * Request bodies are limited in size; responses carry security headers.
 """
@@ -88,10 +89,15 @@ def _hostname(value: str) -> str:
 
 
 def cross_site(headers: dict[str, str]) -> bool:
-    """Whether a browser sent this request from another site."""
+    """Whether a browser sent this request from anywhere but Meterbook's own pages.
+
+    ``Sec-Fetch-Site: same-site`` counts as foreign as well: that is another app on the same host
+    (another port) or on a sibling subdomain, which may post forms just like a foreign site. The
+    app's own requests are ``same-origin``; ``none`` is the user's own action (address bar).
+    """
     site = headers.get("sec-fetch-site")
     if site is not None:
-        return site == "cross-site"
+        return site not in ("same-origin", "none")
     origin = headers.get("origin")
     if origin is None:
         return False  # no browser, or a same-origin request of an old browser
@@ -133,20 +139,54 @@ class AccessGuard:
                 return
             length = headers.get("content-length")
             if length is not None and length.isdigit() and int(length) > self.max_body:
-                max_mb = self.max_body // 1_000_000
-                await _deny(scope, send, 413, Msg("import.too_large", f"File too large (max. {max_mb} MB)",
-                                                  max_mb=max_mb))
+                await _deny(scope, send, 413, _too_large(self.max_body))
                 return
+            receive = _limited(receive, self.max_body)
+
+        started = False
 
         async def send_with_headers(message):
+            nonlocal started
             if message["type"] == "http.response.start":
+                started = True
                 present = {k.lower() for k, _ in message.get("headers", [])}
                 message = dict(message)
                 message["headers"] = [*message.get("headers", []),
                                       *[(k, v) for k, v in SECURITY_HEADERS if k not in present]]
             await send(message)
 
-        await self.app(scope, receive, send_with_headers if scope["type"] == "http" else send)
+        try:
+            await self.app(scope, receive, send_with_headers if scope["type"] == "http" else send)
+        except BodyTooLarge as exc:
+            # read outside a route that turns it into a response
+            if started:
+                raise
+            await _deny(scope, send, 413, exc.detail)
+
+
+class BodyTooLarge(HTTPException):
+    """The request body grew past the limit while it was read (sent in chunks, without Content-Length)."""
+
+
+def _too_large(max_bytes: int) -> Msg:
+    max_mb = max_bytes // 1_000_000
+    return Msg("import.too_large", f"File too large (max. {max_mb} MB)", max_mb=max_mb)
+
+
+def _limited(receive, max_bytes: int):
+    """``receive`` that counts the body and raises :class:`BodyTooLarge` past ``max_bytes``."""
+    size = 0
+
+    async def limited_receive():
+        nonlocal size
+        message = await receive()
+        if message["type"] == "http.request":
+            size += len(message.get("body", b""))
+            if size > max_bytes:
+                raise BodyTooLarge(413, _too_large(max_bytes))
+        return message
+
+    return limited_receive
 
 
 async def _deny(scope, send, status: int, msg: Msg) -> None:
