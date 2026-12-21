@@ -151,15 +151,16 @@ def _logged(log: models.SyncLog, msg: Msg) -> Msg:
 
 
 # The check whether a value was fetched already and its insert must not interleave: "pull now" clicked
-# twice, or the daily job at the same moment, would store the reading twice.
-_PULL_LOCK = threading.Lock()
+# twice, or the daily job at the same moment, would store the reading twice. The history import
+# (ha_api) takes it too.
+PULL_LOCK = threading.Lock()
 
 
 def pull_meter(
     session: Session, client: HAClient, meter: models.Meter, target: datetime, tz: ZoneInfo, force: bool = False
 ) -> PullResult:
     """Fetch the value at ``target`` (naive local time) and store it as reading."""
-    with _PULL_LOCK:
+    with PULL_LOCK:
         return _pull_meter(session, client, meter, target, tz, force)
 
 

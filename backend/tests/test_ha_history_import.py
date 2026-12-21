@@ -186,6 +186,8 @@ def test_gaps_and_refusals(client, stats):
     assert r.status_code == 422 and r.json()["detail_code"] == "ha_history.empty_range"
     r = client.post("/api/ha/history/preview", json={"meter_id": meter, "period": "year"})
     assert r.status_code == 422
+    r = client.post("/api/ha/history/preview", json={"meter_id": meter, "start": "0202-01-01"})
+    assert r.status_code == 422 and r.json()["detail_code"] == "error.date_out_of_range"
 
     prop = client.get(f"/api/meters/{meter}").json()["property_id"]
     plain = client.post(f"/api/properties/{prop}/meters", json={"kind": "electricity", "name": "B", "unit": "kWh"}).json()

@@ -14,7 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from . import backup, models
-from .api import MsgRoute, check_token, claimed_preview, get_session
+from .api import MsgRoute, check_query_range, check_token, claimed_preview, get_session
 from .db import data_dir
 from .ha import history_import, push, reminders, settings, statistics_import, sync
 from .ha.client import HAError
@@ -595,6 +595,7 @@ def _sensor_meter(session: Session, meter_id: int) -> models.Meter:
 @router.post("/history/preview", response_model=HistoryPreviewOut)
 def history_preview(body: HistoryPreviewIn, session: Session = Depends(get_session)):
     """What the long-term statistics of the meter's sensor would add as readings (nothing is written yet)."""
+    check_query_range(body.start, body.end)
     meter = _sensor_meter(session, body.meter_id)
     with _client(session, meter.property_id) as client:
         tz = sync.ha_timezone(session, client)
@@ -632,7 +633,10 @@ def history_commit(body: HistoryCommitIn, session: Session = Depends(get_session
                                    reasons=[Msg(m["code"], m["text"], **(m["params"] or {})) for m in r["reasons"]])
                 for r in data["rows"]]
         backup.create_safely(session.get_bind(), "import")
-        result = history_import.commit(session, meter, data["entity_id"], data["unit"], rows)
+        # not at the same time as a pull of the same meters: both write readings and check them
+        # against the newest one
+        with sync.PULL_LOCK:
+            result = history_import.commit(session, meter, data["entity_id"], data["unit"], rows)
         session.add(models.ImportLog(
             source="ha_statistics", filename=data["entity_id"], property_id=meter.property_id,
             archived_path=str(claimed.with_name(claimed.name.replace(".committing", ".imported"))),
