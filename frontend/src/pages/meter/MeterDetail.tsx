@@ -251,8 +251,15 @@ function SubPage({ meter, title, children }: { meter: MeterOut; title: string; c
 export function MeterDetail() {
   const id = Number(useParams().id);
   const { data: meter, isLoading, error } = useMeter(id);
-  const { properties } = useCurrentProperty();
+  const { properties, current, select } = useCurrentProperty();
   const { data: siblings } = useMeters(meter?.property_id);
+
+  // a link to a meter of another property (bookmark, Home Assistant): switch to that property, so
+  // the header, the tabs and "back to the overview" match the meter shown
+  const meterProperty = meter?.property_id;
+  useEffect(() => {
+    if (meterProperty !== undefined && current && meterProperty !== current.id && properties.some((p) => p.id === meterProperty)) select(meterProperty);
+  }, [meterProperty, current, properties, select]);
   const { hash, pathname } = useLocation();
 
   useEffect(() => {

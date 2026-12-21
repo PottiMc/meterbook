@@ -62,6 +62,7 @@ function CountBadge({ n, label }: { n: number; label: string }) {
 function PropertySheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { properties, current, select } = useCurrentProperty();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   return (
     <Sheet open={open} onClose={onClose} title={t("app.property_sheet.title")}>
       <ul className="pick-list">
@@ -74,6 +75,11 @@ function PropertySheet({ open, onClose }: { open: boolean; onClose: () => void }
               onClick={() => {
                 select(p.id);
                 onClose();
+                // a meter or contract page belongs to the old property: go to the same section of the new one
+                if (p.id !== current?.id) {
+                  if (/^\/meters\//.test(pathname)) navigate("/analysis");
+                  else if (/^\/contracts\/\d/.test(pathname)) navigate("/contracts");
+                }
               }}
             >
               <span className="pick-icon">
