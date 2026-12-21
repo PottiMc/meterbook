@@ -118,5 +118,13 @@
   "done.next_household": "Husholdning og teknikk i detalj",
   "done.next_household_sub": "Bassengstørrelse, ladetider, andre forbrukere, egen temperaturføler",
   "done.to_overview": "Til oversikten",
-  "bills.err_annual": "{meter}: årsforbruket er ikke et gyldig tall."
+  "bills.err_annual": "{meter}: årsforbruket er ikke et gyldig tall.",
+
+  "history.title": "Hent historikk",
+  "history.lead": "Home Assistant har ofte lagret målerstandene til sensorene dine i årevis. Skal de hentes? Da er sammenligninger med tidligere år og prognosen klare med en gang.",
+  "history.found": "{n, plural, one {# avlesning} other {# avlesninger}} siden {since}",
+  "history.review": "{n, plural, one {# mistenkelig verdi} other {# mistenkelige verdier}} til kontrollisten",
+  "history.hint": "Dager som allerede har en avlesning, forblir uendret. Først lages en sikkerhetskopi. Senere finner du dette ved måleren under «Avlesninger».",
+  "history.skip": "Ikke hent",
+  "history.import": "{n, plural, one {Hent # avlesning} other {Hent # avlesninger}}"
 }

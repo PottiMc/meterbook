@@ -161,5 +161,12 @@
   "ha.statistics_import_failed": "Statistik {statistic} konnte nicht geschrieben werden: {error}",
 
   "contract.tiers_same_limit": "Zwei Preisstufen haben dieselbe Grenze",
-  "property.country_invalid": "Das Land muss ein zweistelliger Code sein (ISO 3166)"
+  "property.country_invalid": "Das Land muss ein zweistelliger Code sein (ISO 3166)",
+
+  "ha_history.no_sensor": "Der Zähler hat keinen Home-Assistant-Sensor",
+  "ha_history.virtual_meter": "Ein virtueller Zähler hat keine eigenen Ablesungen",
+  "ha_history.not_rising": "Nur steigende Zähler lassen sich aus der Langzeitstatistik füllen",
+  "ha_history.no_statistics": "Home Assistant führt keine Langzeitstatistik für {entity_id}",
+  "ha_history.not_cumulative": "{entity_id} ist kein Zählersensor (state_class total oder total_increasing)",
+  "ha_history.empty_range": "Der gewählte Zeitraum enthält keinen vollständigen Tag"
 }

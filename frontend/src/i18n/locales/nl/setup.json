@@ -118,5 +118,13 @@
   "done.next_household": "Huishouden & techniek in detail",
   "done.next_household_sub": "Grootte van het zwembad, laadtijden, andere verbruikers, eigen temperatuursensor",
   "done.to_overview": "Naar overzicht",
-  "bills.err_annual": "{meter}: het jaarverbruik is geen geldig getal."
+  "bills.err_annual": "{meter}: het jaarverbruik is geen geldig getal.",
+
+  "history.title": "Geschiedenis overnemen",
+  "history.lead": "Home Assistant heeft de meterstanden van je sensoren vaak al jaren bewaard. Wil je ze overnemen? Dan zijn vergelijkingen met eerdere jaren en de prognose meteen beschikbaar.",
+  "history.found": "{n, plural, one {# meteropname} other {# meteropnames}} sinds {since}",
+  "history.review": "{n, plural, one {# verdachte waarde} other {# verdachte waarden}} voor de controlelijst",
+  "history.hint": "Dagen die al een meteropname hebben, blijven ongewijzigd. Eerst wordt een back-up gemaakt. Later vind je dit bij de meter onder ‘Meteropnames’.",
+  "history.skip": "Niet overnemen",
+  "history.import": "{n, plural, one {# meteropname overnemen} other {# meteropnames overnemen}}"
 }

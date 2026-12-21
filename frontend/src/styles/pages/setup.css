@@ -317,3 +317,13 @@
 .wiz-step .card.pad.wiz-restore {
   gap: 8px;
 }
+
+.wiz-history-period {
+  max-width: 260px;
+  margin-bottom: 12px;
+}
+.wiz-history-meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

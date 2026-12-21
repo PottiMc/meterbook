@@ -161,5 +161,12 @@
   "ha.statistics_import_failed": "Statistiken {statistic} kunde inte skrivas: {error}",
 
   "contract.tiers_same_limit": "Två prissteg har samma gräns",
-  "property.country_invalid": "Landet måste vara en kod med två bokstäver (ISO 3166)"
+  "property.country_invalid": "Landet måste vara en kod med två bokstäver (ISO 3166)",
+
+  "ha_history.no_sensor": "Mätaren har ingen Home Assistant-sensor",
+  "ha_history.virtual_meter": "En virtuell mätare har inga egna avläsningar",
+  "ha_history.not_rising": "Bara stigande mätare kan fyllas från långtidsstatistiken",
+  "ha_history.no_statistics": "Home Assistant för ingen långtidsstatistik för {entity_id}",
+  "ha_history.not_cumulative": "{entity_id} är ingen mätarsensor (state_class total eller total_increasing)",
+  "ha_history.empty_range": "Den valda perioden innehåller ingen hel dag"
 }

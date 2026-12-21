@@ -317,3 +317,30 @@
   flex: 1 1 200px;
 }
 .sync-more { margin-top: var(--sp-3); }
+
+.ha-history {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.ha-history .mini-stats {
+  margin-bottom: 0;
+}
+.ha-history-flagged {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.ha-history-flagged li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+}

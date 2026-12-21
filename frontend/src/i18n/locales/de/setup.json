@@ -118,5 +118,13 @@
   "done.next_household": "Haushalt & Technik im Detail",
   "done.next_household_sub": "Poolgröße, Ladezeiten, weitere Verbraucher, eigener Temperaturfühler",
   "done.to_overview": "Zur Übersicht",
-  "bills.err_annual": "{meter}: Der Jahresverbrauch ist keine gültige Zahl."
+  "bills.err_annual": "{meter}: Der Jahresverbrauch ist keine gültige Zahl.",
+
+  "history.title": "Vorgeschichte übernehmen",
+  "history.lead": "Home Assistant hat die Zählerstände deiner Sensoren oft schon seit Jahren gespeichert. Sollen sie übernommen werden? Dann stehen Vergleiche mit den Vorjahren und die Prognose gleich zur Verfügung.",
+  "history.found": "{n, plural, one {# Ablesung} other {# Ablesungen}} seit {since}",
+  "history.review": "{n, plural, one {# auffälliger Wert} other {# auffällige Werte}} für die Prüfliste",
+  "history.hint": "Tage, für die es schon eine Ablesung gibt, bleiben unverändert. Vorher wird eine Sicherung angelegt. Später findest du das beim Zähler unter „Ablesungen“.",
+  "history.skip": "Nicht übernehmen",
+  "history.import": "{n, plural, one {# Ablesung übernehmen} other {# Ablesungen übernehmen}}"
 }

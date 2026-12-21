@@ -118,5 +118,13 @@
   "done.next_household": "Household & equipment in detail",
   "done.next_household_sub": "Pool size, charging times, other consumers, your own temperature sensor",
   "done.to_overview": "Go to overview",
-  "bills.err_annual": "{meter}: the yearly consumption is not a valid number."
+  "bills.err_annual": "{meter}: the yearly consumption is not a valid number.",
+
+  "history.title": "Import history",
+  "history.lead": "Home Assistant has often stored your sensors' meter readings for years. Shall they be imported? Then comparisons with past years and the forecast are available right away.",
+  "history.found": "{n, plural, one {# reading} other {# readings}} since {since}",
+  "history.review": "{n, plural, one {# suspicious value} other {# suspicious values}} for the review list",
+  "history.hint": "Days that already have a reading stay as they are. A backup is made first. Later you find this on the meter under “Readings”.",
+  "history.skip": "Don’t import",
+  "history.import": "{n, plural, one {Import # reading} other {Import # readings}}"
 }

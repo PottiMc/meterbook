@@ -118,5 +118,13 @@
   "done.next_household": "Hushåll & teknik i detalj",
   "done.next_household_sub": "Poolstorlek, laddtider, andra förbrukare, egen temperaturgivare",
   "done.to_overview": "Till översikten",
-  "bills.err_annual": "{meter}: årsförbrukningen är inget giltigt tal."
+  "bills.err_annual": "{meter}: årsförbrukningen är inget giltigt tal.",
+
+  "history.title": "Hämta historik",
+  "history.lead": "Home Assistant har ofta sparat dina sensorers mätarställningar i flera år. Ska de hämtas? Då finns jämförelser med tidigare år och prognosen direkt.",
+  "history.found": "{n, plural, one {# avläsning} other {# avläsningar}} sedan {since}",
+  "history.review": "{n, plural, one {# misstänkt värde} other {# misstänkta värden}} till granskningslistan",
+  "history.hint": "Dagar som redan har en avläsning lämnas som de är. Först görs en säkerhetskopia. Senare hittar du detta vid mätaren under ”Avläsningar”.",
+  "history.skip": "Hämta inte",
+  "history.import": "{n, plural, one {Hämta # avläsning} other {Hämta # avläsningar}}"
 }

@@ -118,5 +118,13 @@
   "done.next_household": "Agregado e equipamentos em detalhe",
   "done.next_household_sub": "Tamanho da piscina, horários de carregamento, outros consumidores, sensor de temperatura próprio",
   "done.to_overview": "Ir para o resumo",
-  "bills.err_annual": "{meter}: o consumo anual não é um número válido."
+  "bills.err_annual": "{meter}: o consumo anual não é um número válido.",
+
+  "history.title": "Importar histórico",
+  "history.lead": "Muitas vezes o Home Assistant já guarda há anos as leituras dos teus sensores. Queres importá-las? Assim as comparações com anos anteriores e a previsão ficam logo disponíveis.",
+  "history.found": "{n, plural, one {# leitura} other {# leituras}} desde {since}",
+  "history.review": "{n, plural, one {# valor suspeito} other {# valores suspeitos}} para a lista de verificação",
+  "history.hint": "Os dias que já têm uma leitura ficam como estão. Antes é criada uma cópia de segurança. Mais tarde encontras isto no contador, em «Leituras».",
+  "history.skip": "Não importar",
+  "history.import": "{n, plural, one {Importar # leitura} other {Importar # leituras}}"
 }

@@ -161,5 +161,12 @@
   "ha.statistics_import_failed": "Statistikken {statistic} kunne ikke skrives: {error}",
 
   "contract.tiers_same_limit": "To pristrinn har samme grense",
-  "property.country_invalid": "Landet må være en kode på to bokstaver (ISO 3166)"
+  "property.country_invalid": "Landet må være en kode på to bokstaver (ISO 3166)",
+
+  "ha_history.no_sensor": "Måleren har ingen Home Assistant-sensor",
+  "ha_history.virtual_meter": "En virtuell måler har ingen egne avlesninger",
+  "ha_history.not_rising": "Bare stigende målere kan fylles fra langtidsstatistikken",
+  "ha_history.no_statistics": "Home Assistant fører ingen langtidsstatistikk for {entity_id}",
+  "ha_history.not_cumulative": "{entity_id} er ingen målersensor (state_class total eller total_increasing)",
+  "ha_history.empty_range": "Den valgte perioden inneholder ingen hel dag"
 }
