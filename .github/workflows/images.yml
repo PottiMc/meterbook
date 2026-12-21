@@ -123,8 +123,44 @@ jobs:
           pnpm i18n:check
           pnpm build
 
+  smoke:
+    name: Image starts (amd64)
+    # every push, so a broken Dockerfile shows up before a release tag, and before any image is pushed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build (amd64)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          push: false
+          provenance: false
+          build-args: |
+            BUILD_VERSION=smoke
+            BUILD_ARCH=amd64
+          tags: meterbook:smoke
+          cache-from: type=gha,scope=amd64
+          cache-to: type=gha,mode=max,scope=amd64
+      - name: Start, health check, page
+        run: |
+          docker run -d --name smoke -p 127.0.0.1:8099:8099 meterbook:smoke
+          ok=0
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8099/api/health; then ok=1; break; fi
+            sleep 2
+          done
+          if [ "$ok" = 1 ]; then curl -fsS -o /dev/null http://127.0.0.1:8099/ || ok=0; fi
+          docker logs smoke
+          docker rm -f smoke > /dev/null
+          [ "$ok" = 1 ] || { echo "::error::the image did not start or serve its page"; exit 1; }
+
   images:
-    needs: [metadata, backend, frontend]
+    needs: [metadata, backend, frontend, smoke]
     # only for a version tag; started by hand, choose the tag as ref (a branch never overwrites a release)
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
@@ -159,32 +195,6 @@ jobs:
           if docker buildx imagetools inspect "$IMAGE/meterbook:$VERSION" > /dev/null 2>&1; then
             echo "::error::$IMAGE/meterbook:$VERSION is already published"; exit 1
           fi
-      - name: Smoke test image amd64 (build)
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          platforms: linux/amd64
-          load: true
-          push: false
-          provenance: false
-          build-args: |
-            BUILD_VERSION=${{ steps.version.outputs.version }}
-            BUILD_ARCH=amd64
-          tags: meterbook:smoke
-          cache-from: type=gha,scope=amd64
-      - name: Smoke test image amd64 (start, health, page)
-        run: |
-          # the image must start and serve its health check and page before anything is pushed
-          docker run -d --name smoke -p 127.0.0.1:8099:8099 meterbook:smoke
-          ok=0
-          for _ in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:8099/api/health; then ok=1; break; fi
-            sleep 2
-          done
-          if [ "$ok" = 1 ]; then curl -fsS -o /dev/null http://127.0.0.1:8099/ || ok=0; fi
-          docker logs smoke
-          docker rm -f smoke > /dev/null
-          [ "$ok" = 1 ] || { echo "::error::the image did not start or serve its page"; exit 1; }
       - name: App image amd64
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
