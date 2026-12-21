@@ -166,7 +166,7 @@ function MetersForm({ propertyId, next, back, meters, setup }: StepProps & { met
                     <span>{t("setup.meters.value_label")}</span>
                     <div className="input-unit">
                       <input inputMode="decimal" value={values[kind] ?? ""} onChange={(e) => setValues((v) => ({ ...v, [kind]: e.target.value }))} placeholder={t("common.example", { example: fmtInput(12345.6) })} />
-                      {info.defaultUnit && <span className="unit" aria-hidden="true">{info.defaultUnit}</span>}
+                      {defaultUnitFor(kind, profile) && <span className="unit" aria-hidden="true">{defaultUnitFor(kind, profile)}</span>}
                     </div>
                   </label>
                   {kind === "heat_pump" && heat?.metering === "submeter" && <p className="hint">{t("setup.meters.submeter_note")}</p>}
