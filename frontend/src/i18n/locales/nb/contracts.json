@@ -163,6 +163,8 @@
   "power_hint": "For tariffer med pris per kW tilknyttet effekt. La stå tomt hvis fastleddet allerede inkluderer det.",
   "field.credit_yearly": "Gjentakende kreditering ({cur}/år)",
   "credit_hint": "Brutto per år, f.eks. en skatterabatt per tilknytning. Fordeles jevnt over dagene.",
+  "feed_in_fees_hint": "Ved innmating trekkes fastleddet og målerkostnadene fra godtgjørelsen din, f.eks. for en egen innmatingsmåler.",
+  "feed_in_bonus_hint": "Ved innmating legges bonuser til godtgjørelsen din.",
   "section.credit": "Kreditering",
   "change.credit_yearly": "Kreditering ({cur}/år)",
   "change.name.credit": "Kreditering",

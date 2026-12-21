@@ -163,6 +163,8 @@
   "power_hint": "Til tariffer med pris pr. kW tilslutningseffekt. Lad feltet stå tomt, hvis den faste afgift allerede indeholder den.",
   "field.credit_yearly": "Tilbagevendende kreditering ({cur}/år)",
   "credit_hint": "Inkl. moms pr. år, fx en skatterabat pr. tilslutning. Fordeles jævnt over dagene.",
+  "feed_in_fees_hint": "Ved indfødning trækkes den faste afgift og målerudgifterne fra din afregning, fx for en separat indfødningsmåler.",
+  "feed_in_bonus_hint": "Ved indfødning lægges bonusser oven i din afregning.",
   "section.credit": "Kreditering",
   "change.credit_yearly": "Kreditering ({cur}/år)",
   "change.name.credit": "Kreditering",

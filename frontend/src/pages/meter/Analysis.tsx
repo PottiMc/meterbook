@@ -771,7 +771,7 @@ function Breakdown({
           <li key={l.label} className={l.credit ? "is-credit" : ""}>
             <span className="bd-label">
               <Icon name={l.icon} size={16} /> <span>{l.label}</span>
-              <CostLineTip kind={l.kind} label={l.label} b={b} unit={unit} currency={currency} value={l.value} />
+              <CostLineTip kind={l.kind} label={l.label} b={b} unit={unit} currency={currency} value={l.value} feedIn={feedIn} />
             </span>
             <span className="bd-value">{fmtMoney(l.value, currency)}</span>
             <span className="bd-bar" aria-hidden="true">

@@ -345,11 +345,14 @@ class ContractOut(ContractBase, ORM):
 
 
 class CostsOut(BaseModel):
-    energy: float
+    """Cost parts; for a feed-in meter the remuneration (positive = money to you), whose base price and
+    meter costs are negative (deducted) and whose bonuses are positive (added)."""
+
+    energy: float = Field(description="Consumption × unit price; feed-in: kWh × remuneration")
     waste_water: float
-    base: float
-    meter: float
-    bonus: float
+    base: float = Field(description="Base price share (feed-in: negative, deducted from the remuneration)")
+    meter: float = Field(description="Meter costs share (feed-in: negative, deducted from the remuneration)")
+    bonus: float = Field(description="Bonuses and credits: negative (feed-in: positive, added to the remuneration)")
     total: float
 
 

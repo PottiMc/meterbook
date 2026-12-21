@@ -163,6 +163,8 @@
   "power_hint": "Dla taryf z ceną za kW mocy przyłączeniowej. Zostaw puste, jeśli opłata stała już ją obejmuje.",
   "field.credit_yearly": "Cykliczny zwrot ({cur}/rok)",
   "credit_hint": "Brutto za rok, np. ulga podatkowa na przyłącze. Rozkładany równomiernie na dni.",
+  "feed_in_fees_hint": "Przy oddawaniu energii opłata stała i koszty licznika są odejmowane od twojego wynagrodzenia, np. za osobny licznik oddawania.",
+  "feed_in_bonus_hint": "Przy oddawaniu energii premie są doliczane do twojego wynagrodzenia.",
   "section.credit": "Zwrot",
   "change.credit_yearly": "Zwrot ({cur}/rok)",
   "change.name.credit": "Zwrot",

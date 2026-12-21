@@ -288,6 +288,9 @@ Nothing. Meterbook is free and open source (AGPL-3.0).
   or not at all when it is included in the water price.
 - Net metering: a feed-in contract can credit exported kWh at the unit price of the electricity
   contract in force instead of a fixed rate. Surpluses beyond consumption are not valued separately.
+- Feed-in contracts count the remuneration: kWh × feed-in tariff, minus the base price and meter
+  costs (e.g. a separate feed-in meter with a yearly fee), plus bonuses and credits. A price cap is
+  a consumption subsidy and does not apply to feed-in.
 - Not modelled: dynamic (hourly) prices and levies outside the unit and standing charge (e.g. an
   electricity tax on the total); include these in the prices.
 - Submeters can either have their own contracts (e.g. a separate heat pump tariff) or use the unit

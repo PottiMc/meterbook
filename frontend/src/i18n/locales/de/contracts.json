@@ -163,6 +163,8 @@
   "power_hint": "Für Tarife mit Preis je kW Anschlussleistung. Leer lassen, wenn der Grundpreis ihn schon enthält.",
   "field.credit_yearly": "Wiederkehrende Gutschrift ({cur}/Jahr)",
   "credit_hint": "Brutto pro Jahr, z. B. eine Steuerermäßigung je Anschluss. Wird gleichmäßig über die Tage verteilt.",
+  "feed_in_fees_hint": "Bei der Einspeisung werden Grundpreis und Zählerkosten von deiner Vergütung abgezogen, z. B. für einen eigenen Einspeisezähler.",
+  "feed_in_bonus_hint": "Boni kommen bei der Einspeisung zu deiner Vergütung dazu.",
   "section.credit": "Gutschrift",
   "change.credit_yearly": "Gutschrift ({cur}/Jahr)",
   "change.name.credit": "Gutschrift",

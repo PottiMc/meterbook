@@ -302,6 +302,9 @@ Nichts. Meterbook ist freie Software (AGPL-3.0).
 - Saldierung: Ein Einspeisevertrag kann eingespeiste kWh statt mit fester Vergütung zum
   Arbeitspreis des gültigen Stromvertrags gutschreiben. Überschüsse über den Verbrauch hinaus
   bewertet Meterbook nicht gesondert.
+- Einspeiseverträge rechnen die Vergütung: kWh × Einspeisevergütung, abzüglich Grundpreis und
+  Zählerkosten (z. B. ein eigener Einspeisezähler mit Jahresgebühr), zuzüglich Boni und Gutschriften.
+  Eine Preisbremse entlastet nur den Verbrauch und gilt nicht für die Einspeisung.
 - Nicht abgebildet: dynamische (stündliche) Preise und Abgaben außerhalb von Arbeits- und
   Grundpreis (z. B. eine Stromsteuer auf den Gesamtbetrag); diese in die Preise einrechnen.
 - Unterzähler haben entweder eigene Verträge (z. B. einen eigenen Wärmepumpentarif) oder nutzen den

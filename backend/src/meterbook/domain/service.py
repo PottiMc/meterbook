@@ -815,7 +815,8 @@ class MeterStatistics:
         if before:
             self._add_estimate_before(b, before)
         lo = b.covered_from or start
-        b.price_cap = any(
+        # a price cap subsidises consumption: feed-in ignores it (see day_cost)
+        b.price_cap = not b.feed_in and any(
             c.price_cap is not None and c.price_cap.start <= end and c.price_cap.end >= lo
             and (c.start is None or c.start <= end) and (c.end is None or c.end >= lo)
             for c in self.contracts)

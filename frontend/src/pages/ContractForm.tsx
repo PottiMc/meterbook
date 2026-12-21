@@ -426,7 +426,8 @@ function Editor({
     wwAdvance: showAll || profile.waste_water_advance || filled("waste_water_advance_amount") || changesHave("waste_water_advance_amount"),
     bonus: showAll || (!water && profile.bonuses) || ["bonus_first_year", "bonus_percent", "bonus_once"].some((k) => filled(k as Key)),
     credit: !feedIn && (showAll || profile.credit_yearly || filled("credit_yearly") || changesHave("credit_yearly")),
-    cap: showAll || (!water && profile.price_cap) || capSet,
+    // a price cap subsidises consumption: never for feed-in
+    cap: !feedIn && (showAll || (!water && profile.price_cap) || capSet),
     power: !feedIn && (showAll || profile.power_price || filled("power_price") || filled("power_kw") || changesHave("power_price")),
     tiers: !feedIn && (showAll || profile.tiers || tiers.length > 0),
     share: showAll || profile.waste_water_share !== 1 || (share !== null && share !== 100),
@@ -699,6 +700,13 @@ function Editor({
       body.power_price = 0;
     }
     if (!isFeedIn(body.kind)) body.feed_in_mode = "tariff";
+    else {
+      // feed-in has no price cap (it subsidises consumption)
+      body.cap_reduced_price_ct = null;
+      body.cap_contingent = null;
+      body.cap_start = null;
+      body.cap_end = null;
+    }
     // rate prices only as far as the contract has rates
     if (rates < 2) body.unit_price_nt_ct = null;
     const registers: Partial<Record<ExtraRegister, number>> = {};
@@ -897,6 +905,7 @@ function Editor({
       ) : (
         <>
           <Section title={t("contracts.section.base_price")} icon="home">
+            {feedIn && <p className="hint">{t("contracts.feed_in_fees_hint")}</p>}
             {baseFields}
           </Section>
 
@@ -934,6 +943,7 @@ function Editor({
 
       {(show.bonus || show.credit) && (
         <Section title={show.bonus ? t("contracts.section.bonus") : t("contracts.section.credit")} icon="gift">
+          {show.bonus && feedIn && <p className="hint">{t("contracts.feed_in_bonus_hint")}</p>}
           {show.bonus && (
             <div className="form-grid">
               {text("bonus_first_year", { hint: t("contracts.bonus_first_year_hint") })}

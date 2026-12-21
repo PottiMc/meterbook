@@ -163,6 +163,8 @@
   "power_hint": "Per tariffe con un prezzo per kW di potenza impegnata. Lascia vuoto se la quota fissa la include già.",
   "field.credit_yearly": "Accredito ricorrente ({cur}/anno)",
   "credit_hint": "Lordo all'anno, es. uno sgravio fiscale per allacciamento. Distribuito in modo uniforme sui giorni.",
+  "feed_in_fees_hint": "Per l'immissione, quota fissa e costi del contatore vengono detratti dalla tua remunerazione, ad es. per un contatore di immissione separato.",
+  "feed_in_bonus_hint": "Per l'immissione, i bonus si aggiungono alla tua remunerazione.",
   "section.credit": "Accredito",
   "change.credit_yearly": "Accredito ({cur}/anno)",
   "change.name.credit": "Accredito",

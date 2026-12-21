@@ -163,6 +163,8 @@
   "power_hint": "För tariffer med pris per kW ansluten effekt. Lämna tomt om den fasta avgiften redan inkluderar den.",
   "field.credit_yearly": "Återkommande kreditering ({cur}/år)",
   "credit_hint": "Inkl. moms per år, t.ex. en skattereduktion per anslutning. Fördelas jämnt över dagarna.",
+  "feed_in_fees_hint": "Vid inmatning dras den fasta avgiften och mätarkostnaden av från din ersättning, t.ex. för en separat inmatningsmätare.",
+  "feed_in_bonus_hint": "Vid inmatning läggs bonusar till din ersättning.",
   "section.credit": "Kreditering",
   "change.credit_yearly": "Kreditering ({cur}/år)",
   "change.name.credit": "Kreditering",

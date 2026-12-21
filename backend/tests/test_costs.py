@@ -68,3 +68,60 @@ def test_costs_for_range_counts_base_price_on_days_without_consumption():
     assert total.energy == pytest.approx(3)
     assert total.base == pytest.approx(10)
     assert total.total == pytest.approx(13)
+
+
+# --- feed-in: the "costs" are the remuneration ------------------------------------------------
+
+FEED = MeterKind.ELECTRICITY_FEED_IN
+
+
+def test_feed_in_fees_are_deducted_and_bonuses_added():
+    # 1000 kWh × 8 ct, a feed-in meter for 20 € a year, a bonus of 50 € in the first year
+    c = Contract(FEED, "PV", start=date(2025, 1, 1), unit_price_ct=8, tax_rate=0, meter_costs_yearly=20,
+                 bonus_first_year=50)
+    daily = {date(2025, 1, 1) + (date(2025, 1, 2) - date(2025, 1, 1)) * i: 1000 / 365 for i in range(365)}
+    total = costs_for_range(daily, [c], date(2025, 1, 1), date(2025, 12, 31))
+    assert total.energy == pytest.approx(80)
+    assert total.meter == pytest.approx(-20)
+    assert total.bonus == pytest.approx(50)
+    assert total.total == pytest.approx(80 - 20 + 50)
+
+
+def test_feed_in_base_price_credit_and_once_bonus_signs():
+    c = Contract(FEED, "PV", start=date(2025, 1, 1), unit_price_ct=8, tax_rate=0, base_price=36,
+                 base_price_period_months=12, credit_yearly=365, bonus_once=10, bonus_percent=10)
+    day = date(2025, 1, 1)
+    cost = day_cost(day, 100, c)
+    assert cost.energy == pytest.approx(8)
+    assert cost.base == pytest.approx(-36 / 365)
+    # credit 1 €/day, the one-off bonus on the start day, 10 % of the remuneration
+    assert cost.bonus == pytest.approx(1 + 10 + 0.8)
+    assert cost.total == pytest.approx(8 - 36 / 365 + 11.8)
+
+
+def test_consumption_signs_stay_as_they_were():
+    c = Contract(EL, "A", start=date(2025, 1, 1), unit_price_ct=30, tax_rate=0, meter_costs_yearly=365,
+                 bonus_once=10)
+    cost = day_cost(date(2025, 1, 1), 10, c)
+    assert cost.meter == pytest.approx(1)
+    assert cost.bonus == pytest.approx(-10)
+    assert cost.total == pytest.approx(3 + 1 - 10)
+
+
+def test_feed_in_ignores_a_price_cap():
+    cap = PriceCap(start=date(2025, 1, 1), end=date(2025, 12, 31), contingent=3650, reduced_price_ct=2)
+    c = Contract(FEED, "PV", start=date(2025, 1, 1), unit_price_ct=8, tax_rate=0, price_cap=cap)
+    assert day_cost(date(2025, 6, 1), 10, c).energy == pytest.approx(0.8)
+
+
+def test_net_metering_feed_in_deducts_its_meter_fee():
+    from meterbook.repository import with_net_metering
+
+    el = Contract(EL, "Utility", key="e", start=date(2025, 1, 1), unit_price_ct=30, tax_rate=0)
+    feed = Contract(FEED, "Net metering", key="f", start=date(2025, 1, 1), feed_in_mode="net_metering",
+                    tax_rate=0, meter_costs_yearly=365)
+    net = with_net_metering([el, feed])[1]
+    cost = day_cost(date(2025, 3, 1), 10, net)
+    assert cost.energy == pytest.approx(3.0)
+    assert cost.meter == pytest.approx(-1)
+    assert cost.total == pytest.approx(2.0)

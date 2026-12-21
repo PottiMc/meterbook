@@ -6,17 +6,24 @@ import calendar
 from dataclasses import dataclass
 from datetime import date, timedelta
 
-from .model import Contract, Register, in_force
+from .model import Contract, MeterKind, Register, in_force
 from .units import billing_factor
 
 
 @dataclass
 class DayCost:
-    energy: float = 0.0  # consumption × unit price (incl. price cap)
+    """Costs of a day; for feed-in the remuneration (positive = money to the owner).
+
+    Consumption: base price and meter costs are positive, bonuses negative. Feed-in turns the signs
+    of the fixed parts: the base price and meter costs (e.g. a separate feed-in meter) are deducted
+    from the remuneration (negative), bonuses and credits add to it (positive).
+    """
+
+    energy: float = 0.0  # consumption × unit price (incl. price cap); feed-in: kWh × remuneration
     waste_water: float = 0.0  # volume × waste water price + waste water base price
-    base: float = 0.0  # share of the base price for this day
-    meter: float = 0.0  # share of yearly meter costs
-    bonus: float = 0.0  # negative: bonuses
+    base: float = 0.0  # share of the base price for this day (feed-in: negative)
+    meter: float = 0.0  # share of yearly meter costs (feed-in: negative)
+    bonus: float = 0.0  # bonuses: negative (feed-in: positive)
 
     @property
     def total(self) -> float:
@@ -93,10 +100,14 @@ def day_cost(
     volume for the waste water price (main meter minus garden meters). The meter's
     unit and energy factor give the price units of the consumption (kWh of gas, 1,000
     gallons of water …).
+
+    Feed-in: the energy is the remuneration earned; base price and meter costs are deducted from it
+    and bonuses added (see :class:`DayCost`). A price cap is a consumption subsidy and does not apply.
     """
     cost = DayCost()
     if contract is None:
         return cost
+    feed_in = contract.kind == MeterKind.ELECTRICITY_FEED_IN
     factor = billing_factor(contract.kind.value, meter_unit, energy_factor, contract.price_unit)
     energy_units = consumption * factor
     price = contract.unit_price_on(day, register) / 100
@@ -105,7 +116,7 @@ def day_cost(
     if energy_only:
         cost.energy = _energy_cost(contract, day, energy_units, price) if tiered else energy_units * price
         return cost
-    cap = contract.price_cap
+    cap = None if feed_in else contract.price_cap
     if cap and cap.start <= day <= cap.end and (tiered or cap.reduced_price_ct / 100 < price):
         daily_contingent = cap.contingent / _cap_period_days(contract)
         capped = min(energy_units, daily_contingent)
@@ -122,18 +133,23 @@ def day_cost(
         volume * volume_factor * contract.waste_water_share * contract.waste_water_price_on(day) / 100
         + contract.waste_water_base_price_on(day) / year_days
     )
-    cost.base = contract.base_price_daily_on(day, year_days)
-    cost.meter = contract.meter_costs_yearly / year_days
+    # consumption: fees are costs, bonuses reduce them; feed-in: fees reduce the remuneration, bonuses add
+    sign = -1.0 if feed_in else 1.0
+    cost.base = sign * contract.base_price_daily_on(day, year_days)
+    cost.meter = sign * contract.meter_costs_yearly / year_days
+    bonus = 0.0
     credit = contract.credit_yearly_on(day)
     if credit:
-        cost.bonus -= credit / year_days
+        bonus += credit / year_days
     if _in_first_year(contract, day):
         if contract.bonus_first_year:
-            cost.bonus -= contract.bonus_first_year / 365
+            bonus += contract.bonus_first_year / 365
         if contract.bonus_percent:
-            cost.bonus -= cost.energy * contract.bonus_percent / 100
+            # a share of the energy costs (feed-in: of the remuneration)
+            bonus += cost.energy * contract.bonus_percent / 100
     if contract.bonus_once and day == (contract.bonus_once_date or contract.start):
-        cost.bonus -= contract.bonus_once
+        bonus += contract.bonus_once
+    cost.bonus = -sign * bonus
     return cost
 
 

@@ -163,6 +163,8 @@
   "power_hint": "Para tarifas con precio por kW de potencia contratada. Déjalo vacío si el término fijo ya lo incluye.",
   "field.credit_yearly": "Abono periódico ({cur}/año)",
   "credit_hint": "Con IVA al año, p. ej. una deducción fiscal por suministro. Se reparte por igual entre los días.",
+  "feed_in_fees_hint": "En el vertido, el término fijo y los costes del contador se descuentan de tu compensación, p. ej. por un contador de vertido aparte.",
+  "feed_in_bonus_hint": "En el vertido, las bonificaciones se suman a tu compensación.",
   "section.credit": "Abono",
   "change.credit_yearly": "Abono ({cur}/año)",
   "change.name.credit": "Abono",
