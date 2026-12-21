@@ -1,4 +1,4 @@
-# Meterbook — standalone image (also the base of the Home Assistant add-on)
+# Meterbook — standalone image (also the image of the Home Assistant app)
 #   docker build -t meterbook .
 #   docker run -p 8099:8099 -v meterbook-data:/data meterbook
 
