@@ -1,6 +1,7 @@
-import { lazy, Suspense, type ReactNode } from "react";
+import { Fragment, lazy, Suspense, useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
+import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route, useLocation, useParams } from "react-router";
+import { RouterProvider } from "react-router/dom";
 import { Layout } from "./components/Layout";
 import { Loading } from "./components/ui";
 import { useLang } from "./i18n";
@@ -64,51 +65,64 @@ const queryClient = new QueryClient({
   },
 });
 
-export function App() {
-  // Keyed on the language: a switch re-renders every page with the new texts.
+/** Keyed on the language: a switch re-renders every page with the new texts. */
+function LangRoot() {
   const lang = useLang();
+  return (
+    <Fragment key={lang}>
+      <Outlet />
+    </Fragment>
+  );
+}
+
+const routes = createRoutesFromElements(
+  <Route element={<LangRoot />}>
+    {/* the setup assistant has its own, distraction-free frame */}
+    <Route path="setup" element={page(<SetupWizard />)} />
+    <Route path="einrichtung" element={<LegacyRedirect to="/setup" />} />
+    <Route element={<Layout />}>
+      <Route index element={<Overview />} />
+      <Route path="analysis" element={<AnalysisRedirect />} />
+      <Route path="meters/:id/*" element={<MeterDetail />} />
+      <Route path="contracts" element={<Contracts />} />
+      <Route path="contracts/new" element={page(<ContractForm />)} />
+      <Route path="contracts/:id" element={page(<ContractForm />)} />
+      <Route path="import" element={page(<Import />)} />
+      <Route path="property" element={page(<PropertyPage />)} />
+      <Route path="property/new" element={page(<PropertyPage isNew />)} />
+      <Route path="exceptions" element={page(<ExceptionsPage />)} />
+      <Route path="household" element={page(<HouseholdPage />)} />
+      <Route path="more" element={<More />} />
+      <Route path="review" element={page(<Review />)} />
+      <Route path="home-assistant" element={page(<HomeAssistant />)} />
+      <Route path="settings" element={page(<Settings />)} />
+      <Route path="backup" element={page(<BackupPage />)} />
+      {/* old German paths */}
+      <Route path="auswertung" element={<LegacyRedirect to="/analysis" />} />
+      <Route path="zaehler/:id/*" element={<LegacyRedirect to="/meters/:id" />} />
+      <Route path="vertraege/*" element={<LegacyRedirect to="/contracts" />} />
+      <Route path="objekt/*" element={<LegacyRedirect to="/property" />} />
+      <Route path="ausnahmen" element={<LegacyRedirect to="/exceptions" />} />
+      <Route path="raeume" element={<LegacyRedirect to="/exceptions" />} />
+      <Route path="haustechnik" element={<LegacyRedirect to="/household" />} />
+      <Route path="haushalt-technik" element={<LegacyRedirect to="/household" />} />
+      <Route path="wetter" element={<Navigate to="/household#weather" replace />} />
+      <Route path="mehr" element={<LegacyRedirect to="/more" />} />
+      <Route path="pruefliste" element={<LegacyRedirect to="/review" />} />
+      <Route path="einstellungen" element={<LegacyRedirect to="/settings" />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Route>
+  </Route>,
+);
+
+export function App() {
+  // A data router (needed for useBlocker: unsaved-changes guard). The basename is the ingress
+  // prefix read from <base href> at start-up (lib/base.ts), as with the former <BrowserRouter>.
+  const [router] = useState(() => createBrowserRouter(routes, { basename: ROUTER_BASENAME }));
   return (
     <QueryClientProvider client={queryClient}>
       <PropertyProvider>
-        <BrowserRouter basename={ROUTER_BASENAME}>
-          <Routes key={lang}>
-            {/* the setup assistant has its own, distraction-free frame */}
-            <Route path="setup" element={page(<SetupWizard />)} />
-            <Route path="einrichtung" element={<LegacyRedirect to="/setup" />} />
-            <Route element={<Layout />}>
-              <Route index element={<Overview />} />
-              <Route path="analysis" element={<AnalysisRedirect />} />
-              <Route path="meters/:id/*" element={<MeterDetail />} />
-              <Route path="contracts" element={<Contracts />} />
-              <Route path="contracts/new" element={page(<ContractForm />)} />
-              <Route path="contracts/:id" element={page(<ContractForm />)} />
-              <Route path="import" element={page(<Import />)} />
-              <Route path="property" element={page(<PropertyPage />)} />
-              <Route path="property/new" element={page(<PropertyPage isNew />)} />
-              <Route path="exceptions" element={page(<ExceptionsPage />)} />
-              <Route path="household" element={page(<HouseholdPage />)} />
-              <Route path="more" element={<More />} />
-              <Route path="review" element={page(<Review />)} />
-              <Route path="home-assistant" element={page(<HomeAssistant />)} />
-              <Route path="settings" element={page(<Settings />)} />
-              <Route path="backup" element={page(<BackupPage />)} />
-              {/* old German paths */}
-              <Route path="auswertung" element={<LegacyRedirect to="/analysis" />} />
-              <Route path="zaehler/:id/*" element={<LegacyRedirect to="/meters/:id" />} />
-              <Route path="vertraege/*" element={<LegacyRedirect to="/contracts" />} />
-              <Route path="objekt/*" element={<LegacyRedirect to="/property" />} />
-              <Route path="ausnahmen" element={<LegacyRedirect to="/exceptions" />} />
-              <Route path="raeume" element={<LegacyRedirect to="/exceptions" />} />
-              <Route path="haustechnik" element={<LegacyRedirect to="/household" />} />
-              <Route path="haushalt-technik" element={<LegacyRedirect to="/household" />} />
-              <Route path="wetter" element={<Navigate to="/household#weather" replace />} />
-              <Route path="mehr" element={<LegacyRedirect to="/more" />} />
-              <Route path="pruefliste" element={<LegacyRedirect to="/review" />} />
-              <Route path="einstellungen" element={<LegacyRedirect to="/settings" />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
+        <RouterProvider router={router} />
       </PropertyProvider>
     </QueryClientProvider>
   );

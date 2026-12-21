@@ -2,7 +2,7 @@
 // opened again from the settings. Every step saves on "Next", so leaving halfway loses nothing.
 
 import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router";
 import { useOnboarding, useOnboardingMutation } from "../../api/hooks";
 import type { OnboardingOut } from "../../api/types";
 import { Icon } from "../../components/Icon";

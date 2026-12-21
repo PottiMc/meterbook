@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { useHaSettings } from "../../api/hooks";
 import { Icon } from "../../components/Icon";
 import { SectionHeader } from "../../components/ui";

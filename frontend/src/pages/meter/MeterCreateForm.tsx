@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { useMeterMutations, useMeters } from "../../api/hooks";
 import { DIRECTIONS, METER_KINDS, type MeterIn } from "../../api/types";
 import { Icon } from "../../components/Icon";

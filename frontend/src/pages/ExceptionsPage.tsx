@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Icon } from "../components/Icon";
 import { EmptyState } from "../components/ui";
 import { useCurrentProperty } from "../lib/property";

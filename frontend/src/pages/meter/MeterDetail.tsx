@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, type ReactNode } from "react";
-import { Link, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useLocation, useParams } from "react-router";
 import { useMeter, useMeters } from "../../api/hooks";
 import type { MeterOut } from "../../api/types";
 import { Icon, KindBadge } from "../../components/Icon";

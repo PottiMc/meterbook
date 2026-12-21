@@ -1,7 +1,7 @@
 // Setup assistant, first part: welcome, property, heating & hot water, household & devices.
 
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { usePropertyMutations, useSetup } from "../../api/hooks";
 import type { PropertyOut, SetupV2 } from "../../api/types";
 import { Icon } from "../../components/Icon";

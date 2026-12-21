@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { useReviewList } from "../api/hooks";
 import { assetUrl } from "../lib/base";
 import { useCurrentProperty } from "../lib/property";

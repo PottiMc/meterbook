@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router";
 import { useMeters, usePropertyMutations } from "../api/hooks";
 import type { PropertyOut } from "../api/types";
 import { CountryCurrencyFields } from "../components/CountryCurrencyFields";

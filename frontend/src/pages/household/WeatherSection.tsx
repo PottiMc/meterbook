@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { ApiError } from "../../api/client";
 import { useHaConnection, useSetupMutations, useTemperatureSensors, useWeather } from "../../api/hooks";
 import type { PropertySetupOut, WeatherPoint, WeatherProvider, WeatherRefreshOut } from "../../api/types";
