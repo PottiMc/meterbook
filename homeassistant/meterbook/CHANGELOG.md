@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.8.4-beta.2
+## 0.8.4
 
 - New: take over a meter's history from Home Assistant. The daily pull only reaches back as far as
   the recorder keeps its history (10 days by default), but Home Assistant keeps the long-term
@@ -17,6 +17,17 @@
   `.local`), add that name to `METERBOOK_ALLOWED_HOSTS`, e.g.
   `METERBOOK_ALLOWED_HOSTS=meterbook.example.com`; the error page says so too. The Home Assistant
   app is not affected.
+- Feed-in with advances: some grid operators pay the feed-in remuneration as monthly advances
+  and settle by calendar year. The payouts entered in a feed-in contract (amount, rhythm, months
+  without payment) are now evaluated like advances, the other way round: the expected
+  remuneration minus the payouts received. The analysis shows "payouts received" and "you still
+  get ≈ X €" or "you pay back ≈ X €", with an info tip that shows the calculation; the overview
+  card and the Home Assistant balance sensor say the same (+ = money still owed to you).
+- The year counts every payout due in the calendar year in full, as the operator settles it;
+  weeks and months count the share for their days.
+- The fitting payout per instalment (the year's remuneration spread over the payouts) is shown
+  only for a full year: a few summer months would suggest far too much.
+- A new payout plan can be entered as a price change from its date, also for feed-in.
 - Feed-in contracts: base price and meter costs are deducted from the remuneration, bonuses are
   added to it. Before, it was the other way round: a 20 € meter fee made the payout 40 € too high.
   The analysis shows the fees as deductions. The price cap does not apply to feed-in and is hidden
@@ -52,20 +63,6 @@
   sheets no longer close when a text selection ends outside, setup shows the unit and asks for the
   yearly feed-in of feed-in meters, the selected property follows the meter shown.
 - Updated React Router to version 7 (four security advisories closed).
-
-## 0.8.4-beta.1
-
-- Feed-in with advances: some grid operators pay the feed-in remuneration as monthly advances
-  and settle by calendar year. The payouts entered in a feed-in contract (amount, rhythm, months
-  without payment) are now evaluated like advances, the other way round: the expected
-  remuneration minus the payouts received. The analysis shows "payouts received" and "you still
-  get ≈ X €" or "you pay back ≈ X €", with an info tip that shows the calculation; the overview
-  card and the Home Assistant balance sensor say the same (+ = money still owed to you).
-- The year counts every payout due in the calendar year in full, as the operator settles it;
-  weeks and months count the share for their days.
-- The fitting payout per instalment (the year's remuneration spread over the payouts) is shown
-  only for a full year: a few summer months would suggest far too much.
-- A new payout plan can be entered as a price change from its date, also for feed-in.
 
 ## 0.8.3
 
