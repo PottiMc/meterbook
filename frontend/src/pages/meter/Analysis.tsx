@@ -110,7 +110,7 @@ function monthData(year: number, heat: HeatmapOut | undefined, buckets: BucketOu
         const v = b.forecast_consumption !== 0 ? b.projected_consumption : b.consumption;
         return state === "forecast" ? { measured: 0, forecast: v, costs: null, state } : { measured: v, forecast: 0, costs: null, state };
       }
-      return { measured: b.consumption, forecast: b.forecast_consumption, costs: noCosts ? null : b.projected_costs, state };
+      return { measured: b.consumption, forecast: b.forecast_consumption, costs: noCosts || noTariff(b) ? null : b.projected_costs, state };
     }
     const v = hm?.value ?? 0;
     return state === "forecast" ? { measured: 0, forecast: v, costs: null, state } : { measured: v, forecast: 0, costs: null, state };
@@ -118,6 +118,24 @@ function monthData(year: number, heat: HeatmapOut | undefined, buckets: BucketOu
 }
 
 /* ---------- small pieces ---------- */
+
+/** No contract is in force in the bucket: its costs are 0 for lack of a tariff, not because it was free. */
+const noTariff = (b: BucketOut | undefined) => b?.has_contract === false;
+
+/** Costs of a bucket, or "no tariff" when no contract covers it. */
+const costsText = (b: BucketOut, value: number, currency: string) => (noTariff(b) ? t("meter.analysis.no_tariff") : fmtMoney0(value, currency));
+
+/** "No tariff for this period" with the way to add one. */
+function NoTariffNote({ kind }: { kind: string }) {
+  return (
+    <p className="note">
+      <Icon name="info" size={16} />
+      <span>
+        {t("meter.analysis.no_tariff_note")} <Link to={`/contracts/new?kind=${encodeURIComponent(kind)}`}>{t("meter.analysis.add_tariff")}</Link>
+      </span>
+    </p>
+  );
+}
 
 const exceptionTitle = (e: BucketException) => t("meter.analysis.exception", { from: fmtDate(e.start), to: fmtDate(e.end) });
 
@@ -697,7 +715,8 @@ function Breakdown({
   const from = coveredFrom(b);
   // the running bucket covers only the time since the first reading: add the estimate for a whole year
   const est = from && yearEstimate && b.end >= today ? yearEstimate : null;
-  const lines = noCosts ? [] : costLines(b, feedIn);
+  const untariffed = !noCosts && noTariff(b);
+  const lines = noCosts || untariffed ? [] : costLines(b, feedIn);
   const max = Math.max(0.01, ...lines.map((l) => Math.abs(l.value)));
   const basis = averageBasis(b);
   const avg = (factor: number) => (basis.days > 0 ? factor / basis.days : 0);
@@ -736,7 +755,7 @@ function Breakdown({
             {rich(
               t("meter.analysis.bd.year_estimate", {
                 amount: `${fmtAmount(est.consumption)} ${unit}`.trim(),
-                hasCosts: !noCosts && est.costs !== null ? "yes" : "no",
+                hasCosts: !noCosts && !untariffed && est.costs !== null ? "yes" : "no",
                 costs: fmtMoney0(est.costs ?? 0, currency),
                 low: fmtAmount(est.low),
                 high: fmtAmount(est.high),
@@ -786,10 +805,16 @@ function Breakdown({
               <SumTip title={feedIn ? t("meter.analysis.bd.revenue") : t("meter.analysis.bd.sum")} spread={spread} />
             </span>
             <span className="bd-value">
-              {forecast ? "≈ " : ""}
-              {fmtMoney(b.projected_costs, currency)}
+              {untariffed ? (
+                t("meter.analysis.no_tariff")
+              ) : (
+                <>
+                  {forecast ? "≈ " : ""}
+                  {fmtMoney(b.projected_costs, currency)}
+                </>
+              )}
             </span>
-            {spread && (
+            {spread && !untariffed && (
               <span className="bd-sub muted small">
                 {t("meter.analysis.bd.range", {
                   low: fmtMoney0(Math.min(low!, high!), currency),
@@ -817,7 +842,7 @@ function Breakdown({
               <dd>
                 {fmtAmount(basis.consumption * avg(f))} {unit}
               </dd>
-              {!noCosts && <dd className="muted small">{fmtMoney(basis.costs * avg(f), currency)}</dd>}
+              {!noCosts && !untariffed && <dd className="muted small">{fmtMoney(basis.costs * avg(f), currency)}</dd>}
             </div>
           ))}
         </dl>
@@ -912,7 +937,7 @@ function BucketRow({
             {forecast ? "≈ " : ""}
             {ratio ? fmtRatio(value) : fmtWhole(value)} <small>{unit}</small>
           </span>
-          {!noCosts && !ratio && <span className="muted small">{fmtMoney0(b.projected_costs, currency)}</span>}
+          {!noCosts && !ratio && <span className="muted small">{costsText(b, b.projected_costs, currency)}</span>}
         </span>
         <TrendChip
           change={compareChange(b.consumption, b.previous_consumption, ratio ? null : referenceFor(refMonth, measuredDays(b)))}
@@ -944,7 +969,8 @@ function bucketSub(b: BucketOut, forecast: boolean): string | null {
 /** Facts of one bucket: span, measured / estimated amount, cost lines, comparison, balance. */
 function BucketDetail({ b, unit, currency, feedIn, ratio, noCosts }: { b: BucketOut; unit: string; currency: string; feedIn: boolean; ratio: boolean; noCosts: boolean }) {
   const forecast = isForecastBucket(b, ratio);
-  const lines = noCosts || ratio ? [] : costLines(b, feedIn);
+  const untariffed = !noCosts && !ratio && noTariff(b);
+  const lines = noCosts || ratio || untariffed ? [] : costLines(b, feedIn);
   return (
     <dl className="prow-detail">
       <div>
@@ -973,6 +999,12 @@ function BucketDetail({ b, unit, currency, feedIn, ratio, noCosts }: { b: Bucket
           <dd>{fmtMoney(l.value, currency)}</dd>
         </div>
       ))}
+      {untariffed && (
+        <div>
+          <dt>{t("common.costs")}</dt>
+          <dd className="muted">{t("meter.analysis.no_tariff")}</dd>
+        </div>
+      )}
       {!ratio && <PerPersonRow b={b} unit={unit} />}
       {b.previous_consumption !== null && (
         <div>
@@ -1053,6 +1085,8 @@ function MonthGrid({
   const anyForecast = present.some((b) => isForecastBucket(b, ratio));
   const sum = present.reduce((s, b) => s + totalOf(b), 0);
   const sumCosts = present.reduce((s, b) => s + b.projected_costs, 0);
+  // no month has a tariff: say so instead of 0 €
+  const sumUntariffed = present.length > 0 && present.every(noTariff);
   // keep the selected month rendered while closed, so the panel can animate shut
   const sel = months[selected];
   const panelOpen = open && !!sel;
@@ -1066,7 +1100,7 @@ function MonthGrid({
           <span className="muted">
             {anyForecast ? "≈ " : ""}
             {fmtWhole(sum)} {unit}
-            {!noCosts && ` · ${fmtMoney0(sumCosts, currency)}`}
+            {!noCosts && ` · ${sumUntariffed ? t("meter.analysis.no_tariff") : fmtMoney0(sumCosts, currency)}`}
           </span>
         )}
       </div>
@@ -1118,7 +1152,7 @@ function MonthGrid({
                     {fmtTile(totalOf(b), ratio)} <small>{unit}</small>
                   </span>
                   <span className="mtile-foot">
-                    {!noCosts && !ratio ? <span className="muted small">{fmtMoney0(b.projected_costs, currency)}</span> : <span />}
+                    {!noCosts && !ratio ? <span className="muted small">{costsText(b, b.projected_costs, currency)}</span> : <span />}
                     {!pure && (
                       <TrendChip
                         change={change}
@@ -1310,7 +1344,15 @@ export function Analysis({ meter, currency }: { meter: MeterOut; currency: strin
       <DetailRow
         title={`${fmtMonthYear(`${selYear}-${pad2(selMonth + 1)}`)}${sinceSuffix(buckets.find((b) => b.start === `${selYear}-${pad2(selMonth + 1)}-01`))}`}
         value={cTotal === null ? t("common.no_data") : `${c && c.forecast > 0 ? "≈ " : ""}${fmtV(cTotal)} ${unit}`}
-        costs={c && c.costs !== null && !noCosts ? fmtMoney0(c.costs, currency) : null}
+        costs={
+          noCosts
+            ? null
+            : noTariff(buckets.find((b) => b.start === `${selYear}-${pad2(selMonth + 1)}-01`))
+              ? t("meter.analysis.no_tariff")
+              : c && c.costs !== null
+                ? fmtMoney0(c.costs, currency)
+                : null
+        }
         compareLabel={t("meter.analysis.prev_year")}
         compareValue={pTotal === null ? null : `${fmtV(pTotal)} ${unit}`}
         change={compareChange(cTotal, pTotal, ratio ? null : referenceFor(refMonth, new Date(selYear, selMonth + 1, 0).getDate()))}
@@ -1339,7 +1381,7 @@ export function Analysis({ meter, currency }: { meter: MeterOut; currency: strin
       <DetailRow
         title={`${bucketTitle(selBucket, period)}${sinceSuffix(selBucket)}`}
         value={`${fc ? "≈ " : ""}${fmtV(v)} ${unit}`}
-        costs={noCosts ? null : fmtMoney0(selBucket.projected_costs, currency)}
+        costs={noCosts ? null : costsText(selBucket, selBucket.projected_costs, currency)}
         compareLabel={period === "year" ? t("meter.analysis.prev_year") : t("meter.analysis.before")}
         compareValue={selBucket.previous_consumption === null ? null : `${fmtV(selBucket.previous_consumption)} ${unit}`}
         change={compareChange(selBucket.consumption, selBucket.previous_consumption, ratio ? null : referenceFor(refMonth, measuredDays(selBucket)))}
@@ -1495,7 +1537,8 @@ export function Analysis({ meter, currency }: { meter: MeterOut; currency: strin
         )}
 
         {focus && !noCosts && <h2 className="group-title">{t("meter.analysis.group.money")}</h2>}
-        {focus && !noCosts && <Tiles b={focus} currency={currency} feedIn={feedIn} hideAdvances={!!meter.formula} today={today} />}
+        {focus && !noCosts && !noTariff(focus) && <Tiles b={focus} currency={currency} feedIn={feedIn} hideAdvances={!!meter.formula} today={today} />}
+        {focus && !noCosts && noTariff(focus) && <NoTariffNote kind={meter.tariff === "parent" && parent ? parent.kind : meter.kind} />}
         {focus && <EstimateNote b={focus} meter={meter} />}
         {focus && (ratio ? <RatioCard b={focus} unit={unit} /> : <Breakdown b={focus} unit={unit} currency={currency} feedIn={feedIn} noCosts={noCosts} billedViaParent={billedViaParent} yearEstimate={yearStats.data?.year_estimate ?? null} today={today} />)}
         {/* hold the place of tiles and breakdown while they load (no jump of what follows) */}

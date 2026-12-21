@@ -388,6 +388,8 @@ export interface BucketOut {
   advances_prorated?: boolean;
   /** a contract's price cap applies to some of the bucket's days */
   price_cap?: boolean;
+  /** a contract (tariff) is in force on some day of the bucket; false: no tariff, the costs are 0 for that */
+  has_contract?: boolean;
   /** contract days before the first reading: consumption and costs estimated, part of the forecast fields */
   estimated_from?: ISODate | null;
   estimated_to?: ISODate | null;
@@ -530,6 +532,8 @@ export interface OverviewMeterOut {
   months_previous?: (number | null)[];
   /** first day with costs: after 1 January if the readings begin this year */
   covered_from?: ISODate | null;
+  /** a contract is in force on some day of the year; false: no tariff (see BucketOut.has_contract) */
+  has_contract?: boolean;
   /** next 365 days; only if the readings begin this year (then the year's projection is only a part) */
   year_estimate?: YearEstimateOut | null;
 }

@@ -302,6 +302,7 @@ def property_overview(property_id: int, session: Session = Depends(get_session))
                 waste_water_advance_period_months=b.waste_water_advance_period_months,
                 recommended_waste_water_advance=_r(b.recommended_waste_water_advance, 2),
                 covered_from=b.covered_from,
+                has_contract=b.has_contract,
                 previous_consumption_full=_r(b.previous_consumption_full, 4),
                 previous_costs_full=_r(b.previous_costs_full, 2),
                 # readings begin this year: the year's projection covers only the time since then
@@ -1049,6 +1050,7 @@ def _bucket_out(b: Bucket, exceptions: list[models.ExceptionPeriod] | None = Non
         advances_paid=round(b.advances_paid, 2),
         advances_prorated=b.advances_prorated,
         price_cap=b.price_cap,
+        has_contract=b.has_contract,
         estimated_from=b.estimated_from,
         estimated_to=b.estimated_to,
         estimated_consumption=round(b.estimated_consumption, 4),

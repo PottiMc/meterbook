@@ -404,6 +404,8 @@ class BucketOut(BaseModel):
     advances_prorated: bool = Field(False, description="Advances counted by the share of their days inside the "
                                     "bucket (week, month, year) instead of on their due date (contract period)")
     price_cap: bool = Field(False, description="A contract's price cap applies to some of the bucket's days")
+    has_contract: bool = Field(True, description="A contract (tariff) is in force on some day of the bucket; "
+                               "false: no tariff, so the costs are 0 (not a free period)")
     estimated_from: date | None = Field(None, description="Contract days before the first reading: their consumption "
                                         "and costs are estimated and part of the forecast fields")
     estimated_to: date | None = None
@@ -536,6 +538,8 @@ class OverviewMeterOut(BaseModel):
     per_m2: float | None = Field(None, description="Projected consumption per m² living area")
     is_ratio: bool = False
     covered_from: date | None = Field(None, description="First day with costs (see BucketOut.covered_from)")
+    has_contract: bool = Field(True, description="A contract is in force on some day of the year "
+                               "(see BucketOut.has_contract)")
     previous_consumption_full: float | None = Field(None, description="Consumption of the whole previous year")
     previous_costs_full: float | None = Field(None, description="Costs of the whole previous year")
     year_estimate: YearEstimateOut | None = Field(

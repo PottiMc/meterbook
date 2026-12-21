@@ -125,3 +125,43 @@ def test_net_metering_feed_in_deducts_its_meter_fee():
     assert cost.energy == pytest.approx(3.0)
     assert cost.meter == pytest.approx(-1)
     assert cost.total == pytest.approx(2.0)
+
+
+# --- no tariff: costs of 0 because no contract is in force ------------------------------------
+
+
+def test_any_contract_follows_contract_on():
+    from meterbook.domain.costs import any_contract
+
+    a = Contract(EL, "A", start=date(2024, 1, 1), end=date(2024, 3, 31))
+    b = Contract(EL, "B", start=date(2024, 5, 1), end=date(2024, 12, 31))
+    assert not any_contract(date(2023, 1, 1), date(2023, 12, 31), [a, b])  # before the first contract
+    assert not any_contract(date(2024, 4, 2), date(2024, 4, 30), [a, b])  # gap between them
+    assert any_contract(date(2024, 4, 2), date(2024, 5, 1), [a, b])
+    assert any_contract(date(2026, 1, 1), date(2026, 12, 31), [a, b])  # the newest keeps running
+    assert not any_contract(date(2024, 1, 1), date(2024, 12, 31), [])
+
+
+def test_bucket_says_whether_a_tariff_covers_it():
+    from datetime import datetime, timedelta
+
+    from meterbook.domain.model import Meter, Reading
+    from meterbook.domain.periods import Period
+    from meterbook.domain.service import MeterStatistics
+
+    readings = [Reading(datetime(2025, 1, 1) + timedelta(days=d), d * 5.0) for d in range(0, 400, 10)]
+    m = Meter("m", EL, "Strom", "kWh", readings=readings)
+    without = MeterStatistics([m], [], "m", today=date(2026, 1, 20))
+    year = without.bucket(date(2025, 1, 1), date(2025, 12, 31), "2025", period=Period.YEAR)
+    assert year is not None and not year.has_contract and year.costs.total == 0
+    # a contract from July: the year has a tariff on part of its days
+    c = Contract(EL, "A", start=date(2025, 7, 1), unit_price_ct=30, tax_rate=0)
+    with_contract = MeterStatistics([m], [c], "m", today=date(2026, 1, 20))
+    assert with_contract.bucket(date(2025, 1, 1), date(2025, 12, 31), "2025", period=Period.YEAR).has_contract
+    assert not with_contract.bucket(date(2025, 3, 1), date(2025, 3, 31), "03/2025", period=Period.MONTH).has_contract
+    # a contract but no consumption: still a tariff (0 € is the real cost)
+    flat = Meter("f", EL, "Strom", "kWh", readings=[Reading(r.at, 100.0) for r in readings])
+    stats = MeterStatistics([flat], [Contract(EL, "A", start=date(2025, 1, 1), tax_rate=0)], "f",
+                            today=date(2026, 1, 20))
+    march = stats.bucket(date(2025, 3, 1), date(2025, 3, 31), "03/2025", period=Period.MONTH)
+    assert march is not None and march.has_contract and march.costs.total == 0

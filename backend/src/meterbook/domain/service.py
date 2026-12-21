@@ -13,7 +13,7 @@ import numpy as np
 
 from ..messages import Msg
 from .advances import AdvanceShare, advance_shares, payments_per_year
-from .costs import DayCost, contract_on, costs_for_range
+from .costs import DayCost, any_contract, contract_on, costs_for_range
 from .consumption import DailySeries
 from .forecast import Forecaster
 from .formula import Formula, FormulaError
@@ -124,6 +124,8 @@ class Bucket:
     advances_prorated: bool = False
     # feed-in: the advances are payouts to the owner and the costs are the remuneration earned
     feed_in: bool = False
+    # a contract (tariff) is in force on some day of the bucket; False: no tariff, the costs are 0 for that
+    has_contract: bool = True
     advance_shares: list[AdvanceShare] = field(default_factory=list)
     today: date | None = None  # the day the shares are paid up to (due on or before it)
     price_cap: bool = False  # a contract's price cap applies to some of the bucket's costed days
@@ -754,7 +756,8 @@ class MeterStatistics:
             return None
         first = next(iter(parts.values()))
         b = Bucket(label=label, name=name, start=start, end=end, data_start=first.data_start, data_end=first.data_end,
-                   covered_from=max(start, self.first) if self.first else None)
+                   covered_from=max(start, self.first) if self.first else None,
+                   has_contract=any_contract(start, end, self.contracts))
         b.consumption = self.formula.evaluate({k: v.consumption for k, v in parts.items()}) or 0.0
         projected = self.formula.evaluate({k: v.projected_consumption for k, v in parts.items()})
         if projected is not None:
@@ -784,7 +787,8 @@ class MeterStatistics:
         b = Bucket(label=label, name=name, start=start, end=end,
                    data_start=data_start if has_data else None, data_end=data_end if has_data else None,
                    covered_from=before[0] if before else max(start, self.first),
-                   feed_in=self.current.kind == MeterKind.ELECTRICITY_FEED_IN)
+                   feed_in=self.current.kind == MeterKind.ELECTRICITY_FEED_IN,
+                   has_contract=any_contract(start, end, self.contracts))
         if has_data:
             b.consumption = self.series.total(data_start, data_end)
             b.costs = self._costs(self.series.values, data_start, data_end)

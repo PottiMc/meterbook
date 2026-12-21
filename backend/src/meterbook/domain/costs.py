@@ -46,6 +46,20 @@ def contract_on(day: date, contracts: list[Contract]) -> Contract | None:
     return in_force(day, contracts)
 
 
+def any_contract(start: date, end: date, contracts: list[Contract]) -> bool:
+    """Whether a contract is in force on some day of ``start``..``end`` (see :func:`contract_on`).
+
+    False: the range has no tariff, its costs are 0 for that reason (not because nothing was used).
+    """
+    if any((c.start is None or c.start <= end) and (c.end is None or c.end >= start) for c in contracts):
+        return True
+    if not contracts:
+        return False
+    # after its end the newest contract keeps running
+    newest = max(contracts, key=lambda c: c.start or date.min)
+    return newest.end is not None and newest.end < end
+
+
 def _cap_period_days(contract: Contract) -> int:
     cap = contract.price_cap
     assert cap is not None
