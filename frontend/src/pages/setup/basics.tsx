@@ -7,6 +7,7 @@ import type { PropertyOut, SetupV2 } from "../../api/types";
 import { Icon } from "../../components/Icon";
 import { ErrorBox, Loading, Switch } from "../../components/ui";
 import { fmtInput, todayISO } from "../../lib/format";
+import { useSubmitOnce } from "../../lib/useSubmitOnce";
 import {
   DEFAULT_STANDARD,
   FLOW_TEMP_CHOICES,
@@ -111,6 +112,7 @@ export function StartStep({
 export function PropertyStep({ property, next, back, onCreated }: StepProps & { property: PropertyOut | undefined; onCreated: (p: PropertyOut) => void }) {
   const { create, update } = usePropertyMutations();
   const saver = useSetupSaver();
+  const once = useSubmitOnce();
   const [f, setF] = useState<PropertyForm>(() => toForm(property));
   const [err, setErr] = useState<string | null>(null);
   const mutation = property ? update : create;
@@ -140,12 +142,15 @@ export function PropertyStep({ property, next, back, onCreated }: StepProps & { 
       );
     if (property) update.mutate({ id: property.id, body }, { onSuccess: () => syncSetup(property.id) });
     else
-      create.mutate(body, {
-        onSuccess: (p) => {
-          onCreated(p);
-          syncSetup(p.id);
-        },
-      });
+      // a fast double click must not create the property twice
+      once(() =>
+        create.mutateAsync(body, {
+          onSuccess: (p) => {
+            onCreated(p);
+            syncSetup(p.id);
+          },
+        }),
+      ).catch(() => {});
   };
 
   return (

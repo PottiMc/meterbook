@@ -16,6 +16,7 @@ import {
   toLocalInput,
 } from "../../lib/format";
 import { SOURCE_LABELS, STATUS_LABELS } from "../../lib/kinds";
+import { useSubmitOnce } from "../../lib/useSubmitOnce";
 
 const PAGE = 50;
 const STATUS_TONE: Record<string, string> = { valid: "good", review: "warn", rejected: "bad" };
@@ -272,6 +273,7 @@ function SavedNote({ reading, meter }: { reading: ReadingOut; meter: MeterOut })
 
 export function ReadingsTab({ meter }: { meter: MeterOut }) {
   const { data, isLoading, error } = useReadings(meter.id);
+  const once = useSubmitOnce();
   const m = useReadingMutations(meter.id);
   const [formKey, setFormKey] = useState(0);
   const [shown, setShown] = useState(PAGE);
@@ -291,12 +293,15 @@ export function ReadingsTab({ meter }: { meter: MeterOut }) {
           busy={m.create.isPending}
           onSubmit={(v) => {
             setLastSaved(null);
-            m.create.mutate(v, {
-              onSuccess: (saved) => {
-                setFormKey((k) => k + 1);
-                setLastSaved(saved);
-              },
-            });
+            // a fast double click must not save the reading twice
+            once(() =>
+              m.create.mutateAsync(v, {
+                onSuccess: (saved) => {
+                  setFormKey((k) => k + 1);
+                  setLastSaved(saved);
+                },
+              }),
+            ).catch(() => {});
           }}
         />
         <ErrorBox error={m.create.error} />

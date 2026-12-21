@@ -439,6 +439,7 @@
   "analysis.tip.detail.compare": "Meer of minder dan in dezelfde periode een jaar eerder, of in de periode daarvoor? Heel kleine verschillen worden met „≈” getoond.",
   "analysis.tip.detail.weather": "Hoe warm het buiten gemiddeld was. „Normaal” is het gemiddelde van dezelfde dagen over vele jaren. „Gecorrigeerd voor het weer” toont de verandering alsof het weer in beide perioden normaal was. Zo zie je of je echt hebt bespaard of dat het alleen warmer was.",
   "expected_annual.label": "Jaarverbruik volgens leverancier",
+  "expected_annual.label_feed_in": "Jaarlijkse teruglevering volgens netbeheerder",
   "expected_annual.placeholder": "bijv. 3500",
   "expected_annual.unit": "{unit} / jaar",
   "expected_annual.hint": "Het staat in je voorschotoverzicht of op je laatste jaarafrekening. Meterbook schat er de tijd zonder meterstanden mee.",

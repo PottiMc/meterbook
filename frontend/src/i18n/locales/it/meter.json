@@ -439,6 +439,7 @@
   "analysis.tip.detail.compare": "Più o meno che nello stesso periodo di un anno prima, o nel periodo precedente? Le differenze molto piccole sono indicate con «≈».",
   "analysis.tip.detail.weather": "Quanto faceva caldo fuori in media. «Normale» è la media degli stessi giorni su molti anni. «Corretto per il meteo» mostra la variazione come se il meteo fosse stato normale in entrambi i periodi. Così vedi se hai davvero risparmiato o se faceva solo più caldo.",
   "expected_annual.label": "Consumo annuo secondo il fornitore",
+  "expected_annual.label_feed_in": "Immissione annua secondo il gestore di rete",
   "expected_annual.placeholder": "p. es. 3500",
   "expected_annual.unit": "{unit} / anno",
   "expected_annual.hint": "Lo trovi nel piano degli acconti o nell’ultima bolletta. Meterbook lo usa per stimare il periodo senza letture.",

@@ -3,7 +3,7 @@
  * time before the first reading and the first weeks better than from the household details.
  */
 import { t } from "../../i18n";
-import { annualUnit } from "../../lib/kinds";
+import { annualUnit, isFeedIn } from "../../lib/kinds";
 
 export function ExpectedAnnualField({ kind, unit, value, onChange, wide = false }: {
   kind: string;
@@ -14,7 +14,7 @@ export function ExpectedAnnualField({ kind, unit, value, onChange, wide = false 
 }) {
   return (
     <label className={`field ${wide ? "field-wide" : ""}`}>
-      <span>{t("meter.expected_annual.label")}</span>
+      <span>{t(isFeedIn(kind) ? "meter.expected_annual.label_feed_in" : "meter.expected_annual.label")}</span>
       <div className="input-unit">
         <input inputMode="decimal" value={value} onChange={(e) => onChange(e.target.value)} placeholder={t("meter.expected_annual.placeholder")} />
         <span className="unit" aria-hidden="true">

@@ -8,6 +8,7 @@ import { t } from "../../i18n";
 import { analyzeFormula, normalizeFormula } from "../../lib/formula";
 import { defaultDirection, defaultEnergyFactor, defaultUnitFor, DIRECTION_LABELS, isWater, kindInfo } from "../../lib/kinds";
 import { useCountryProfile } from "../../lib/countries";
+import { useSubmitOnce } from "../../lib/useSubmitOnce";
 import { useCurrentProperty } from "../../lib/property";
 import {
   FormulaEditor,
@@ -23,6 +24,7 @@ import {
 export function MeterCreateForm({ propertyId }: { propertyId: number }) {
   const { data: meters } = useMeters(propertyId);
   const { create } = useMeterMutations();
+  const once = useSubmitOnce();
   const { properties } = useCurrentProperty();
   const { profile } = useCountryProfile(properties.find((p) => p.id === propertyId)?.country);
   const [virtual, setVirtual] = useState(false);
@@ -103,20 +105,23 @@ export function MeterCreateForm({ propertyId }: { propertyId: number }) {
       notes: null,
       portal_url: null,
     };
-    create.mutate(
-      { propertyId, body },
-      {
-        onSuccess: (m) => {
-          setCreated({ id: m.id, name: m.name, virtual: !!m.formula });
-          setNumber("");
-          setParentId("");
-          setTariff("own");
-          setGarden(false);
-          setFormula("");
-          setName(kindInfo(kind).defaultName);
+    // a fast double click must not create the meter twice (the error shows via create.error)
+    once(() =>
+      create.mutateAsync(
+        { propertyId, body },
+        {
+          onSuccess: (m) => {
+            setCreated({ id: m.id, name: m.name, virtual: !!m.formula });
+            setNumber("");
+            setParentId("");
+            setTariff("own");
+            setGarden(false);
+            setFormula("");
+            setName(kindInfo(kind).defaultName);
+          },
         },
-      },
-    );
+      ),
+    ).catch(() => {});
   };
 
   return (

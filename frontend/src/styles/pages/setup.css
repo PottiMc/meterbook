@@ -39,6 +39,15 @@
   cursor: pointer;
   transition: background 0.2s var(--ease);
 }
+/* the bars are 6 px thin: a taller invisible hit area makes them tappable on phones */
+.wiz-progress li {
+  position: relative;
+}
+.wiz-progress button::before {
+  content: "";
+  position: absolute;
+  inset: -14px -3px;
+}
 .wiz-progress button:disabled {
   cursor: default;
 }

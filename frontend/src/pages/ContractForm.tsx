@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useContract, useContractMutations, useInvalidateMeterData, useMeters } from "../api/hooks";
 import { api } from "../api/client";
@@ -10,6 +10,7 @@ import { countryName, profileTax, rateName, rateOfRegister, useCountryProfile } 
 import { currencyParams, fmtDate, fmtInput, fmtMoney, fmtMoneyInput, fmtPriceInput, fromLocalInput, parseDecimal, toCents } from "../lib/format";
 import { isFeedIn, isWater, kindInfo, MONTHS_LONG, MONTHS_SHORT, priceUnitLabel } from "../lib/kinds";
 import { useCurrentProperty } from "../lib/property";
+import { useSubmitOnce } from "../lib/useSubmitOnce";
 import { t, type TKey } from "../i18n";
 import { rich } from "./meter/rich";
 import { ExpectedAnnualField, parseAnnual } from "./meter/ExpectedAnnualField";
@@ -385,6 +386,10 @@ function Editor({
   // per meter of the kind: the reading on the contract start and the supplier's yearly figure
   const [meterInputs, setMeterInputs] = useState<Record<number, { reading: string; annual?: string }>>({});
   const [sideError, setSideError] = useState<unknown>(null);
+  // a new contract that was saved, but a reading or yearly figure after it failed: saving again
+  // updates that contract instead of creating a second one
+  const [createdId, setCreatedId] = useState<number | undefined>(undefined);
+  const once = useSubmitOnce();
 
   const kind = String(s.kind);
   const feedIn = isFeedIn(kind);
@@ -747,8 +752,17 @@ function Editor({
       }
       navigate("/contracts");
     };
-    if (contractId) update.mutate({ id: contractId, body }, { onSuccess: done });
-    else create.mutate(body, { onSuccess: done });
+    const savedId = contractId ?? createdId;
+    // a fast double click must not save (or create) the contract twice
+    void once(async () => {
+      try {
+        if (savedId) await update.mutateAsync({ id: savedId, body });
+        else setCreatedId((await create.mutateAsync(body)).id);
+      } catch {
+        return; // shown via create.error / update.error
+      }
+      await done();
+    });
   };
 
   const busy = create.isPending || update.isPending;
@@ -1087,9 +1101,13 @@ export function ContractForm() {
   }, [editId, copyId, source.data, search, profile, ready]);
 
   const navigate = useNavigate();
+  // Esc closes the form only while nothing was entered: after a click on a toggle the focus is on a
+  // button, and Esc would throw away everything typed so far (the close button stays for that)
+  const touched = useRef(false);
   useEffect(() => {
     document.documentElement.classList.add("has-modal");
     const onKey = (e: KeyboardEvent) => {
+      if (touched.current) return;
       if (e.key === "Escape" && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement)) navigate("/contracts");
     };
     document.addEventListener("keydown", onKey);
@@ -1115,7 +1133,13 @@ export function ContractForm() {
           </button>
         )}
       </header>
-      <div className="fullsheet-body">
+      <div
+        className="fullsheet-body"
+        onInput={() => (touched.current = true)}
+        onClickCapture={(e) => {
+          if ((e.target as HTMLElement).closest("button, input, select, label")) touched.current = true;
+        }}
+      >
         {copyId && source.data && (
           <p className="muted small">{t("contracts.form.copy_source", { name: source.data.name })}</p>
         )}

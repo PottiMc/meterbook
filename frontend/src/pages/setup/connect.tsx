@@ -15,6 +15,7 @@ import { fmtInput, fmtNumber, fromLocalInput, nowLocalInput, parseDecimal, today
 import { isHeatPump, summaries } from "../../lib/household";
 import { defaultDirection, defaultEnergyFactor, defaultUnitFor, kindInfo, meterLook } from "../../lib/kinds";
 import { useCurrentProperty } from "../../lib/property";
+import { useSubmitOnce } from "../../lib/useSubmitOnce";
 import { objectTypeLabel } from "../../lib/propertyForm";
 import { t, type TKey } from "../../i18n";
 import { ConnectionCard } from "../HomeAssistant";
@@ -97,6 +98,7 @@ function MetersForm({ propertyId, next, back, meters, setup }: StepProps & { met
   const [picked, setPicked] = useState<Set<string>>(() => new Set([...suggested(setup)].filter((k) => existing(k).length === 0)));
   const [values, setValues] = useState<Record<string, string>>({});
   const [err, setErr] = useState<string | null>(null);
+  const once = useSubmitOnce();
   const heat = setup ? setup.setup.heating[runningIndex(setup.setup.heating, todayISO())] : undefined;
 
   const toggle = (kind: string, on: boolean) =>
@@ -134,7 +136,8 @@ function MetersForm({ propertyId, next, back, meters, setup }: StepProps & { met
     if (bad) return setErr(t("setup.meters.err_number", { meter: kindInfo(bad).label, example: fmtInput(12345.6) }));
     setErr(null);
     if (kinds.length === 0) return next();
-    create.mutate(kinds, { onSuccess: next });
+    // a fast double click must not create the meters twice
+    once(() => create.mutateAsync(kinds, { onSuccess: next })).catch(() => {});
   };
 
   return (
@@ -163,7 +166,7 @@ function MetersForm({ propertyId, next, back, meters, setup }: StepProps & { met
                     <span>{t("setup.meters.value_label")}</span>
                     <div className="input-unit">
                       <input inputMode="decimal" value={values[kind] ?? ""} onChange={(e) => setValues((v) => ({ ...v, [kind]: e.target.value }))} placeholder={t("common.example", { example: fmtInput(12345.6) })} />
-                      {info.defaultUnit && <span className="unit" aria-hidden="true">{info.defaultUnit}</span>}
+                      {defaultUnitFor(kind, profile) && <span className="unit" aria-hidden="true">{defaultUnitFor(kind, profile)}</span>}
                     </div>
                   </label>
                   {kind === "heat_pump" && heat?.metering === "submeter" && <p className="hint">{t("setup.meters.submeter_note")}</p>}

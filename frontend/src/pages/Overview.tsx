@@ -89,8 +89,11 @@ function totals(meters: MeterOut[], ov: Map<number, OverviewMeterOut>): Totals {
   return sum;
 }
 
-/** Names the meters left out of the sums for lack of a tariff, with the way to add one. */
-function NoTariffNote({ meters }: { meters: MeterOut[] }) {
+/**
+ * Names the meters left out of the sums for lack of a tariff, with the way to add one. `alone`:
+ * no meter has a tariff yet, so there are no sums (and no hero card) – say what a tariff brings.
+ */
+function NoTariffNote({ meters, alone = false }: { meters: MeterOut[]; alone?: boolean }) {
   if (meters.length === 0) return null;
   const kinds = new Set(meters.map((m) => m.kind));
   const to = kinds.size === 1 ? `/contracts/new?kind=${encodeURIComponent(meters[0]!.kind)}` : "/contracts";
@@ -98,7 +101,9 @@ function NoTariffNote({ meters }: { meters: MeterOut[] }) {
     <p className="hero-note">
       <Icon name="info" size={14} />
       <span>
-        {t("overview.hero.no_tariff", { names: new Intl.ListFormat(currentLocale(), { type: "conjunction" }).format(meters.map((m) => m.name)) })}{" "}
+        {alone
+          ? t("overview.no_tariff_yet")
+          : t("overview.hero.no_tariff", { names: new Intl.ListFormat(currentLocale(), { type: "conjunction" }).format(meters.map((m) => m.name)) })}{" "}
         <Link to={to}>{t("overview.hero.add_tariff")}</Link>
       </span>
     </p>
@@ -674,9 +679,11 @@ function MeterCard({
         <span className="mcard-sub">
           {v ? (
             <VerdictLine v={v} trend={trend} />
-          ) : (
-            <span className="muted small">{pending ? "…" : meter.formula ? `= ${describeFormula(meter.formula, nameOf)}` : t("overview.no_reading_yet")}</span>
-          )}
+          ) : pending || meter.formula ? (
+            <span className="muted small">{pending ? "…" : `= ${describeFormula(meter.formula!, nameOf)}`}</span>
+          ) : null}
+          {/* without a reading the right column says so already; with readings but without overview
+              figures (e.g. the request failed) "no reading yet" would be wrong here */}
         </span>
       </Link>
       {subs.map((s) => (
@@ -786,6 +793,12 @@ export function Overview() {
       {isLoading && <OverviewSkeleton />}
       <ErrorBox error={error ?? overviewError} />
       {overview && today && sums.hasCosts && <Hero sums={sums} year={year} today={today} currency={current.currency} />}
+      {/* no tariff at all (e.g. right after the setup): without the hero the note above would never show */}
+      {overview && today && !sums.hasCosts && sums.untariffed.length > 0 && (
+        <div className="card pad">
+          <NoTariffNote meters={sums.untariffed} alone />
+        </div>
+      )}
       {/* keep the hero's place while the year's numbers load, so the cards below don't jump */}
       {overviewLoading && active.some((m) => m.parent_id === null && !m.formula && m.costs_enabled && !isFeedIn(m.kind) && m.reading_count > 0) && (
         <Skeleton label={t("common.loading")}>

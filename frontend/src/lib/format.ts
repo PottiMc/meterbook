@@ -19,7 +19,7 @@ function nf(min: number, max: number, grouping = true): Intl.NumberFormat {
 }
 
 export function fmtNumber(value: number | null | undefined, maxDigits = 2, minDigits = 0): string {
-  if (value === null || value === undefined || Number.isNaN(value)) return "–";
+  if (value === null || value === undefined || !Number.isFinite(value)) return "–";
   return nf(Math.min(minDigits, maxDigits), maxDigits).format(value);
 }
 
@@ -36,7 +36,7 @@ export function decimalSeparator(): string {
 
 /** Consumption values: fewer decimals the bigger the number. */
 export function fmtAmount(value: number | null | undefined): string {
-  if (value === null || value === undefined) return "–";
+  if (value === null || value === undefined || !Number.isFinite(value)) return "–";
   const abs = Math.abs(value);
   const digits = abs >= 1000 ? 0 : abs >= 100 ? 1 : abs >= 1 ? 2 : 3;
   return fmtNumber(value, digits);
@@ -136,7 +136,7 @@ const pctCache = new Map<string, Intl.NumberFormat>();
 
 /** 12.5 -> "12,5 %" (de) / "12.5%" (en). */
 export function fmtPercent(value: number | null | undefined, digits = 1): string {
-  if (value === null || value === undefined) return "–";
+  if (value === null || value === undefined || !Number.isFinite(value)) return "–";
   const loc = currentLocale();
   const key = `${loc}-${digits}`;
   let f = pctCache.get(key);

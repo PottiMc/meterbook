@@ -439,6 +439,7 @@
   "analysis.tip.detail.compare": "Mer eller mindre än samma period ett år tidigare, eller perioden innan? Mycket små skillnader visas med ”≈”.",
   "analysis.tip.detail.weather": "Hur varmt det var ute i snitt. ”Normalt” är genomsnittet för samma dagar under många år. ”Väderjusterad” visar förändringen som om vädret hade varit normalt under båda perioderna. Så ser du om du verkligen har sparat eller om det bara var varmare.",
   "expected_annual.label": "Årsförbrukning enligt leverantören",
+  "expected_annual.label_feed_in": "Årlig inmatning enligt nätägaren",
   "expected_annual.placeholder": "t.ex. 3500",
   "expected_annual.unit": "{unit} / år",
   "expected_annual.hint": "Den står i din betalningsplan eller på senaste fakturan. Med den uppskattar Meterbook tiden utan avläsningar.",

@@ -66,6 +66,7 @@
   "hero.recorded_so_far": "davon erfasst",
   "hero.no_tariff": "Ohne Tarif, nicht mitgerechnet: {names}.",
   "hero.add_tariff": "Tarif anlegen",
+  "no_tariff_yet": "Noch ohne Tarif: Mit Grund- und Arbeitspreis rechnet Meterbook auch die Kosten aus.",
   "summary.costs_new": "Deine Zähler laufen hier seit dem {from} – geschätzt kostet dich die Energie ≈ <b>{amount}</b> im Jahr.",
 
   "tip.hero": "So viel kosten dich alle Zähler mit Tarif im Jahr {year} voraussichtlich: was gemessen ist, plus eine Schätzung für die Tage ohne Zählerstände. Der Balken zeigt, wie viel davon schon gemessen ist.",

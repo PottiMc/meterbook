@@ -66,6 +66,7 @@
   "hero.recorded_so_far": "waarvan geregistreerd",
   "hero.no_tariff": "Zonder tarief, niet meegeteld: {names}.",
   "hero.add_tariff": "Tarief toevoegen",
+  "no_tariff_yet": "Nog geen tarief: met vastrecht en eenheidsprijs berekent Meterbook ook de kosten.",
   "summary.costs_new": "Je meters worden hier sinds {from} bijgehouden – naar schatting kost energie je ≈ <b>{amount}</b> per jaar.",
 
   "tip.hero": "Zoveel kosten alle meters met tarief je waarschijnlijk in {year}: wat is gemeten, plus een schatting voor de dagen zonder meterstanden. De balk laat zien hoeveel al is gemeten.",

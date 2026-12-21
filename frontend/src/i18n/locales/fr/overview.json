@@ -66,6 +66,7 @@
   "hero.recorded_so_far": "dont enregistrés",
   "hero.no_tariff": "Sans tarif, non comptés : {names}.",
   "hero.add_tariff": "Ajouter un tarif",
+  "no_tariff_yet": "Pas encore de tarif : avec l’abonnement et le prix unitaire, Meterbook calcule aussi les coûts.",
   "summary.costs_new": "Tes compteurs sont suivis ici depuis le {from} – l’énergie te coûtera environ ≈ <b>{amount}</b> par an.",
 
   "tip.hero": "Ce que tous les compteurs avec tarif te coûteront probablement en {year} : ce qui est mesuré, plus une estimation pour les jours sans relevés. La barre montre la part déjà mesurée.",
