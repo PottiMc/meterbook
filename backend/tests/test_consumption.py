@@ -81,3 +81,16 @@ def test_falling_refill_at_one_time_does_not_depend_on_the_input_order():
     )
     assert sum(s.values.values()) == pytest.approx(600 + 300)
     assert [a.kind for a in s.anomalies] == ["refill"]
+
+
+def test_negative_readings_are_no_meter_reset():
+    # a net meter that may run backwards and is below zero: -10 → -15 is 5 less, not a reset to -15
+    s = daily_consumption([r("2024-01-01T00:00", -10), r("2024-01-02T00:00", -15), r("2024-01-03T00:00", -12)],
+                          allow_negative=True)
+    assert s.values[date(2024, 1, 1)] == pytest.approx(-5)
+    assert s.values[date(2024, 1, 2)] == pytest.approx(3)
+    assert not s.anomalies
+    # without negative consumption a drop below zero is a decrease, never negative consumption
+    s = daily_consumption([r("2024-01-01T00:00", 5), r("2024-01-02T00:00", -1)])
+    assert all(v >= 0 for v in s.values.values())
+    assert s.anomalies[0].kind == "decrease"

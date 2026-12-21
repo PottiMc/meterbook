@@ -105,7 +105,7 @@ def _rising_steps(readings: list[Reading], anomalies: list[Anomaly], allow_negat
         if value >= high:
             yield prev_at, at, value - high
             high = value
-        elif value < RESET_THRESHOLD * high:
+        elif 0 <= value < RESET_THRESHOLD * high:  # a reset restarts at zero, never below
             anomalies.append(Anomaly(at, "reset", high, value))
             yield prev_at, at, value
             high = value
