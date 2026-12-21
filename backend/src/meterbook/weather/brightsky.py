@@ -12,7 +12,7 @@ from datetime import date, datetime, timedelta
 import httpx
 
 from ..messages import Msg
-from .common import DayWeather, WeatherError, round_location
+from .common import DayWeather, WeatherError, json_of, round_location
 
 __all__ = ["DayWeather", "WeatherError", "fetch", "round_location"]
 
@@ -47,7 +47,7 @@ def fetch(lat: float, lon: float, start: date, end: date, tz: str = "Europe/Berl
             if response.status_code >= 400:
                 raise WeatherError(Msg("weather.http_error", f"Weather service reports error {response.status_code}",
                                        status=response.status_code))
-            data = response.json()
+            data = json_of(response)
             for s in data.get("sources", []):
                 sources[s["id"]] = s.get("observation_type", "historical")
             for row in data.get("weather", []):

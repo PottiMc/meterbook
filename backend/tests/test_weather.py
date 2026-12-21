@@ -209,6 +209,17 @@ def test_open_meteo_error_message():
         openmeteo.DEFAULT_TRANSPORT = None
 
 
+@pytest.mark.parametrize("module", [openmeteo, brightsky])
+def test_a_web_page_instead_of_the_weather_service_is_a_weather_error(module):
+    """A captive portal or a maintenance page answers 200 with HTML."""
+    module.DEFAULT_TRANSPORT = httpx.MockTransport(lambda r: httpx.Response(200, text="<html>Wartung</html>"))
+    try:
+        with pytest.raises(module.WeatherError):
+            module.fetch(51.3, 9.5, date.today() - timedelta(days=3), date.today())
+    finally:
+        module.DEFAULT_TRANSPORT = None
+
+
 @pytest.mark.parametrize("lat,lon,expected", [
     (52.52, 13.40, True), (48.14, 11.58, True), (53.55, 9.99, True), (49.44, 7.77, True), (47.67, 9.17, True),
     (54.90, 8.31, True), (51.15, 14.99, True), (50.78, 6.08, True), (47.41, 10.28, True),
