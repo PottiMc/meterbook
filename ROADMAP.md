@@ -13,7 +13,8 @@ open items can still change. Ideas and requests are welcome as issues.
   (balance, recommended advance), heatmap, submeter tariffs, virtual meters, two-rate meters,
   garden water meters, price changes within a contract, several bonus types, exception periods.
 - **Stage 3 – Home Assistant:** daily pull with plausibility check, review list and catch-up,
-  sensors pushed back to Home Assistant, add-on with ingress and standalone Docker image, one Home
+  sensors pushed back to Home Assistant, Home Assistant app (then called add-on) with ingress and
+  standalone Docker image, one Home
   Assistant instance per property, CSV import with template, new user interface.
 - **Stage 4 – weather and household model:** DWD weather via Bright Sky with forecast, optional own
   outdoor sensor, heating degree day model, weather-adjusted comparison, consumer-based household
@@ -21,7 +22,7 @@ open items can still change. Ideas and requests are welcome as issues.
   from Home Assistant statistics, setup assistant, interface in several languages.
 - **Stage 5 – polish (first part):** reading reminders for manual meters (interval and fixed
   reading days per meter, calendar file, notification via Home Assistant), full backup as JSON
-  (export and restore), long-term statistics for the Home Assistant energy dashboard, add-on
+  (export and restore), long-term statistics for the Home Assistant energy dashboard, app
   repository with prebuilt images (amd64, aarch64), automatic backups with integrity check, web app
   (PWA), OpenAPI description.
 - **Country profiles:** country of a property with defaults for tax rates, units, number and date
@@ -29,6 +30,10 @@ open items can still change. Ideas and requests are welcome as issues.
   power charge, standing charge per day, price units (MWh, therm, MJ, per m³, gallons, ccf), waste
   water share or fixed amount, recurring credit, net metering; reminders in all languages; Dutch
   interface.
+- **Advances and new users (0.8):** estimate of the time before the first reading, advances
+  counted pro rata for weeks and months, recommended advance over the exact days, feed-in payouts
+  settled like advances, plain-language explanations (i) next to the figures, beta channel as a
+  separate app.
 
 ## Planned
 

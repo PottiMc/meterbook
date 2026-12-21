@@ -14,7 +14,8 @@ der offenen Punkte kann sich noch ändern. Ideen und Wünsche gern als Issue.
   Gartenwasserzähler, Preisänderungen innerhalb eines Vertrags, mehrere Bonusarten,
   Ausnahmezeiträume.
 - **Etappe 3 – Home Assistant:** täglicher Abruf mit Plausibilitätsprüfung, Prüfliste und Nachholen,
-  Sensoren zurück an Home Assistant, Add-on mit Ingress und eigenständiges Docker-Image, eine
+  Sensoren zurück an Home Assistant, Home-Assistant-App (damals Add-on) mit Ingress und
+  eigenständiges Docker-Image, eine
   Home-Assistant-Instanz je Objekt, CSV-Import mit Vorlage, neue Oberfläche.
 - **Etappe 4 – Wetter und Haushaltsmodell:** DWD-Wetter über Bright Sky mit Vorhersage, optional
   eigener Außenfühler, Heizgradtag-Modell, wetterbereinigter Vergleich, an den Ablesungen
@@ -23,13 +24,17 @@ der offenen Punkte kann sich noch ändern. Ideen und Wünsche gern als Issue.
 - **Etappe 5 – Feinschliff (erster Teil):** Ableseerinnerungen für manuelle Zähler (Intervall und
   feste Stichtage je Zähler, Kalenderdatei, Benachrichtigung über Home Assistant), komplette
   Sicherung als JSON (Export und Wiederherstellung), Langzeitstatistik für das Energie-Dashboard von
-  Home Assistant, Add-on-Repository mit fertigen Images (amd64, aarch64), automatische
+  Home Assistant, App-Repository mit fertigen Images (amd64, aarch64), automatische
   Datensicherung mit Integritätsprüfung, Web-App (PWA), OpenAPI-Beschreibung.
 - **Länderprofile:** Land des Objekts mit Vorgaben für Steuersätze, Einheiten, Zahlen- und
   Datumsformat sowie °C/°F; Vertragsfelder je Land; bis zu sechs Zeittarife, Staffelpreise,
   Leistungspreis, Grundpreis pro Tag, Preiseinheiten (MWh, Therm, MJ, je m³, Gallonen, ccf),
   Abwasseranteil oder fester Abwasserbetrag, wiederkehrende Gutschrift, Saldierung; Erinnerungen in
   allen Sprachen; niederländische Oberfläche.
+- **Abschläge und Einstieg (0.8):** Schätzung der Zeit vor dem ersten Zählerstand, Abschläge in
+  Woche und Monat anteilig, empfohlener Abschlag auf die genauen Tage, Einspeise-Abschläge wie
+  Abschläge abgerechnet, Erklärungen in einfacher Sprache (i) neben den Zahlen, Beta-Kanal als
+  eigene App.
 
 ## Geplant
 
