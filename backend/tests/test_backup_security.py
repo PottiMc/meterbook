@@ -83,6 +83,16 @@ def test_retention_keeps_the_newest(env):
     assert daily[0].created == start + timedelta(days=backup.KEEP["daily"] + 2)
 
 
+def test_retention_within_one_second_keeps_the_newest(env):
+    """Copies of the same second are numbered .2, .3, … .10: .10 is newer than .9, not older than .2."""
+    client = _app(env)
+    engine = client.app.state.db.engine
+    now = datetime(2026, 1, 1, 12)
+    created = [backup.create(engine, "manual", now=now) for _ in range(backup.KEEP["manual"] + 2)]
+    manual = [b.name for b in backup.list_backups(client.app.state.db.file) if b.kind == "manual"]
+    assert manual == [b.name for b in reversed(created)][: backup.KEEP["manual"]]
+
+
 def test_restore_replaces_data_and_keeps_the_previous_state(env):
     client = _app(env)
     _property(client, "Before")
