@@ -285,6 +285,9 @@ Nichts. Meterbook ist freie Software (AGPL-3.0).
   Steuer), Preisbremse mit Tagesanteil des Entlastungskontingents, Grundpreis und Zählerkosten
   anteilig, Neukundenbonus verteilt auf die ersten 365 Vertragstage. Der neueste Vertrag läuft nach
   seinem Ende weiter, bis ein Nachfolger eingetragen ist.
+- Vertragslaufzeiten: Ein Vertrag mit Enddatum ist ein Zeitraum (der neueste verlängert sich um dieselbe
+  Laufzeit); ein Vertrag mit Beginn, aber ohne Ende wird ab seinem Beginn in Vertragsjahre geteilt
+  (das letzte läuft bis zum Ende des laufenden Vertragsjahres oder bis ein Nachfolger beginnt).
 - Verträge können Preise ab einem Datum ändern und haben Preise für bis zu sechs Zählwerke, dazu
   feste, prozentuale und einmalige Boni, einen Grundpreis fürs Abwasser und Monate ohne Abschlag.
 - Preiseinheiten: Die Zählereinheit wird in die Einheit des Preises umgerechnet (über den

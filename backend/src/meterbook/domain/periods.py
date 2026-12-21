@@ -62,6 +62,21 @@ def _renewals(c_start: date, c_end: date, until: date) -> list[tuple[date, date]
     return result
 
 
+def _contract_years(c_start: date, last: date, cut: bool) -> list[tuple[date, date]]:
+    """Contract years ``c_start`` .. ``c_start`` + 1 year − 1 day … that begin on or before ``last``.
+
+    ``cut``: the last year ends on ``last`` (a successor starts after it), else it runs to its full end.
+    Years count by calendar months like renewals, so a start on 29.02. gives 28.02. – 27.02.
+    """
+    result: list[tuple[date, date]] = []
+    k = 0
+    while (y_start := add_months(c_start, 12 * k)) <= last:
+        y_end = add_months(c_start, 12 * (k + 1)) - timedelta(days=1)
+        result.append((y_start, min(y_end, last) if cut else y_end))
+        k += 1
+    return result
+
+
 def buckets(
     period: Period,
     start: date,
@@ -87,11 +102,17 @@ def buckets(
             c_start = c.start or start
             c_end = c.end or end
             # a successor starting on the end day takes over that day
-            if i + 1 < len(ordered) and ordered[i + 1].start and ordered[i + 1].start <= c_end:
+            cut = i + 1 < len(ordered) and ordered[i + 1].start is not None and ordered[i + 1].start <= c_end
+            if cut:
                 c_end = ordered[i + 1].start - timedelta(days=1)
-            if not (c_end < start or c_start > end or c_end < c_start):
-                result.append((c_start, c_end, Msg("period.contract", f"{c.name} ({c_start:%Y-%m-%d} – {c_end:%Y-%m-%d})",
-                                                   name=c.name, start=c_start, end=c_end)))
+            # a contract with a start but no end is billed in contract years from its start; the newest one
+            # runs to the end of its current contract year, an earlier one until its successor starts
+            terms = _contract_years(c_start, c_end, cut) if c.start is not None and c.end is None else [(c_start, c_end)]
+            for t_start, t_end in terms:
+                if not (t_end < start or t_start > end or t_end < t_start):
+                    result.append((t_start, t_end, Msg("period.contract",
+                                                       f"{c.name} ({t_start:%Y-%m-%d} – {t_end:%Y-%m-%d})",
+                                                       name=c.name, start=t_start, end=t_end)))
             if i + 1 == len(ordered) and c.end is not None:
                 # newest contract renews for the same term until a successor is entered; without a
                 # start the term is unknown (the range start is no term): it renews by years

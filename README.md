@@ -271,6 +271,9 @@ Nothing. Meterbook is free and open source (AGPL-3.0).
   with a daily share of the relief contingent, base price and meter costs pro rata, first-year bonus
   spread over the first 365 contract days. The newest contract keeps running after its end date
   until a successor is entered.
+- Contract periods: a contract with an end date is one period (the newest renews for the same term); a
+  contract with a start but no end is split into contract years from its start (the last one runs
+  to the end of the current contract year or until a successor starts).
 - Contracts can change prices from a date on, have prices for up to six time-of-use registers,
   fixed, percentage and one-off bonuses, a waste water base price and months without advance
   payment.

@@ -53,3 +53,65 @@ def test_contract_with_only_an_end_renews_by_years():
             (date(2026, 1, 1), date(2026, 12, 31)),
             (date(2027, 1, 1), date(2027, 12, 31)),
         ]
+
+
+def test_open_ended_contract_is_split_into_contract_years():
+    # from 01.03.2019 without an end: one period per contract year, the current one runs to its end
+    c = Contract(MeterKind.ELECTRICITY, "A", start=date(2019, 3, 1))
+    b = buckets(Period.CONTRACT, date(2019, 3, 1), date(2026, 12, 31), [c])
+    assert [(x[0], x[1]) for x in b] == [
+        (date(2019 + k, 3, 1), date(2020 + k, 2, 28 if (2020 + k) % 4 else 29)) for k in range(8)
+    ]
+    assert b[0][2].code == "period.contract"
+
+
+def test_open_ended_contract_is_cut_by_its_successor():
+    a = Contract(MeterKind.ELECTRICITY, "A", start=date(2020, 7, 1))
+    b = Contract(MeterKind.ELECTRICITY, "B", start=date(2022, 10, 1), end=date(2023, 9, 30))
+    result = buckets(Period.CONTRACT, date(2020, 7, 1), date(2023, 6, 30), [a, b])
+    assert [(x[0], x[1]) for x in result] == [
+        (date(2020, 7, 1), date(2021, 6, 30)),
+        (date(2021, 7, 1), date(2022, 6, 30)),
+        (date(2022, 7, 1), date(2022, 9, 30)),
+        (date(2022, 10, 1), date(2023, 9, 30)),
+    ]
+
+
+def test_open_ended_contract_years_only_inside_the_range():
+    c = Contract(MeterKind.ELECTRICITY, "A", start=date(2018, 1, 15))
+    # the range of one day (e.g. the first reading) gives the contract year around it
+    assert [(x[0], x[1]) for x in buckets(Period.CONTRACT, date(2024, 5, 3), date(2024, 5, 3), [c])] == [
+        (date(2024, 1, 15), date(2025, 1, 14))
+    ]
+
+
+def test_open_ended_contract_from_29_february_keeps_its_years():
+    c = Contract(MeterKind.ELECTRICITY, "A", start=date(2024, 2, 29))
+    b = buckets(Period.CONTRACT, date(2024, 2, 29), date(2026, 3, 1), [c])
+    assert [(x[0], x[1]) for x in b] == [
+        (date(2024, 2, 29), date(2025, 2, 27)),
+        (date(2025, 2, 28), date(2026, 2, 27)),
+        (date(2026, 2, 28), date(2027, 2, 27)),
+    ]
+
+
+def test_meter_with_open_ended_contract_shows_contract_years():
+    from datetime import datetime, timedelta
+
+    from meterbook.domain.model import Meter, Reading
+    from meterbook.domain.service import MeterStatistics
+
+    start = datetime(2021, 4, 1)
+    readings = [Reading(start + timedelta(days=d), d * 10.0) for d in range(0, 2000, 30)]
+    m = Meter("m", MeterKind.ELECTRICITY, "Strom", "kWh", readings=readings)
+    c = Contract(MeterKind.ELECTRICITY, "A", start=date(2021, 4, 1), unit_price_ct=30, tax_rate=0,
+                 advance_amount=90, advance_day=1)
+    stats = MeterStatistics([m], [c], "m", today=date(2026, 9, 20))
+    result = stats.buckets(Period.CONTRACT)
+    assert [(b.start, b.end) for b in result] == [
+        (date(2021 + k, 4, 1), date(2022 + k, 3, 31)) for k in range(6)
+    ]
+    # every contract year counts its twelve advances, the current one is projected to its end
+    assert all(b.advances_total == 12 * 90 for b in result)
+    current = result[-1]
+    assert current.start <= date(2026, 9, 20) <= current.end and current.forecast_consumption > 0
