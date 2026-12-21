@@ -5,6 +5,7 @@ import { Icon } from "../../components/Icon";
 import { Badge, ConfirmButton, ErrorBox, Loading, SectionHeader } from "../../components/ui";
 import { daysInclusive, fmtDate, todayISO } from "../../lib/format";
 import { t, tx } from "../../i18n";
+import { useSubmitOnce } from "../../lib/useSubmitOnce";
 
 /** Display name of an exception kind (the raw value if unknown). */
 export const exceptionKindLabel = (kind: string): string => tx(`property.exceptions.kind.${kind}`, undefined, kind);
@@ -166,6 +167,8 @@ export function ExceptionsSection({ propertyId }: { propertyId: number }) {
   const { data, isLoading, error } = useExceptions(propertyId);
   const { data: meters } = useMeters(propertyId);
   const { create } = useExceptionMutations(propertyId);
+  // a fast double click must not create the period twice
+  const once = useSubmitOnce();
   const [formKey, setFormKey] = useState(0);
   const [adding, setAdding] = useState(false);
   return (
@@ -194,12 +197,14 @@ export function ExceptionsSection({ propertyId }: { propertyId: number }) {
             submitLabel={t("property.exceptions.create")}
             onCancel={() => setAdding(false)}
             onSubmit={(body) =>
-              create.mutate(body, {
-                onSuccess: () => {
-                  setFormKey((k) => k + 1);
-                  setAdding(false);
-                },
-              })
+              once(() =>
+                create.mutateAsync(body, {
+                  onSuccess: () => {
+                    setFormKey((k) => k + 1);
+                    setAdding(false);
+                  },
+                }),
+              ).catch(() => {})
             }
           />
           <ErrorBox error={create.error} />

@@ -9,6 +9,7 @@ import { describeFormula, isRatioFormula } from "../lib/formula";
 import { kindInfo, meterLook } from "../lib/kinds";
 import { fromForm, OBJECT_TYPES, objectTypeLabel, toForm, type PropertyForm } from "../lib/propertyForm";
 import { useCurrentProperty } from "../lib/property";
+import { useSubmitOnce } from "../lib/useSubmitOnce";
 import { MeterCreateForm } from "./meter/MeterCreateForm";
 import { t } from "../i18n";
 
@@ -18,6 +19,7 @@ function PropertyFormCard({ property, onSaved }: { property?: PropertyOut; onSav
   const [err, setErr] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const mutation = property ? update : create;
+  const once = useSubmitOnce();
   const set = (k: keyof PropertyForm, v: string) => {
     setSaved(false);
     setF((prev) => ({ ...prev, [k]: v }));
@@ -33,7 +35,8 @@ function PropertyFormCard({ property, onSaved }: { property?: PropertyOut; onSav
       onSaved(p);
     };
     if (property) update.mutate({ id: property.id, body }, { onSuccess: done });
-    else create.mutate(body, { onSuccess: done });
+    // a fast double click must not create the property twice
+    else once(() => create.mutateAsync(body, { onSuccess: done })).catch(() => {});
   };
 
   return (
