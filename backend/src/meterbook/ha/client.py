@@ -2,7 +2,7 @@
 
 Works in two setups:
 
-* as Home Assistant add-on: ``SUPERVISOR_TOKEN`` is set by the Supervisor and
+* as Home Assistant app: ``SUPERVISOR_TOKEN`` is set by the Supervisor and
   the API is reachable at ``http://supervisor/core/api``;
 * standalone: URL and long-lived access token from the settings.
 """

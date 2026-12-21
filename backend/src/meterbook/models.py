@@ -39,7 +39,7 @@ class Property(Base):
     temperature_source: Mapped[str] = mapped_column(String(20), default="service")  # service (legacy: dwd) | ha
     weather_provider: Mapped[str] = mapped_column(String(20), default="auto", server_default="auto")  # auto | dwd | open-meteo
     temperature_entity: Mapped[str | None] = mapped_column(String(200))
-    # Home Assistant of this property: default (add-on / connection from the settings) | own | none
+    # Home Assistant of this property: default (app / connection from the settings) | own | none
     ha_mode: Mapped[str | None] = mapped_column(String(10))
     ha_url: Mapped[str | None] = mapped_column(String(300))  # own instance only
     ha_token: Mapped[str | None] = mapped_column(Text)  # own instance only, never sent to the browser

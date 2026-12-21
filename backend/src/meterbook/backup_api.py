@@ -53,7 +53,7 @@ class IntegrityNotice(BaseModel):
 
 class SystemStatusOut(BaseModel):
     version: str
-    addon: bool = Field(description="running as Home Assistant add-on")
+    addon: bool = Field(description="running as Home Assistant app")
     database_ok: bool
     integrity_notice: IntegrityNotice | None
     last_backup: BackupOut | None

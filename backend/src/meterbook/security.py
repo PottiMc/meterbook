@@ -1,8 +1,8 @@
 """Access rules for the HTTP server.
 
-As a Home Assistant add-on Meterbook is reached only through ingress: Home Assistant checks the
+As a Home Assistant app Meterbook is reached only through ingress: Home Assistant checks the
 login and the Supervisor's proxy (172.30.32.2) forwards the request. Other containers in the
-add-on network could still reach port 8099 directly, past that login, so the add-on answers only
+app network could still reach port 8099 directly, past that login, so the app answers only
 the ingress proxy and itself (`allowed_clients`). ``METERBOOK_ALLOWED_CLIENTS`` overrides the
 list: addresses or networks separated by commas, ``*`` for everybody.
 

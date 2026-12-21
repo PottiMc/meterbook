@@ -27,7 +27,7 @@ DEFAULTS = {
     "reminder_target": "",  # notify service, e.g. notify.mobile_app_phone; empty: Home Assistant notification
     "reminder_time": "18:00",
     "reminder_repeat_days": "3",  # 0 = remind once until the meters have been read
-    "reminder_link": "",  # opened when the notification is tapped; empty: the add-on panel (if known)
+    "reminder_link": "",  # opened when the notification is tapped; empty: the app panel (if known)
     "reminder_state": "{}",  # internal: what was sent last, per property
 }
 
@@ -56,7 +56,7 @@ class Connection:
 
 
 def default_connection(session: Session) -> Connection | None:
-    """The installation-wide connection: the add-on's Supervisor access, else address and token from the settings."""
+    """The installation-wide connection: the app's Supervisor access, else address and token from the settings."""
     token = supervisor_token()
     if token:
         return Connection(SUPERVISOR_URL, token, "addon")

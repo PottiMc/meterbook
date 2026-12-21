@@ -6,7 +6,7 @@ from the backup list. Values a newer version does not know are left out, columns
 did not have get their defaults.
 
 Secrets are not part of the file: the access token of a Home Assistant entered by hand has to be
-entered again after a restore (the add-on needs none).
+entered again after a restore (the app needs none).
 """
 
 from __future__ import annotations

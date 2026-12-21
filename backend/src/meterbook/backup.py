@@ -3,7 +3,7 @@
 Every copy is made with SQLite's online backup API, so it is consistent even while the app
 writes; a plain file copy of a database in WAL mode is not (the ``-wal`` file holds the latest
 changes and is copied at another moment). Copies are stored in ``backups/`` next to the database,
-which for the add-on is its ``/data`` folder: Home Assistant backups include them.
+which for the app is its ``/data`` folder: Home Assistant backups include them.
 
 Kinds of copies and how many of each are kept:
 
@@ -19,7 +19,7 @@ upload      a database file uploaded in the app (e.g. from a former     5
             standalone installation), offered for restore
 ==========  ==========================================================  ====
 
-Command line (used by the add-on's ``backup_pre`` hook)::
+Command line (used by the app's ``backup_pre`` hook)::
 
     python -m meterbook.backup snapshot
 """
