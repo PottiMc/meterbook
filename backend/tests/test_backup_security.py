@@ -128,6 +128,19 @@ def test_upload_rejects_other_files(env):
     assert client.get("/api/backups").json()["backups"] == []
 
 
+@pytest.mark.parametrize("raw", [
+    # nested deeper than the JSON parser recurses
+    b'{"format": "meterbook-backup", "x": ' + b"[" * 100_000 + b"]" * 100_000 + b"}",
+    # the main tables are no tables: the result would be an empty database offered for restore
+    b'{"format": "meterbook-backup", "format_version": 1, "tables": {"property": 1, "meter": [], "reading": "x"}}',
+])
+def test_upload_rejects_broken_json_backups(env, raw):
+    client = _app(env)
+    r = client.post("/api/backups/upload", files={"file": ("b.json", raw, "application/json")})
+    assert r.status_code == 422 and r.json()["detail_code"] == "backup.upload_invalid"
+    assert client.get("/api/backups").json()["backups"] == []
+
+
 def test_deleting_a_property_backs_up_first(env):
     client = _app(env)
     prop = _property(client)
