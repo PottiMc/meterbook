@@ -12,7 +12,21 @@ COPY frontend/ ./
 RUN pnpm build
 
 FROM python:3.12-slim AS runtime
-# set by the image workflow; Home Assistant reads the io.hass labels of an add-on image
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    METERBOOK_DATA_DIR=/data \
+    METERBOOK_STATIC_DIR=/app/frontend/dist
+WORKDIR /app
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1
+# Dependencies exactly as locked in uv.lock (versions and hashes), in their own layer
+COPY backend/pyproject.toml backend/uv.lock backend/README.md* /app/backend/
+RUN pip install --no-cache-dir "uv==0.12.0"     && uv export --project /app/backend --frozen --no-dev --no-emit-project --quiet -o /tmp/requirements.txt     && pip install --no-cache-dir --require-hashes -r /tmp/requirements.txt     && pip uninstall -y uv     && rm /tmp/requirements.txt
+COPY backend/src /app/backend/src
+RUN pip install --no-cache-dir --no-deps /app/backend
+COPY --from=frontend /src/frontend/dist /app/frontend/dist
+# set by the image workflow; Home Assistant reads the io.hass labels of an app image. Declared after
+# the RUN steps: a build argument is part of every later RUN's cache key, so a new version would
+# rebuild all layers.
 ARG BUILD_VERSION=dev
 ARG BUILD_ARCH=amd64
 # io.hass.type is "app" since apps replaced add-ons ("addon" is the legacy value; the Supervisor
@@ -27,18 +41,6 @@ LABEL io.hass.version="${BUILD_VERSION}" \
       org.opencontainers.image.source="https://github.com/PottiMc/meterbook" \
       org.opencontainers.image.documentation="https://github.com/PottiMc/meterbook#readme" \
       org.opencontainers.image.licenses="AGPL-3.0-or-later"
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    METERBOOK_DATA_DIR=/data \
-    METERBOOK_STATIC_DIR=/app/frontend/dist
-WORKDIR /app
-ENV PIP_DISABLE_PIP_VERSION_CHECK=1
-# Dependencies exactly as locked in uv.lock (versions and hashes), in their own layer
-COPY backend/pyproject.toml backend/uv.lock backend/README.md* /app/backend/
-RUN pip install --no-cache-dir "uv==0.12.0"     && uv export --project /app/backend --frozen --no-dev --no-emit-project --quiet -o /tmp/requirements.txt     && pip install --no-cache-dir --require-hashes -r /tmp/requirements.txt     && pip uninstall -y uv     && rm /tmp/requirements.txt
-COPY backend/src /app/backend/src
-RUN pip install --no-cache-dir --no-deps /app/backend
-COPY --from=frontend /src/frontend/dist /app/frontend/dist
 EXPOSE 8099
 VOLUME ["/data"]
 # Home Assistant's Supervisor shows an app with a healthcheck as "starting" until the first check
