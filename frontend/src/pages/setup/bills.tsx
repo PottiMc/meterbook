@@ -11,6 +11,7 @@ import { Icon, KindBadge } from "../../components/Icon";
 import { ErrorBox, Loading } from "../../components/ui";
 import { fmtDate, fmtInput, fmtNumber, fromLocalInput, parseDecimal, todayISO } from "../../lib/format";
 import { kindInfo } from "../../lib/kinds";
+import { useSubmitOnce } from "../../lib/useSubmitOnce";
 import { t } from "../../i18n";
 import { StepActions, StepHead, type StepProps } from "./frame";
 import { ExpectedAnnualField, parseAnnual } from "../meter/ExpectedAnnualField";
@@ -21,6 +22,12 @@ interface Row {
 }
 
 const emptyRow = (): Row => ({ date: "", value: "" });
+
+/** The rows without the one of that date (at least one empty row stays). */
+const dropRow = (rows: Row[], date: string): Row[] => {
+  const left = rows.filter((r) => r.date !== date);
+  return left.length ? left : [emptyRow()];
+};
 
 /** Meters whose readings rise with use (bills give the reading at the start and end of a period). */
 const billable = (m: MeterOut) => !m.retired && !m.formula && m.direction === "rising";
@@ -42,6 +49,7 @@ function BillsForm({ meters, next, back }: { meters: MeterOut[]; next: () => voi
   const [rows, setRows] = useState<Record<number, Row[]>>(() => Object.fromEntries(meters.map((m) => [m.id, [emptyRow()]])));
   const [err, setErr] = useState<string | null>(null);
   const [review, setReview] = useState<number | null>(null);
+  const once = useSubmitOnce();
   // the supplier's yearly figure per meter (advance plan)
   const [annual, setAnnual] = useState<Record<number, string>>(() =>
     Object.fromEntries(meters.map((m) => [m.id, fmtInput(m.expected_annual)])));
@@ -103,6 +111,9 @@ function BillsForm({ meters, next, back }: { meters: MeterOut[]; next: () => voi
       let flagged = 0;
       for (const item of items) {
         const r = await api.createReading(item.meter.id, { at: fromLocalInput(`${item.date}T00:00`), value: item.value });
+        // saved: take it out of the form, so a retry after a later failure doesn't send it again
+        // (it would be refused as a duplicate date)
+        setRows((all) => ({ ...all, [item.meter.id]: dropRow(all[item.meter.id] ?? [], item.date) }));
         if (r.status === "review") flagged++;
       }
       return flagged;
@@ -119,13 +130,16 @@ function BillsForm({ meters, next, back }: { meters: MeterOut[]; next: () => voi
     if (typeof annuals === "string") return setErr(annuals);
     setErr(null);
     if (items.length === 0 && annuals.length === 0) return next();
-    save.mutate({ items, annuals }, {
-      onSuccess: (flagged) => {
-        setRows(Object.fromEntries(meters.map((m) => [m.id, [emptyRow()]])));
-        if (flagged > 0) setReview(flagged);
-        else next();
-      },
-    });
+    // a fast double click must not save the readings twice
+    once(() =>
+      save.mutateAsync({ items, annuals }, {
+        onSuccess: (flagged) => {
+          setRows(Object.fromEntries(meters.map((m) => [m.id, [emptyRow()]])));
+          if (flagged > 0) setReview(flagged);
+          else next();
+        },
+      }),
+    ).catch(() => {});
   };
 
   return (
