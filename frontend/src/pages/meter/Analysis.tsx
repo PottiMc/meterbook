@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router";
 import { useHeatmap, useMeterModel, useMeters, useSetup, useStatistics, useWeather } from "../../api/hooks";
 import { PERIODS, type BucketException, type BucketOut, type HeatmapOut, type MeterOut, type Period, type StatisticsOut, type WeatherPoint, type YearEstimateOut } from "../../api/types";
 import { ConsumerBreakdown } from "../../components/ConsumerBreakdown";

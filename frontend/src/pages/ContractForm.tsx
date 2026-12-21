@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { useContract, useContractMutations, useInvalidateMeterData, useMeters } from "../api/hooks";
 import { api } from "../api/client";
 import { EXTRA_REGISTERS, METER_KINDS, type ContractIn, type CountryProfile, type ExtraRegister, type MeterOut, type PriceChange } from "../api/types";

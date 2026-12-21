@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { useContracts } from "../api/hooks";
 import { EXTRA_REGISTERS, METER_KINDS, type ContractOut, type CountryProfile } from "../api/types";
 import { Icon, KindBadge } from "../components/Icon";

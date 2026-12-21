@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router";
 import { useMeters, useOnboarding, useOnboardingMutation, useOverview } from "../api/hooks";
 import type { HeatmapYear, MeterOut, OverviewMeterOut, YearEstimateOut } from "../api/types";
 import { Icon, KindBadge } from "../components/Icon";

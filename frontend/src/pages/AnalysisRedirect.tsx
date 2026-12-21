@@ -1,4 +1,4 @@
-import { Navigate } from "react-router-dom";
+import { Navigate } from "react-router";
 import { useMeters } from "../api/hooks";
 import { EmptyState, Loading } from "../components/ui";
 import { useCurrentProperty } from "../lib/property";

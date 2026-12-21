@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router";
 import { ApiError } from "../api/client";
 import { useSetup, useSetupImpact, useSetupMutations, useSetupPreview } from "../api/hooks";
 import type { PropertySetupOut, SetupV2 } from "../api/types";

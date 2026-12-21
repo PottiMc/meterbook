@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { useMeters, useReviewList, useReviewMutations } from "../api/hooks";
 import type { MeterOut, ReviewReading } from "../api/types";
 import { Icon, KindBadge } from "../components/Icon";
