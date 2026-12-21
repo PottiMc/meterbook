@@ -128,7 +128,7 @@
   "statistics.explain_title": "Wie das funktioniert",
   "statistics.explain_dashboard": "Jeder Zähler erscheint als Statistik <code>meterbook:meter_…_consumption</code>, mit Vertrag auch <code>…_costs</code>. Im Energie-Dashboard unter Netzbezug, Gas oder Wasser auswählen.",
   "statistics.explain_history": "Auch die Jahre vor Home Assistant kommen mit, ein Wert je Tag. Korrigierte Ablesungen werden beim nächsten Lauf übernommen.",
-  "statistics.explain_remove": "Ausschalten löscht nichts. Nicht mehr gebrauchte Statistiken entfernst du in Home Assistant unter Entwicklerwerkzeuge → Statistik.",
+  "statistics.explain_remove": "Ausschalten löscht nichts. Nicht mehr gebrauchte Statistiken entfernst du in Home Assistant unter Einstellungen → Werkzeuge → Statistik.",
   "statistics.running": "Wird übertragen …",
   "statistics.now": "Jetzt übertragen",
   "statistics.done": "<b>{n, integer}</b> {n, plural, one {Statistik} other {Statistiken}} mit {rows, integer} Tageswerten geschrieben"

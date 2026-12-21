@@ -128,7 +128,7 @@
   "statistics.explain_title": "Hoe het werkt",
   "statistics.explain_dashboard": "Elke meter verschijnt als statistiek <code>meterbook:meter_…_consumption</code>, met contract ook <code>…_costs</code>. Kies ze in het energiedashboard onder netverbruik, gas of water.",
   "statistics.explain_history": "Ook de jaren van vóór Home Assistant gaan mee, één waarde per dag. Gecorrigeerde meteropnames worden bij de volgende run overgenomen.",
-  "statistics.explain_remove": "Uitschakelen verwijdert niets. Statistieken die je niet meer nodig hebt, verwijder je in Home Assistant onder Ontwikkelhulpmiddelen → Statistieken.",
+  "statistics.explain_remove": "Uitschakelen verwijdert niets. Statistieken die je niet meer nodig hebt, verwijder je in Home Assistant onder Instellingen → Hulpmiddelen → Statistieken.",
   "statistics.running": "Bezig met overdragen …",
   "statistics.now": "Nu overdragen",
   "statistics.done": "<b>{n, integer}</b> {n, plural, one {statistiek} other {statistieken}} geschreven met {rows, integer} dagwaarden"

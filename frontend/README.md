@@ -53,7 +53,7 @@ In production the backend serves `frontend/dist` itself; no separate web server 
     settings; every step saves on "Next".
   - `Import` – two sources as tabs: EHW+ (JSON) and `CsvImport` (template download, preview per
     meter, commit; can create the first property).
-  - `HomeAssistant` – connection (add-on / URL + write-only token, per property), test, daily pull,
+  - `HomeAssistant` – connection (Home Assistant app / URL + write-only token, per property), test, daily pull,
     push of sensors with preview, sync log.
   - `Settings` – language, currency, setup assistant.
   - `Review` – review list: suspicious pulled values (status `review`) to confirm, correct or

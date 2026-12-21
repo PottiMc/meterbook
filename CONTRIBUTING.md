@@ -5,7 +5,7 @@ Thanks for your interest! Issues and pull requests are welcome.
 ## Issues
 
 - **Bugs:** describe what you did, what you expected and what happened. Mention how Meterbook runs
-  (Home Assistant add-on or Docker) and its version. Never attach real exports, databases, meter
+  (Home Assistant app or Docker) and its version. Never attach real exports, databases, meter
   numbers or access tokens; reduce the problem to made-up data.
 - **Ideas:** check the [roadmap](ROADMAP.md) first; a short use case helps more than a long
   feature list.
@@ -49,7 +49,7 @@ By contributing you agree that your contribution is licensed under the
 Issues und Pull Requests sind willkommen, gern auch auf Deutsch.
 
 - **Fehler melden:** Was wurde gemacht, was war erwartet, was ist passiert? Dazu Betriebsart
-  (Home-Assistant-Add-on oder Docker) und Version. Bitte keine echten Exporte, Datenbanken,
+  (Home-Assistant-App oder Docker) und Version. Bitte keine echten Exporte, Datenbanken,
   Zählernummern oder Tokens anhängen, sondern das Problem mit ausgedachten Daten nachstellen.
 - **Code, Kommentare, Commit-Nachrichten und Dokumentation** sind auf Englisch.
 - **Texte der Oberfläche** gehören in die Übersetzungsdateien unter

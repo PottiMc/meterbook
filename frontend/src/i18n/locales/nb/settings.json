@@ -128,7 +128,7 @@
   "statistics.explain_title": "Slik fungerer det",
   "statistics.explain_dashboard": "Hver måler vises som statistikk <code>meterbook:meter_…_consumption</code>, med avtale også <code>…_costs</code>. Velg dem i energipanelet under nett, gass eller vann.",
   "statistics.explain_history": "Også årene før Home Assistant blir med, én verdi per dag. Rettede avlesninger tas med ved neste kjøring.",
-  "statistics.explain_remove": "Å slå av sletter ingenting. Fjern statistikk du ikke trenger i Home Assistant under Utviklerverktøy → Statistikk.",
+  "statistics.explain_remove": "Å slå av sletter ingenting. Fjern statistikk du ikke trenger i Home Assistant under Innstillinger → Verktøy → Statistikk.",
   "statistics.running": "Overfører …",
   "statistics.now": "Overfør nå",
   "statistics.done": "<b>{n, integer}</b> {n, plural, one {statistikk} other {statistikker}} skrevet med {rows, integer} dagsverdier"

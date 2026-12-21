@@ -128,7 +128,7 @@
   "statistics.explain_title": "Como funciona",
   "statistics.explain_dashboard": "Cada contador aparece como estatística <code>meterbook:meter_…_consumption</code>, com contrato também <code>…_costs</code>. Escolha-as no painel de energia (rede, gás ou água).",
   "statistics.explain_history": "Os anos anteriores ao Home Assistant também são incluídos, um valor por dia. As leituras corrigidas são aplicadas na próxima execução.",
-  "statistics.explain_remove": "Desligar não apaga nada. Remova as estatísticas de que já não precisa no Home Assistant em Ferramentas de programador → Estatísticas.",
+  "statistics.explain_remove": "Desligar não apaga nada. Remova as estatísticas de que já não precisa no Home Assistant em Definições → Ferramentas → Estatísticas.",
   "statistics.running": "A transferir …",
   "statistics.now": "Transferir agora",
   "statistics.done": "<b>{n, integer}</b> {n, plural, one {estatística escrita} other {estatísticas escritas}} com {rows, integer} valores diários"
