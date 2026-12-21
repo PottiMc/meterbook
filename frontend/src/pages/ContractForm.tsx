@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useContract, useContractMutations, useInvalidateMeterData, useMeters } from "../api/hooks";
 import { api } from "../api/client";
@@ -1101,9 +1101,13 @@ export function ContractForm() {
   }, [editId, copyId, source.data, search, profile, ready]);
 
   const navigate = useNavigate();
+  // Esc closes the form only while nothing was entered: after a click on a toggle the focus is on a
+  // button, and Esc would throw away everything typed so far (the close button stays for that)
+  const touched = useRef(false);
   useEffect(() => {
     document.documentElement.classList.add("has-modal");
     const onKey = (e: KeyboardEvent) => {
+      if (touched.current) return;
       if (e.key === "Escape" && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement)) navigate("/contracts");
     };
     document.addEventListener("keydown", onKey);
@@ -1129,7 +1133,13 @@ export function ContractForm() {
           </button>
         )}
       </header>
-      <div className="fullsheet-body">
+      <div
+        className="fullsheet-body"
+        onInput={() => (touched.current = true)}
+        onClickCapture={(e) => {
+          if ((e.target as HTMLElement).closest("button, input, select, label")) touched.current = true;
+        }}
+      >
         {copyId && source.data && (
           <p className="muted small">{t("contracts.form.copy_source", { name: source.data.name })}</p>
         )}
