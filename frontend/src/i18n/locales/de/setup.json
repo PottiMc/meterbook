@@ -30,7 +30,7 @@
   "bills.date": "Ablesedatum",
   "bills.value": "Zählerstand",
   "bills.value_placeholder": "z. B. 11234,5",
-  "bills.add": "weiterer Stand",
+  "bills.add": "Stand hinzufügen",
   "bills.remove": "Zeile entfernen",
   "bills.replaced": "Wurde ein Zähler getauscht, trag hier nur Stände des jetzigen Zählers ein. Den alten Zähler kannst du später unter „Objekt“ als Vorgänger anlegen.",
   "bills.review": "{n, plural, one {# Stand wirkt ungewöhnlich und ist zur Prüfung markiert.} other {# Stände wirken ungewöhnlich und sind zur Prüfung markiert.}} Du findest sie beim Zähler unter „Ablesungen“.",
