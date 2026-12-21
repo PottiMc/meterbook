@@ -1,7 +1,7 @@
-name: Meterbook Beta
-version: "0.8.4-beta.2"
+name: Meterbook
+version: "0.8.4"
 slug: meterbook
-description: Beta channel – test versions before they are released; own data, own sensors (meterbook_beta_…)
+description: Meter readings, contracts and costs in one place – with forecasts, sensors and energy statistics for Home Assistant
 url: https://github.com/PottiMc/meterbook
 # Prebuilt by .github/workflows/images.yml for every release tag (v<version>). scripts/build_addon.py
 # removes this line for a local app, which Home Assistant then builds from the sources.
@@ -10,11 +10,6 @@ arch:
   - amd64
   - aarch64
 startup: application
-# Beta channel (branch beta): marked experimental, and its sensors, statistics and notifications in
-# Home Assistant are named meterbook_beta_… so it can run next to the stable app.
-stage: experimental
-environment:
-  METERBOOK_INSTANCE: beta
 boot: auto
 # Seconds the Supervisor waits after SIGTERM (stop, restart, update) before it kills the app; the
 # app needs at most about 15 (meterbook/serve.py) and then ends with exit code 0.
@@ -22,7 +17,7 @@ timeout: 30
 ingress: true
 ingress_port: 8099
 panel_icon: mdi:gauge
-panel_title: Meterbook Beta
+panel_title: Meterbook
 homeassistant_api: true
 # Reached only through ingress (no ports): the app answers only the Supervisor's proxy 172.30.32.2.
 # The Supervisor restarts the app when the health check (database answers) fails.
