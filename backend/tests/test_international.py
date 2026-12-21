@@ -305,3 +305,16 @@ def test_reminder_texts_follow_language_and_country():
     assert title == "Relever les compteurs" and "jour de relevé 10/11/2026" in text
     ics = reminder_calendar.build([], "nl-BE", day, datetime(2026, 1, 1, 19).time(), "Huis")
     assert "Meterbook – opnamedata" in ics
+
+
+def test_calendar_names_cannot_add_lines():
+    """A carriage return in a name (e.g. from an imported file) must not start a new calendar line."""
+    from meterbook import reminder_calendar
+    from meterbook.ha.reminders import MeterSchedule
+
+    meter = MeterSchedule(meter_id=1, name="Water\rATTACH:https://evil.example/x\r\nURL:x", last_reading=None,
+                          interval_days=30, dates=[], automatic=False, due_since=None, reason=None, next_due=None)
+    ics = reminder_calendar.build([meter], "en", date(2026, 1, 1), datetime(2026, 1, 1, 19).time(), "Home\rX:y")
+    lines = ics.split("\r\n")
+    assert all("\r" not in line and "\n" not in line for line in lines)
+    assert not any(line.startswith(("ATTACH", "URL", "X:")) for line in lines)
