@@ -33,7 +33,9 @@ log = logging.getLogger("meterbook.ha")
 
 # the app container's host name is "<repository>-<slug>", its panel "/hassio/ingress/<repository>_<slug>"
 ADDON_HOST = re.compile(r"^([a-z0-9]+)-(meterbook)$")
-TARGET = re.compile(r"^[a-z0-9_]+(\.[a-z0-9_]+)?$")
+# a notify service: "notify.mobile_app_phone" or just "mobile_app_phone"; no other domain, so the
+# setting cannot call services such as lock.unlock or script.*
+TARGET = re.compile(r"^(notify\.)?[a-z0-9_]+$")
 
 TEXTS = reminder_texts.NOTIFICATION
 
@@ -169,12 +171,18 @@ def default_link() -> str:
 
 
 def parse_target(target: str) -> tuple[str, str] | None:
-    """"notify.mobile_app_phone" or "mobile_app_phone" -> ("notify", "mobile_app_phone"); empty -> None."""
+    """"notify.mobile_app_phone" or "mobile_app_phone" -> ("notify", "mobile_app_phone"); empty -> None.
+
+    Anything but a notify service (a value stored before only those were accepted, e.g.
+    "script.x") is not called either: None, so the reminder goes out as Home Assistant notification.
+    """
     target = target.strip()
     if not target:
         return None
-    domain, _, service = target.partition(".")
-    return (domain, service) if service else ("notify", domain)
+    if not TARGET.match(target):
+        log.warning("Reminder target %r is no notify service; sending a Home Assistant notification instead", target)
+        return None
+    return ("notify", target.removeprefix("notify."))
 
 
 def tag(property_id: int) -> str:
