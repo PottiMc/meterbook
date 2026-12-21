@@ -1,5 +1,49 @@
 # Changelog
 
+## 0.8.4-beta.2
+
+- Docker without Home Assistant: Meterbook now answers only when it is opened by `localhost` or
+  an IP address. A web page you visit can no longer reach it through a made-up host name (DNS
+  rebinding) and read your data. **If you open Meterbook by a name** (reverse proxy, NAS name,
+  `.local`), add that name to `METERBOOK_ALLOWED_HOSTS`, e.g.
+  `METERBOOK_ALLOWED_HOSTS=meterbook.example.com`; the error page says so too. The Home Assistant
+  app is not affected.
+- Feed-in contracts: base price and meter costs are deducted from the remuneration, bonuses are
+  added to it. Before, it was the other way round: a 20 € meter fee made the payout 40 € too high.
+  The analysis shows the fees as deductions. The price cap does not apply to feed-in and is hidden
+  for it.
+- A contract without an end date is split into contract years from its start, as it is billed.
+  Before, it was one period from its start until today.
+- Periods without any contract show "no tariff" with a link to add one, instead of "0 €".
+- Energy meters in MWh, GJ, MJ or Wh get the factor to kWh of their unit (1000 for MWh, 277.78
+  for GJ). A meter saved earlier keeps its factor; if a meter in MWh or GJ is still on factor 1,
+  its settings say so and set the right factor with one click. The household model and the first
+  yearly estimate now convert these units correctly, so their figures change for such meters.
+- Oil meters in litres or m³ get the right kWh conversion in the household model.
+- Readings below zero (balance meters) are no longer taken for a meter reset. A refill of a tank
+  entered at one time counts the same in any order. The forecast range of a meter running
+  backwards stays ordered. A contract with only an end date renews by years.
+- Household page and contract form ask "Discard changes?" before you leave them with unsaved
+  changes. Esc in the contract form asks too.
+- Create forms are guarded against double clicks: no more duplicate meters, readings, contracts or
+  bills. Saving the contract form again after an error no longer duplicates it.
+- Reminders are sent only through `notify` services. Any other service saved before is not called;
+  the Home Assistant notification is used instead.
+- Home Assistant 2026.12: the ingress path is read from the new `X-Forwarded-Prefix` header,
+  older versions keep working. "Developer tools" are now called Settings → Tools in the texts.
+- The app store shows the Meterbook icon and logo. Phones get PNG icons for the home screen.
+- Safer input: writes from other sites of the same domain are refused, uploads without a size are
+  limited, impossible dates, numbers and advance schedules are refused, damaged EHW+ files and
+  JSON backups are refused instead of half stored, the reading calendar escapes line breaks.
+- More robust: a pulled Home Assistant value is stored once when two pulls overlap, the newest
+  backup is kept when several are made in the same second, a failing property no longer stops
+  the scheduled refresh of the others, a web page instead of a JSON answer from Home Assistant or
+  the weather service is reported as an error.
+- Smaller fixes: "–" instead of NaN or ∞, a translated message when the server cannot be reached,
+  sheets no longer close when a text selection ends outside, setup shows the unit and asks for the
+  yearly feed-in of feed-in meters, the selected property follows the meter shown.
+- Updated React Router to version 7 (four security advisories closed).
+
 ## 0.8.4-beta.1
 
 - Feed-in with advances: some grid operators pay the feed-in remuneration as monthly advances
