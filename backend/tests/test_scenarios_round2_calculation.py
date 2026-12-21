@@ -171,3 +171,10 @@ def test_period_without_contract_has_a_message_code():
     assert first.label.params == {"start": "2025-10-01", "end": "2025-12-31"}
     assert str(first.label) == "No contract (2025-10-01 – 2025-12-31)" and first.name == "No contract"
     assert first.advances_total == 0
+
+
+def test_oil_divisor_follows_the_volume_unit():
+    # heating oil holds about 10 kWh per litre, however the litre is spelt or whatever volume is used
+    for unit, litres in (("l", 1), ("L", 1), ("Liter", 1), ("litre", 1), ("m³", 1000)):
+        assert model_role(Meter("o", MeterKind.OIL, "Öl", unit), None) == ("oil", pytest.approx(10.0 * litres))
+    assert model_role(Meter("o", MeterKind.OIL, "Öl", "kWh"), None) == ("oil", 1.0)
