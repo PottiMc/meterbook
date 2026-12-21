@@ -153,7 +153,7 @@
   "backup.damaged": "Säkerhetskopian är skadad: {error}",
   "ha.token_required_for_new_url": "Ange token igen för den nya adressen",
   "security.client_denied": "Åtkomst endast via Home Assistant (ingress)",
-  "security.host_denied": "Okänt värdnamn",
+  "security.host_denied": "Värdnamnet ”{host}” är inte tillåtet. Lägg till det i METERBOOK_ALLOWED_HOSTS för att nå Meterbook under det här namnet",
   "security.cross_site": "Begäran från en annan webbplats nekades",
 
   "ha.reminder_target_invalid": "”{target}” är ingen notify-tjänst (t.ex. notify.mobile_app_telefon)",

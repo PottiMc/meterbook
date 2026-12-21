@@ -18,7 +18,8 @@ services:
     environment:
       # your time zone
       TZ: Europe/Berlin
-      # host names the browser may use (protection against DNS rebinding); "*" = any
-      METERBOOK_ALLOWED_HOSTS: localhost,127.0.0.1
+      # localhost and IP addresses always work. To open Meterbook by a host name (reverse proxy,
+      # NAS name, .local), list that name here, comma-separated (protection against DNS rebinding):
+      # METERBOOK_ALLOWED_HOSTS: meterbook.example.com
 volumes:
   meterbook-data:

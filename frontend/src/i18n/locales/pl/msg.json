@@ -153,7 +153,7 @@
   "backup.damaged": "Kopia jest uszkodzona: {error}",
   "ha.token_required_for_new_url": "Wprowadź ponownie token dla nowego adresu",
   "security.client_denied": "Dostęp tylko przez Home Assistant (ingress)",
-  "security.host_denied": "Nieznana nazwa hosta",
+  "security.host_denied": "Nazwa hosta „{host}” jest niedozwolona. Aby otwierać Meterbook pod tą nazwą, dodaj ją do METERBOOK_ALLOWED_HOSTS",
   "security.cross_site": "Odrzucono żądanie z innej strony",
 
   "ha.reminder_target_invalid": "„{target}” nie jest usługą notify (np. notify.mobile_app_telefon)",

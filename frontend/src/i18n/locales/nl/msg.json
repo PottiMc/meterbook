@@ -153,7 +153,7 @@
   "backup.damaged": "De back-up is beschadigd: {error}",
   "ha.token_required_for_new_url": "Voer voor het nieuwe adres het token opnieuw in",
   "security.client_denied": "Toegang alleen via Home Assistant (Ingress)",
-  "security.host_denied": "Onbekende hostnaam",
+  "security.host_denied": "Hostnaam “{host}” is niet toegestaan. Voeg hem toe aan METERBOOK_ALLOWED_HOSTS om Meterbook onder deze naam te bereiken",
   "security.cross_site": "Verzoek van een andere website geweigerd",
 
   "ha.reminder_target_invalid": "“{target}” is geen notify-dienst (bijv. notify.mobile_app_telefoon)",

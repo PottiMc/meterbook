@@ -23,7 +23,7 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setenv("METERBOOK_STATIC_DIR", str(tmp_path / "none"))
     monkeypatch.delenv("SUPERVISOR_TOKEN", raising=False)
     monkeypatch.delenv("METERBOOK_ALLOWED_CLIENTS", raising=False)
-    monkeypatch.delenv("METERBOOK_ALLOWED_HOSTS", raising=False)
+    monkeypatch.setenv("METERBOOK_ALLOWED_HOSTS", "testserver")  # TestClient's host, see conftest.py
     return tmp_path
 
 
@@ -268,13 +268,62 @@ def test_allowed_clients_can_be_configured(env, monkeypatch):
     assert _app(env, client=("10.0.0.1", 1)).get("/api/properties").status_code == 200
 
 
-def test_standalone_is_open_unless_hosts_are_limited(env, monkeypatch):
+def test_standalone_answers_any_client(env):
     assert _app(env, client=("10.0.0.1", 1)).get("/api/properties").status_code == 200
-    monkeypatch.setenv("METERBOOK_ALLOWED_HOSTS", "localhost")
-    client = _app(env, base_url="http://localhost:8099")
-    assert client.get("/api/properties").status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("host", "allowed"),
+    [
+        ("localhost", True),
+        ("localhost:8099", True),
+        ("meterbook.localhost:5173", True),
+        ("127.0.0.1:8099", True),
+        ("192.168.1.5", True),
+        ("[::1]:8099", True),
+        ("[fe80::1]", True),
+        ("LOCALHOST.", True),
+        # a name could be the attacker's, pointed at this machine (DNS rebinding)
+        ("attacker.example", False),
+        ("attacker.example:8099", False),
+        ("homeassistant.local:8099", False),
+        ("nas", False),
+        ("localhost.attacker.example", False),
+        ("127.0.0.1.nip.io", False),
+        ("", False),
+        ("[::1", False),
+    ],
+)
+def test_standalone_answers_only_local_names_and_addresses(env, monkeypatch, host, allowed):
+    monkeypatch.delenv("METERBOOK_ALLOWED_HOSTS")
+    client = _app(env)
+    r = client.get("/api/properties", headers={"host": host})
+    assert r.status_code == (200 if allowed else 403)
+    if not allowed:
+        assert r.json()["detail_code"] == "security.host_denied"
+        assert "METERBOOK_ALLOWED_HOSTS" in r.json()["detail"]
+    # Docker's health check and the Supervisor's watchdog
+    assert client.get("/api/health", headers={"host": host}).status_code == 200
+
+
+def test_allowed_hosts_add_names(env, monkeypatch):
+    monkeypatch.setenv("METERBOOK_ALLOWED_HOSTS", "Meterbook.Example.com, nas")
+    client = _app(env)
+    for host in ("meterbook.example.com", "meterbook.example.com:443", "nas:8099", "localhost:8099", "10.0.0.2"):
+        assert client.get("/api/properties", headers={"host": host}).status_code == 200, host
     r = client.get("/api/properties", headers={"host": "attacker.example"})
-    assert r.status_code == 403 and r.json()["detail_code"] == "security.host_denied"
+    assert r.status_code == 403 and r.json()["detail_params"] == {"host": "attacker.example"}
+    monkeypatch.setenv("METERBOOK_ALLOWED_HOSTS", "*")
+    assert _app(env).get("/api/properties", headers={"host": "attacker.example"}).status_code == 200
+
+
+def test_addon_accepts_the_host_name_ingress_passes_on(env, monkeypatch):
+    # ingress forwards the browser's Host (the name Home Assistant is reached by) unchanged
+    monkeypatch.setenv("SUPERVISOR_TOKEN", "x")
+    monkeypatch.delenv("METERBOOK_ALLOWED_HOSTS")
+    ingress = _app(env, client=("172.30.32.2", 50000))
+    for host in ("homeassistant.local:8123", "my-home.duckdns.org", "192.168.1.5:8123"):
+        assert ingress.get("/api/properties", headers={"host": host}).status_code == 200, host
 
 
 @pytest.mark.parametrize(

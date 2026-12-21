@@ -153,7 +153,7 @@
   "backup.damaged": "Sikkerhedskopien er beskadiget: {error}",
   "ha.token_required_for_new_url": "Indtast tokenet igen for den nye adresse",
   "security.client_denied": "Adgang kun via Home Assistant (ingress)",
-  "security.host_denied": "Ukendt værtsnavn",
+  "security.host_denied": "Værtsnavnet “{host}” er ikke tilladt. Tilføj det til METERBOOK_ALLOWED_HOSTS for at nå Meterbook under dette navn",
   "security.cross_site": "Forespørgsel fra et andet websted afvist",
 
   "ha.reminder_target_invalid": "“{target}” er ingen notify-tjeneste (f.eks. notify.mobile_app_telefon)",

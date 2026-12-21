@@ -153,7 +153,7 @@
   "backup.damaged": "Die Sicherung ist beschädigt: {error}",
   "ha.token_required_for_new_url": "Für die neue Adresse bitte das Token erneut eingeben",
   "security.client_denied": "Zugriff nur über Home Assistant (Ingress)",
-  "security.host_denied": "Unbekannter Hostname",
+  "security.host_denied": "Hostname „{host}“ ist nicht freigegeben. Damit Meterbook unter diesem Namen erreichbar ist, ihn in METERBOOK_ALLOWED_HOSTS eintragen",
   "security.cross_site": "Anfrage von einer anderen Webseite abgelehnt",
 
   "ha.reminder_target_invalid": "„{target}“ ist kein notify-Dienst (z. B. notify.mobile_app_handy)",

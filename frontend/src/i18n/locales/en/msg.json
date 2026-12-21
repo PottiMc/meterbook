@@ -153,7 +153,7 @@
   "backup.damaged": "The backup is damaged: {error}",
   "ha.token_required_for_new_url": "Please enter the token again for the new address",
   "security.client_denied": "Access only through Home Assistant (ingress)",
-  "security.host_denied": "Unknown host name",
+  "security.host_denied": "Host name “{host}” is not allowed. To reach Meterbook by this name, add it to METERBOOK_ALLOWED_HOSTS",
   "security.cross_site": "Request from another website refused",
 
   "ha.reminder_target_invalid": "“{target}” is no notify service (e.g. notify.mobile_app_phone)",

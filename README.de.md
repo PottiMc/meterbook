@@ -166,10 +166,18 @@ Quellen.
 Meterbook hat keine eigene Anmeldung, deshalb ist es in beiden Beispielen nur von diesem Rechner aus
 erreichbar. Für andere Geräte einen Reverse Proxy mit Anmeldung davorschalten.
 
+Meterbook antwortet nur, wenn es als `localhost` oder über eine IP-Adresse aufgerufen wird
+(`127.0.0.1`, `192.168.1.5`, `[::1]`, beliebiger Port). Soll es über einen Hostnamen erreichbar sein,
+etwa den Namen eines Reverse Proxys, des NAS (`nas`) oder einen `.local`-Namen, diesen Namen in
+`METERBOOK_ALLOWED_HOSTS` eintragen, z. B. `-e METERBOOK_ALLOWED_HOSTS=meterbook.example.com`. Andere
+Namen bekommen den Fehler „Host name … is not allowed“. Das schützt vor DNS-Rebinding: Eine besuchte
+Website könnte sonst einen eigenen Namen auf deinen Rechner zeigen lassen und deine Daten lesen oder
+überschreiben.
+
 | Umgebungsvariable | Bedeutung |
 |---|---|
 | `TZ` | Zeitzone des Containers, z. B. `Europe/Berlin`. |
-| `METERBOOK_ALLOWED_HOSTS` | Hostnamen, auf die der Server antwortet, durch Kommas getrennt (Schutz vor DNS-Rebinding). Leer oder `*`: alle. Die Compose-Datei setzt `localhost,127.0.0.1`; hinter einem Reverse Proxy den Hostnamen ergänzen, mit dem die Anfragen ankommen. |
+| `METERBOOK_ALLOWED_HOSTS` | Weitere Hostnamen, auf die der Server antwortet, durch Kommas getrennt, z. B. `meterbook.example.com,nas` (Schutz vor DNS-Rebinding). `localhost`, `*.localhost` und IP-Adressen gehen immer. Nötig, um Meterbook über einen Hostnamen zu erreichen (Reverse Proxy, NAS-Name, `.local`): den Namen eintragen, den der Browser verwendet. `*`: jeder Name (kein Schutz). Als Home-Assistant-App nicht nötig. |
 | `METERBOOK_ALLOWED_CLIENTS` | Adressen oder Netze, die sich verbinden dürfen, durch Kommas getrennt. Standard: alle (als Home-Assistant-App: nur der Ingress-Proxy). |
 | `METERBOOK_PORT` | Port im Container, Standard `8099`. |
 | `METERBOOK_DATA_DIR` | Datenordner, im Image `/data`. |
