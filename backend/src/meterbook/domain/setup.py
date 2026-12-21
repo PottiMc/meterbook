@@ -12,12 +12,12 @@ from ..messages import Msg
 from .legacy_values import english_setup
 from .model import Meter, MeterKind
 from .model_defaults import GAS_COOKING_KWH
+from .units import GAS_KWH_PER_M3, energy_unit_kwh
 
 HEATING = ("heat_pump", "gas", "oil", "district", "electric", "pellets", "other")
 HEAT_PUMP_METERING = ("main", "submeter", "separate")  # via main meter | own meter behind main | own meter + tariff
 HOT_WATER = ("heat_pump", "electric_boiler", "instant_heater", "gas", "solar", "district", "other")
 
-GAS_KWH_PER_M3 = 10.5  # typical calorific value × z-number of natural gas (H gas ≈ 10–11.5 kWh/m³)
 
 
 @dataclass(frozen=True)
@@ -133,6 +133,14 @@ def energy_per_unit(meter: Meter) -> float:
     return factor if factor > 0 else 1.0
 
 
+def kwh_per_meter_unit(meter: Meter) -> float:
+    """kWh per unit of an electricity, heat pump, heat or feed-in meter: 1000 for a meter in MWh, 1 for kWh.
+
+    From the unit, not the energy factor, so a stored factor never changes the household model or estimates.
+    """
+    return energy_unit_kwh(meter.unit) or 1.0
+
+
 def expected_annual(meter: Meter, setup: Setup) -> float | None:
     """Yearly consumption in the meter unit: the supplier's figure from the advance plan if entered,
     else the rough estimate from the household setup."""
@@ -160,9 +168,9 @@ def annual_estimate(meter: Meter, setup: Setup) -> float | None:
             total += area * 15
         if setup.heating == "electric":
             total += area * 60
-        return total
+        return total / kwh_per_meter_unit(meter)
     if kind == MeterKind.HEAT_PUMP:
-        return area * 15 + (persons * 400 if setup.hot_water in (None, "heat_pump") else 0)
+        return (area * 15 + (persons * 400 if setup.hot_water in (None, "heat_pump") else 0)) / kwh_per_meter_unit(meter)
     if kind == MeterKind.GAS:
         # space heating only with a gas heating (unknown heating counts as gas, as in temperature_dependent)
         heating = setup.heating in (None, "gas")
@@ -176,5 +184,5 @@ def annual_estimate(meter: Meter, setup: Setup) -> float | None:
     if kind == MeterKind.WATER_HOT:
         return persons * 15
     if kind == MeterKind.ELECTRICITY_FEED_IN and setup.pv_kwp:
-        return setup.pv_kwp * 950 * 0.6  # yield minus self-consumption, very rough
+        return setup.pv_kwp * 950 * 0.6 / kwh_per_meter_unit(meter)  # yield minus self-consumption, very rough
     return None

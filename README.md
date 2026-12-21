@@ -65,7 +65,8 @@ replaced.</sub>
 ## Features
 
 - **Meters:** electricity, PV feed-in, heat pump, cold and hot water, gas (m³ converted to kWh with
-  calorific value and z-number), heat, oil and free meters with any unit. Rising meters, level
+  calorific value and z-number), heat (also in MWh, GJ, MJ or Wh: a new meter gets the factor to kWh),
+  oil and free meters with any unit. Rising meters, level
   gauges that fall and get refilled, and meters with individual consumption values.
 - **Special meters:** submeters (e.g. a heat pump measured behind the main meter), multi-rate
   meters (up to six time-of-use registers: day/night, HP/HC, F1–F3, P1–P6 …), garden water meters
@@ -271,6 +272,9 @@ Nothing. Meterbook is free and open source (AGPL-3.0).
   with a daily share of the relief contingent, base price and meter costs pro rata, first-year bonus
   spread over the first 365 contract days. The newest contract keeps running after its end date
   until a successor is entered.
+- Contract periods: a contract with an end date is one period (the newest renews for the same term); a
+  contract with a start but no end is split into contract years from its start (the last one runs
+  to the end of the current contract year or until a successor starts).
 - Contracts can change prices from a date on, have prices for up to six time-of-use registers,
   fixed, percentage and one-off bonuses, a waste water base price and months without advance
   payment.
@@ -288,6 +292,9 @@ Nothing. Meterbook is free and open source (AGPL-3.0).
   or not at all when it is included in the water price.
 - Net metering: a feed-in contract can credit exported kWh at the unit price of the electricity
   contract in force instead of a fixed rate. Surpluses beyond consumption are not valued separately.
+- Feed-in contracts count the remuneration: kWh × feed-in tariff, minus the base price and meter
+  costs (e.g. a separate feed-in meter with a yearly fee), plus bonuses and credits. A price cap is
+  a consumption subsidy and does not apply to feed-in.
 - Not modelled: dynamic (hourly) prices and levies outside the unit and standing charge (e.g. an
   electricity tax on the total); include these in the prices.
 - Submeters can either have their own contracts (e.g. a separate heat pump tariff) or use the unit

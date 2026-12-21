@@ -345,11 +345,14 @@ class ContractOut(ContractBase, ORM):
 
 
 class CostsOut(BaseModel):
-    energy: float
+    """Cost parts; for a feed-in meter the remuneration (positive = money to you), whose base price and
+    meter costs are negative (deducted) and whose bonuses are positive (added)."""
+
+    energy: float = Field(description="Consumption × unit price; feed-in: kWh × remuneration")
     waste_water: float
-    base: float
-    meter: float
-    bonus: float
+    base: float = Field(description="Base price share (feed-in: negative, deducted from the remuneration)")
+    meter: float = Field(description="Meter costs share (feed-in: negative, deducted from the remuneration)")
+    bonus: float = Field(description="Bonuses and credits: negative (feed-in: positive, added to the remuneration)")
     total: float
 
 
@@ -401,6 +404,8 @@ class BucketOut(BaseModel):
     advances_prorated: bool = Field(False, description="Advances counted by the share of their days inside the "
                                     "bucket (week, month, year) instead of on their due date (contract period)")
     price_cap: bool = Field(False, description="A contract's price cap applies to some of the bucket's days")
+    has_contract: bool = Field(True, description="A contract (tariff) is in force on some day of the bucket; "
+                               "false: no tariff, so the costs are 0 (not a free period)")
     estimated_from: date | None = Field(None, description="Contract days before the first reading: their consumption "
                                         "and costs are estimated and part of the forecast fields")
     estimated_to: date | None = None
@@ -533,6 +538,8 @@ class OverviewMeterOut(BaseModel):
     per_m2: float | None = Field(None, description="Projected consumption per m² living area")
     is_ratio: bool = False
     covered_from: date | None = Field(None, description="First day with costs (see BucketOut.covered_from)")
+    has_contract: bool = Field(True, description="A contract is in force on some day of the year "
+                               "(see BucketOut.has_contract)")
     previous_consumption_full: float | None = Field(None, description="Consumption of the whole previous year")
     previous_costs_full: float | None = Field(None, description="Costs of the whole previous year")
     year_estimate: YearEstimateOut | None = Field(

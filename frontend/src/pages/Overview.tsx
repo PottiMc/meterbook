@@ -62,7 +62,8 @@ function totals(meters: MeterOut[], ov: Map<number, OverviewMeterOut>): Totals {
     const o = ov.get(m.id);
     if (!o || m.retired || m.parent_id !== null || m.formula || !m.costs_enabled || o.is_ratio || isFeedIn(m.kind)) continue;
     const part = partialYear(o);
-    if (o.costs === 0 && o.projected_costs === 0 && !part?.est.costs) {
+    // no contract this year: no tariff (a meter with a tariff and no costs yet still counts)
+    if (o.has_contract === false) {
       sum.untariffed.push(m);
       continue;
     }
@@ -440,7 +441,7 @@ function verdict(meter: MeterOut, o: OverviewMeterOut | undefined, currency: str
   if (!o) return null;
   const ratio = o.is_ratio || isRatioFormula(meter.formula);
   if (ratio) return { tone: "neutral", icon: "layers", text: t("overview.verdict.ratio", { value: `${fmtRatio(o.projected_consumption)}${meter.unit ? ` ${meter.unit}` : ""}` }) };
-  const costs = meter.costs_enabled && (o.costs !== 0 || o.projected_costs !== 0);
+  const costs = meter.costs_enabled && o.has_contract !== false && (o.costs !== 0 || o.projected_costs !== 0);
   const amount = (v: number) => `${fmtAmount(v)} ${meter.unit}`.trim();
   const part = partialYear(o);
   const yearAmount = part ? part.est.consumption : o.projected_consumption;

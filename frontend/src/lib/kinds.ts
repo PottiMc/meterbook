@@ -87,12 +87,30 @@ const GAS_KWH_PER_UNIT: Record<string, number> = {
   "ft³": 0.304,
 };
 
+/** kWh per unit of an energy meter that does not count kWh (as backend/domain/units.py GROUPS). */
+const KWH_PER_ENERGY_UNIT: Record<string, number> = {
+  wh: 0.001,
+  kwh: 1,
+  mwh: 1000,
+  gwh: 1_000_000,
+  mj: 1 / 3.6,
+  gj: 1000 / 3.6,
+  therm: 29.3071,
+  thm: 29.3071,
+};
+
+const ENERGY_KINDS = new Set(["electricity", "electricity_feed_in", "heat_pump", "gas", "heat"]);
+
 /**
- * Default energy factor (kWh per meter unit) for a new meter: gas metered by volume gets the typical
- * calorific value (the household model and kWh prices need it); everything else counts 1:1.
+ * Default energy factor (kWh per meter unit) for a new meter or a changed unit: gas metered by volume
+ * gets the typical calorific value (the household model and kWh prices need it); an energy meter in
+ * Wh, MWh, MJ or GJ the conversion to kWh (prices are per kWh, the backend bills meter value × factor);
+ * everything else counts 1:1. A stored factor is never changed by this.
  */
 export function defaultEnergyFactor(kind: string, unit: string = kindInfo(kind).defaultUnit): number {
-  return kind === "gas" ? (GAS_KWH_PER_UNIT[unit.trim().toLowerCase()] ?? 1) : 1;
+  const u = unit.trim().toLowerCase();
+  if (kind === "gas" && GAS_KWH_PER_UNIT[u] !== undefined) return GAS_KWH_PER_UNIT[u];
+  return ENERGY_KINDS.has(kind) ? (KWH_PER_ENERGY_UNIT[u] ?? 1) : 1;
 }
 
 /** Unit of a new meter of this kind in the property's country (gallons and ccf in the US). */

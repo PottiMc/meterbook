@@ -21,6 +21,11 @@ GROUPS: dict[str, dict[str, float]] = {
 
 ENERGY_KINDS = {"electricity", "electricity_feed_in", "heat_pump", "gas", "heat"}
 
+GAS_KWH_PER_M3 = 10.5  # typical calorific value × z-number of natural gas (H gas ≈ 10–11.5 kWh/m³)
+# kWh per unit of a gas meter that counts volume (typical values, the bill gives the real one)
+GAS_KWH_PER_UNIT = {"m³": GAS_KWH_PER_M3, "m3": GAS_KWH_PER_M3, "cbm": GAS_KWH_PER_M3, "smc": GAS_KWH_PER_M3,
+                    "ccf": 30.4, "hcf": 30.4, "ft³": 0.304}
+
 # the unit a contract price refers to when the contract names none
 DEFAULT_PRICE_UNIT = {
     "electricity": "kWh", "electricity_feed_in": "kWh", "heat_pump": "kWh", "gas": "kWh", "heat": "kWh",
@@ -72,3 +77,24 @@ def billing_factor(kind: str, meter_unit: str | None, energy_factor: float, pric
         # an energy meter that counts in MWh or Wh: the energy factor already gives kWh
         factor = 1.0
     return energy_factor * (factor if factor is not None else 1.0)
+
+
+def energy_unit_kwh(unit: str | None) -> float | None:
+    """kWh per unit if ``unit`` is an energy unit (Wh 0.001, MWh 1000, MJ 1/3.6, GJ 1000/3.6 …), else None."""
+    g = group(unit)
+    return g[1] if g is not None and g[0] == "energy" else None
+
+
+def default_energy_factor(kind: str, unit: str | None) -> float:
+    """Energy factor (kWh per meter unit) of a new meter.
+
+    Gas counted by volume gets the typical calorific value; an energy meter counting Wh, MWh, MJ or GJ
+    the conversion to kWh, because prices are per kWh and :func:`billing_factor` takes the energy factor
+    as kWh per meter unit; everything else 1. Only for new meters: a stored factor stays as it is.
+    """
+    u = normalize(unit)
+    if kind == "gas" and u in GAS_KWH_PER_UNIT:
+        return GAS_KWH_PER_UNIT[u]
+    if kind in ENERGY_KINDS:
+        return energy_unit_kwh(u) or 1.0
+    return 1.0

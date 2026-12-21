@@ -163,6 +163,8 @@
   "power_hint": "Voor tarieven met een prijs per kW aansluitvermogen. Leeg laten als de vaste leveringskosten dit al bevatten.",
   "field.credit_yearly": "Terugkerende creditering ({cur}/jaar)",
   "credit_hint": "Inclusief btw per jaar, bijv. de vermindering energiebelasting per aansluiting. Wordt gelijkmatig over de dagen verdeeld.",
+  "feed_in_fees_hint": "Bij teruglevering worden de vaste kosten en meterkosten van je vergoeding afgetrokken, bijv. voor een aparte terugleveringsmeter.",
+  "feed_in_bonus_hint": "Bij teruglevering komen bonussen bij je vergoeding.",
   "section.credit": "Creditering",
   "change.credit_yearly": "Creditering ({cur}/jaar)",
   "change.name.credit": "Creditering",

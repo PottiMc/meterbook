@@ -163,6 +163,8 @@
   "power_hint": "For tariffs priced per kW of connected power. Leave empty if the standing charge already includes it.",
   "field.credit_yearly": "Recurring credit ({cur}/year)",
   "credit_hint": "Gross per year, e.g. a tax rebate per connection. Spread evenly over the days.",
+  "feed_in_fees_hint": "For feed-in, the standing charge and meter costs are deducted from your remuneration, e.g. for a separate feed-in meter.",
+  "feed_in_bonus_hint": "For feed-in, bonuses are added to your remuneration.",
   "section.credit": "Credit",
   "change.credit_yearly": "Credit ({cur}/year)",
   "change.name.credit": "credit",

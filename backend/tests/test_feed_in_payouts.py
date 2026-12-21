@@ -85,3 +85,21 @@ def test_new_payout_from_the_next_plan_counts_from_its_date():
     assert y2026 is not None and y2026.advances_total == pytest.approx(7 * 73)
     assert y2027 is not None and y2027.advances_total == pytest.approx(11 * 60)
     assert y2027.advances_paid == pytest.approx(2 * 60)  # 15.02. and 15.03.
+
+
+def test_meter_fee_lowers_and_bonus_raises_the_remuneration():
+    m = meter(date(2026, 5, 20), date(2028, 1, 5), 20)
+    plain = MeterStatistics([m], [contract()], "pv", today=date(2028, 1, 6))
+    fees = MeterStatistics([m], [contract(meter_costs_yearly=20, bonus_once=50, bonus_once_date=date(2027, 3, 1))],
+                           "pv", today=date(2028, 1, 6))
+    base = plain.bucket(date(2027, 1, 1), date(2027, 12, 31), "2027", period=Period.YEAR)
+    year = fees.bucket(date(2027, 1, 1), date(2027, 12, 31), "2027", period=Period.YEAR)
+    assert base is not None and year is not None
+    assert year.costs.meter == pytest.approx(-20)
+    assert year.costs.bonus == pytest.approx(50)
+    # remuneration: kWh × tariff − meter fee + bonus
+    assert year.projected_costs == pytest.approx(base.projected_costs - 20 + 50)
+    # still owed to the owner = remuneration − payouts
+    assert year.balance == pytest.approx(year.projected_costs - year.advances_total)
+    assert year.balance == pytest.approx(base.balance + 30)
+    assert not year.price_cap

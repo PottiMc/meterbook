@@ -163,6 +163,8 @@
   "power_hint": "Pour les tarifs avec un prix par kW de puissance raccordée. Laisser vide si l'abonnement l'inclut déjà.",
   "field.credit_yearly": "Avoir récurrent ({cur}/an)",
   "credit_hint": "TTC par an, p. ex. une réduction d'impôt par raccordement. Réparti uniformément sur les jours.",
+  "feed_in_fees_hint": "Pour l'injection, l'abonnement et les frais de compteur sont déduits de ta rémunération, p. ex. pour un compteur d'injection séparé.",
+  "feed_in_bonus_hint": "Pour l'injection, les bonus s'ajoutent à ta rémunération.",
   "section.credit": "Avoir",
   "change.credit_yearly": "Avoir ({cur}/an)",
   "change.name.credit": "Avoir",

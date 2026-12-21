@@ -66,8 +66,9 @@ Vertragsdaten sind ersetzt. Die Oberfläche gibt es auch auf Deutsch.</sub>
 ## Funktionen
 
 - **Zähler:** Strom, Einspeisung (PV), Wärmepumpe, Kalt- und Warmwasser, Gas (m³ werden mit
-  Brennwert und Zustandszahl in kWh umgerechnet), Wärme, Öl und freie Zähler mit beliebiger
-  Einheit. Steigende Zähler, fallende Füllstände mit Nachfüllen und Zähler mit Einzelwerten.
+  Brennwert und Zustandszahl in kWh umgerechnet), Wärme (auch in MWh, GJ, MJ oder Wh: ein neuer
+  Zähler bekommt den Faktor zu kWh), Öl und freie Zähler mit beliebiger Einheit. Steigende Zähler,
+  fallende Füllstände mit Nachfüllen und Zähler mit Einzelwerten.
 - **Besondere Zähler:** Unterzähler (z. B. eine Wärmepumpe hinter dem Hauptzähler),
   Mehrtarifzähler (bis zu sechs Zählwerke: HT/NT, HP/HC, F1–F3, P1–P6 …), Gartenwasserzähler mit
   Abzug beim Abwasser, virtuelle Zähler mit Formel über andere Zähler (`[2] - [5]`, `[7] / [5]`).
@@ -285,6 +286,9 @@ Nichts. Meterbook ist freie Software (AGPL-3.0).
   Steuer), Preisbremse mit Tagesanteil des Entlastungskontingents, Grundpreis und Zählerkosten
   anteilig, Neukundenbonus verteilt auf die ersten 365 Vertragstage. Der neueste Vertrag läuft nach
   seinem Ende weiter, bis ein Nachfolger eingetragen ist.
+- Vertragslaufzeiten: Ein Vertrag mit Enddatum ist ein Zeitraum (der neueste verlängert sich um dieselbe
+  Laufzeit); ein Vertrag mit Beginn, aber ohne Ende wird ab seinem Beginn in Vertragsjahre geteilt
+  (das letzte läuft bis zum Ende des laufenden Vertragsjahres oder bis ein Nachfolger beginnt).
 - Verträge können Preise ab einem Datum ändern und haben Preise für bis zu sechs Zählwerke, dazu
   feste, prozentuale und einmalige Boni, einen Grundpreis fürs Abwasser und Monate ohne Abschlag.
 - Preiseinheiten: Die Zählereinheit wird in die Einheit des Preises umgerechnet (über den
@@ -302,6 +306,9 @@ Nichts. Meterbook ist freie Software (AGPL-3.0).
 - Saldierung: Ein Einspeisevertrag kann eingespeiste kWh statt mit fester Vergütung zum
   Arbeitspreis des gültigen Stromvertrags gutschreiben. Überschüsse über den Verbrauch hinaus
   bewertet Meterbook nicht gesondert.
+- Einspeiseverträge rechnen die Vergütung: kWh × Einspeisevergütung, abzüglich Grundpreis und
+  Zählerkosten (z. B. ein eigener Einspeisezähler mit Jahresgebühr), zuzüglich Boni und Gutschriften.
+  Eine Preisbremse entlastet nur den Verbrauch und gilt nicht für die Einspeisung.
 - Nicht abgebildet: dynamische (stündliche) Preise und Abgaben außerhalb von Arbeits- und
   Grundpreis (z. B. eine Stromsteuer auf den Gesamtbetrag); diese in die Preise einrechnen.
 - Unterzähler haben entweder eigene Verträge (z. B. einen eigenen Wärmepumpentarif) oder nutzen den

@@ -163,6 +163,8 @@
   "power_hint": "Para tarifas com preço por kW de potência contratada. Deixe em branco se o termo fixo já o incluir.",
   "field.credit_yearly": "Crédito recorrente ({cur}/ano)",
   "credit_hint": "Com IVA por ano, p. ex. uma redução fiscal por ligação. Distribuído uniformemente pelos dias.",
+  "feed_in_fees_hint": "Na injeção, o termo fixo e os custos do contador são descontados da tua remuneração, p. ex. por um contador de injeção separado.",
+  "feed_in_bonus_hint": "Na injeção, os bónus somam-se à tua remuneração.",
   "section.credit": "Crédito",
   "change.credit_yearly": "Crédito ({cur}/ano)",
   "change.name.credit": "Crédito",

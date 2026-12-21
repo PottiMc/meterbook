@@ -13,14 +13,15 @@ import numpy as np
 
 from ..messages import Msg
 from .advances import AdvanceShare, advance_shares, payments_per_year
-from .costs import DayCost, contract_on, costs_for_range
+from .costs import DayCost, any_contract, contract_on, costs_for_range
 from .consumption import DailySeries
 from .forecast import Forecaster
 from .formula import Formula, FormulaError
 from .formula import parse as parse_formula
 from .model import Contract, Meter
 from .periods import Period, buckets
-from .setup import REASON_VIRTUAL_METER, Setup, annual_estimate, energy_per_unit, expected_annual, temperature_dependent
+from .setup import (REASON_VIRTUAL_METER, Setup, annual_estimate, energy_per_unit, expected_annual, kwh_per_meter_unit,
+                    temperature_dependent)
 from .statistics import billing, chain, chain_series
 from .units import convert
 from .consumers import Household, day_features, pv_split_array, pv_surplus_keys, pv_yield
@@ -38,10 +39,11 @@ def model_role(meter: Meter, hh: Household) -> tuple[str, float] | None:
     if meter.formula or meter.waste_water_exempt:
         return None
     kind = meter.kind
+    # the model works in kWh: a meter in MWh, GJ … divides by its kWh per unit
     if kind == MeterKind.ELECTRICITY and not meter.parent_key:
-        return "main", 1.0
+        return "main", kwh_per_meter_unit(meter)
     if kind == MeterKind.HEAT_PUMP:
-        return "heat_pump", 1.0
+        return "heat_pump", kwh_per_meter_unit(meter)
     if kind == MeterKind.GAS:
         return "gas", energy_per_unit(meter)
     if kind == MeterKind.OIL:
@@ -49,11 +51,11 @@ def model_role(meter: Meter, hh: Household) -> tuple[str, float] | None:
         litres = convert(1.0, meter.unit, "l")
         return "oil", OIL_KWH_PER_LITRE * litres if litres is not None else 1.0
     if kind == MeterKind.HEAT:
-        return "heat", 1.0
+        return "heat", kwh_per_meter_unit(meter)
     if kind == MeterKind.WATER_COLD:
         return "water", 1.0
     if kind == MeterKind.ELECTRICITY_FEED_IN:
-        return "feed_in", 1.0
+        return "feed_in", kwh_per_meter_unit(meter)
     return None
 
 DAYS_PER_MONTH = 365.25 / 12
@@ -124,6 +126,8 @@ class Bucket:
     advances_prorated: bool = False
     # feed-in: the advances are payouts to the owner and the costs are the remuneration earned
     feed_in: bool = False
+    # a contract (tariff) is in force on some day of the bucket; False: no tariff, the costs are 0 for that
+    has_contract: bool = True
     advance_shares: list[AdvanceShare] = field(default_factory=list)
     today: date | None = None  # the day the shares are paid up to (due on or before it)
     price_cap: bool = False  # a contract's price cap applies to some of the bucket's costed days
@@ -754,7 +758,8 @@ class MeterStatistics:
             return None
         first = next(iter(parts.values()))
         b = Bucket(label=label, name=name, start=start, end=end, data_start=first.data_start, data_end=first.data_end,
-                   covered_from=max(start, self.first) if self.first else None)
+                   covered_from=max(start, self.first) if self.first else None,
+                   has_contract=any_contract(start, end, self.contracts))
         b.consumption = self.formula.evaluate({k: v.consumption for k, v in parts.items()}) or 0.0
         projected = self.formula.evaluate({k: v.projected_consumption for k, v in parts.items()})
         if projected is not None:
@@ -784,7 +789,8 @@ class MeterStatistics:
         b = Bucket(label=label, name=name, start=start, end=end,
                    data_start=data_start if has_data else None, data_end=data_end if has_data else None,
                    covered_from=before[0] if before else max(start, self.first),
-                   feed_in=self.current.kind == MeterKind.ELECTRICITY_FEED_IN)
+                   feed_in=self.current.kind == MeterKind.ELECTRICITY_FEED_IN,
+                   has_contract=any_contract(start, end, self.contracts))
         if has_data:
             b.consumption = self.series.total(data_start, data_end)
             b.costs = self._costs(self.series.values, data_start, data_end)
@@ -815,7 +821,8 @@ class MeterStatistics:
         if before:
             self._add_estimate_before(b, before)
         lo = b.covered_from or start
-        b.price_cap = any(
+        # a price cap subsidises consumption: feed-in ignores it (see day_cost)
+        b.price_cap = not b.feed_in and any(
             c.price_cap is not None and c.price_cap.start <= end and c.price_cap.end >= lo
             and (c.start is None or c.start <= end) and (c.end is None or c.end >= lo)
             for c in self.contracts)

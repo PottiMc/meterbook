@@ -99,3 +99,13 @@ def test_meter_without_valid_rows_is_skipped(client):
     assert pre["meters"][0]["action"] == "skip"
     done = client.post("/api/import/csv/commit", json={"token": pre["token"], "property_id": prop}).json()
     assert done["created_meters"] == 0
+
+
+def test_new_heat_meter_in_mwh_gets_kwh_factor(client):
+    prop = client.post("/api/properties", json={"title": "Haus"}).json()["id"]
+    raw = "zaehler;art;einheit;zeitpunkt;stand\nWärme;heat;MWh;01.01.2026;10,5\nWärme;heat;MWh;01.02.2026;11,7\n".encode()
+    pre = client.post("/api/import/csv/preview", data={"property_id": prop},
+                      files={"file": ("v.csv", raw, "text/csv")}).json()
+    client.post("/api/import/csv/commit", json={"token": pre["token"], "property_id": prop})
+    heat = next(m for m in client.get(f"/api/properties/{prop}/meters").json() if m["name"] == "Wärme")
+    assert heat["unit"] == "MWh" and heat["energy_factor"] == 1000

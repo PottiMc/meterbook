@@ -252,7 +252,24 @@ export function ConsumptionTip({ b, unit, title }: { b: BucketOut; unit: string;
 
 export type CostKind = "energy" | "feed_in" | "base" | "meter" | "waste_water" | "bonus";
 
-export function CostLineTip({ kind, label, b, unit, currency, value }: { kind: CostKind; label: string; b: BucketOut; unit: string; currency: string; value: number }) {
+export function CostLineTip({
+  kind,
+  label,
+  b,
+  unit,
+  currency,
+  value,
+  feedIn,
+}: {
+  kind: CostKind;
+  label: string;
+  b: BucketOut;
+  unit: string;
+  currency: string;
+  value: number;
+  /** feed-in: fees are deducted from the remuneration, bonuses added */
+  feedIn: boolean;
+}) {
   const consumption = b.projected_consumption;
   const avgPrice = (kind === "energy" || kind === "feed_in") && consumption > 0 && unit ? value / consumption : null;
   const days = daysInclusive(coveredStart(b), b.end);
@@ -262,12 +279,12 @@ export function CostLineTip({ kind, label, b, unit, currency, value }: { kind: C
       : kind === "feed_in"
         ? t("meter.analysis.tip.feed_in")
         : kind === "base"
-          ? t("meter.analysis.tip.base", { days })
+          ? t(feedIn ? "meter.analysis.tip.base_feed_in" : "meter.analysis.tip.base", { days })
           : kind === "meter"
-            ? t("meter.analysis.tip.meter")
+            ? t(feedIn ? "meter.analysis.tip.meter_feed_in" : "meter.analysis.tip.meter")
             : kind === "waste_water"
               ? t("meter.analysis.tip.waste_water")
-              : t("meter.analysis.tip.bonus");
+              : t(feedIn ? "meter.analysis.tip.bonus_feed_in" : "meter.analysis.tip.bonus");
   return (
     <InfoTip title={label}>
       <p>{text}</p>
