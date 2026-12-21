@@ -12,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from . import context, models
-from .api import MsgRoute, _formula_error, _get, get_session
+from .api import MsgRoute, _formula_error, _get, check_query_range, get_session
 from .domain.formula import FormulaError
 from .domain.setup import temperature_dependent
 from .domain.weather_model import hdd
@@ -131,6 +131,7 @@ def weather(property_id: int, period: str = "month", start: date | None = None, 
     if period not in ("day", "month"):
         raise HTTPException(422, Msg("error.invalid_choice", "period must be one of day, month", field="period",
                                      value=period, allowed="day, month"))
+    check_query_range(start, end)
     prop = _get(session, models.Property, property_id)
     today = date.today()
     end = end or date(today.year, 12, 31)

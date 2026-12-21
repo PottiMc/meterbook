@@ -328,3 +328,17 @@ def test_reading_batch_and_plausibility_hints(client, imported):
 def test_overview_months(client, imported):
     overview = client.get(f"/api/properties/{imported}/overview").json()
     assert all(len(m["months"]) == 12 and len(m["months_previous"]) == 12 for m in overview)
+
+
+@pytest.mark.parametrize("params", [
+    {"period": "custom", "start": "1900-01-01", "end": "9999-12-31"},
+    {"period": "year", "start": "0001-01-01", "end": "2024-12-31"},
+])
+def test_statistics_refuse_dates_outside_the_possible_range(client, imported, params):
+    """Years like 9999 ran the day-by-day series for half a minute and then failed with 500."""
+    meter = client.get(f"/api/properties/{imported}/meters").json()[0]["id"]
+    for url, query in [(f"/api/meters/{meter}/statistics", params),
+                       (f"/api/properties/{imported}/rooms/statistics", {"start": params["start"], "end": params["end"]}),
+                       (f"/api/properties/{imported}/weather", {"start": params["start"], "end": params["end"]})]:
+        r = client.get(url, params=query)
+        assert r.status_code == 422 and r.json()["detail_code"] == "error.date_out_of_range", (url, r.text[:200])
