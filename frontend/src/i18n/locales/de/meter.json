@@ -439,6 +439,7 @@
   "analysis.tip.detail.compare": "Mehr oder weniger als im gleichen Zeitraum ein Jahr vorher oder im Zeitraum davor? Sehr kleine Unterschiede werden mit „≈“ angezeigt.",
   "analysis.tip.detail.weather": "So warm war es draußen im Schnitt. „Normal“ ist der Durchschnitt derselben Tage über viele Jahre. „Witterungsbereinigt“ zeigt die Veränderung so, als wäre das Wetter in beiden Zeiträumen normal gewesen. So siehst du, ob du wirklich gespart hast oder ob es nur wärmer war.",
   "expected_annual.label": "Jahresverbrauch laut Versorger",
+  "expected_annual.label_feed_in": "Jährliche Einspeisung laut Netzbetreiber",
   "expected_annual.placeholder": "z. B. 3500",
   "expected_annual.unit": "{unit} / Jahr",
   "expected_annual.hint": "Steht in deinem Abschlagsplan oder auf der letzten Abrechnung. Damit schätzt Meterbook die Zeit, für die es noch keine Zählerstände gibt.",

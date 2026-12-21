@@ -439,6 +439,7 @@
   "analysis.tip.detail.compare": "Więcej czy mniej niż w tym samym okresie rok wcześniej albo w okresie poprzednim? Bardzo małe różnice są oznaczone „≈”.",
   "analysis.tip.detail.weather": "Średnia temperatura na zewnątrz. „Norma” to średnia z tych samych dni z wielu lat. „Skorygowane pogodowo” pokazuje zmianę tak, jakby pogoda w obu okresach była normalna. Tak widzisz, czy naprawdę oszczędzasz, czy było tylko cieplej.",
   "expected_annual.label": "Roczne zużycie według dostawcy",
+  "expected_annual.label_feed_in": "Roczne oddawanie do sieci według operatora sieci",
   "expected_annual.placeholder": "np. 3500",
   "expected_annual.unit": "{unit} / rok",
   "expected_annual.hint": "Znajdziesz je w harmonogramie zaliczek albo na ostatnim rozliczeniu. Meterbook szacuje nim czas bez odczytów.",

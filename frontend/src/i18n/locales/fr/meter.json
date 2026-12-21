@@ -439,6 +439,7 @@
   "analysis.tip.detail.compare": "Plus ou moins que sur la même période un an plus tôt, ou que la période précédente ? Les très petites différences sont affichées avec « ≈ ».",
   "analysis.tip.detail.weather": "La température extérieure moyenne. « Normale » est la moyenne des mêmes jours sur de nombreuses années. « Corrigé du climat » montre l’évolution comme si la météo avait été normale sur les deux périodes. Tu vois ainsi si tu as vraiment économisé ou s’il faisait seulement plus doux.",
   "expected_annual.label": "Consommation annuelle selon le fournisseur",
+  "expected_annual.label_feed_in": "Injection annuelle selon le gestionnaire de réseau",
   "expected_annual.placeholder": "p. ex. 3500",
   "expected_annual.unit": "{unit} / an",
   "expected_annual.hint": "Elle figure sur ton échéancier ou ta dernière facture. Meterbook s’en sert pour estimer la période sans relevés.",

@@ -439,6 +439,7 @@
   "analysis.tip.detail.compare": "Mais ou menos do que no mesmo período um ano antes, ou no período anterior? Diferenças muito pequenas aparecem com «≈».",
   "analysis.tip.detail.weather": "A temperatura exterior média. «Normal» é a média dos mesmos dias ao longo de muitos anos. «Ajustado à meteorologia» mostra a variação como se o tempo tivesse sido normal nos dois períodos. Assim vês se poupaste mesmo ou se só esteve mais quente.",
   "expected_annual.label": "Consumo anual segundo o fornecedor",
+  "expected_annual.label_feed_in": "Injeção anual segundo o operador da rede",
   "expected_annual.placeholder": "p. ex. 3500",
   "expected_annual.unit": "{unit} / ano",
   "expected_annual.hint": "Está no teu plano de pagamentos ou na última fatura. O Meterbook usa-o para estimar o tempo sem leituras.",

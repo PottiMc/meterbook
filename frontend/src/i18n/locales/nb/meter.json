@@ -439,6 +439,7 @@
   "analysis.tip.detail.compare": "Mer eller mindre enn i samme periode et år før, eller i perioden før? Svært små forskjeller vises med «≈».",
   "analysis.tip.detail.weather": "Hvor varmt det var ute i snitt. «Normalt» er gjennomsnittet for de samme dagene over mange år. «Værkorrigert» viser endringen som om været hadde vært normalt i begge periodene. Slik ser du om du virkelig har spart, eller om det bare var varmere.",
   "expected_annual.label": "Årsforbruk ifølge leverandøren",
+  "expected_annual.label_feed_in": "Årlig innmating ifølge nettselskapet",
   "expected_annual.placeholder": "f.eks. 3500",
   "expected_annual.unit": "{unit} / år",
   "expected_annual.hint": "Det står i betalingsplanen din eller på siste avregning. Med det anslår Meterbook tiden uten avlesninger.",

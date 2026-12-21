@@ -439,6 +439,7 @@
   "analysis.tip.detail.compare": "Mere eller mindre end i samme periode et år før eller i perioden før? Meget små forskelle vises med „≈“.",
   "analysis.tip.detail.weather": "Hvor varmt det var udenfor i gennemsnit. „Normalt“ er gennemsnittet for de samme dage over mange år. „Vejrkorrigeret“ viser ændringen, som om vejret havde været normalt i begge perioder. Så kan du se, om du virkelig har sparet, eller om det bare var varmere.",
   "expected_annual.label": "Årsforbrug ifølge forsyningsselskabet",
+  "expected_annual.label_feed_in": "Årlig indfødning ifølge netselskabet",
   "expected_annual.placeholder": "f.eks. 3500",
   "expected_annual.unit": "{unit} / år",
   "expected_annual.hint": "Det står i din acontoplan eller på din seneste afregning. Med det anslår Meterbook tiden uden aflæsninger.",

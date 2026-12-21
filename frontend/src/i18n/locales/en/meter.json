@@ -439,6 +439,7 @@
   "analysis.tip.detail.compare": "More or less than in the same period a year earlier, or the period before? Very small differences are shown with “≈”.",
   "analysis.tip.detail.weather": "How warm it was outside on average. “Normal” is the average for the same days over many years. “Weather-adjusted” shows the change as if the weather had been normal in both periods. That way you can see whether you really saved or it was just warmer.",
   "expected_annual.label": "Yearly consumption per supplier",
+  "expected_annual.label_feed_in": "Yearly feed-in per grid operator",
   "expected_annual.placeholder": "e.g. 3500",
   "expected_annual.unit": "{unit} / year",
   "expected_annual.hint": "It is on your advance payment plan or your last bill. Meterbook uses it to estimate the time without meter readings.",
