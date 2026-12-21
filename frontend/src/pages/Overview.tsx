@@ -674,9 +674,11 @@ function MeterCard({
         <span className="mcard-sub">
           {v ? (
             <VerdictLine v={v} trend={trend} />
-          ) : (
-            <span className="muted small">{pending ? "…" : meter.formula ? `= ${describeFormula(meter.formula, nameOf)}` : t("overview.no_reading_yet")}</span>
-          )}
+          ) : pending || meter.formula ? (
+            <span className="muted small">{pending ? "…" : `= ${describeFormula(meter.formula!, nameOf)}`}</span>
+          ) : null}
+          {/* without a reading the right column says so already; with readings but without overview
+              figures (e.g. the request failed) "no reading yet" would be wrong here */}
         </span>
       </Link>
       {subs.map((s) => (
