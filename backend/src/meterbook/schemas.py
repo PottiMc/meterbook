@@ -318,8 +318,21 @@ class ContractBase(BaseModel):
         return {} if value is None else value
 
 
+# advance schedules: longer intervals or impossible days made the payment dates overflow (only on input:
+# stored contracts are still answered as they are)
+MAX_ADVANCE_PERIOD_MONTHS = 120
+
+
 class ContractIn(ContractBase):
     model_config = FINITE
+
+    advance_period_months: float = Field(1.0, le=MAX_ADVANCE_PERIOD_MONTHS,
+                                         description="Months between advance payments (1, 2, 3, 6, 12)")
+    advance_day: int = Field(1, ge=0, le=31)
+    waste_water_advance_period_months: float | None = Field(
+        None, le=MAX_ADVANCE_PERIOD_MONTHS,
+        description="Own interval of the waste water advance; empty = same dates as the main advance")
+    waste_water_advance_day: int | None = Field(None, ge=0, le=31)
 
     # empty: the usual rate of the property's country (see domain/countries.py)
     tax_rate: float | None = Field(None, description="Fraction, 0.19 = 19 %; empty = the country's usual rate")

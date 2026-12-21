@@ -352,3 +352,19 @@ def test_numbers_too_large_for_the_database_are_refused(client, imported):
     r = client.post("/api/readings/batch", json={"at": "2024-01-01T00:00:00", "items": [{"meter_id": huge, "value": 1}]})
     assert r.status_code == 422
     assert client.get(f"/api/properties/{imported}").json()["household_size"] != huge
+
+
+@pytest.mark.parametrize("extra", [
+    {"advance_period_months": 1e6},  # the advance schedule overflowed: statistics answered 500 for good
+    {"waste_water_advance_amount": 5, "waste_water_advance_period_months": 1e6},
+    {"advance_day": -3},
+    {"waste_water_advance_amount": 5, "waste_water_advance_day": 40},
+])
+def test_contracts_with_impossible_advance_schedules_are_refused(client, extra):
+    prop = client.post("/api/properties", json={"title": "H"}).json()["id"]
+    meter = client.post(f"/api/properties/{prop}/meters", json={"kind": "water_cold", "name": "W", "unit": "m³"}).json()["id"]
+    client.post(f"/api/meters/{meter}/readings", json={"at": "2024-01-01T00:00:00", "value": 1})
+    client.post(f"/api/meters/{meter}/readings", json={"at": "2025-06-01T00:00:00", "value": 100})
+    body = {"kind": "water_cold", "name": "C", "start": "2024-01-01", "unit_price_ct": 300, "advance_amount": 50, **extra}
+    assert client.post(f"/api/properties/{prop}/contracts", json=body).status_code == 422
+    assert client.get(f"/api/meters/{meter}/statistics").status_code == 200
