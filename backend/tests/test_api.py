@@ -342,3 +342,13 @@ def test_statistics_refuse_dates_outside_the_possible_range(client, imported, pa
                        (f"/api/properties/{imported}/weather", {"start": params["start"], "end": params["end"]})]:
         r = client.get(url, params=query)
         assert r.status_code == 422 and r.json()["detail_code"] == "error.date_out_of_range", (url, r.text[:200])
+
+
+def test_numbers_too_large_for_the_database_are_refused(client, imported):
+    """Whole numbers past 64 bits failed with 500 when they reached SQLite."""
+    huge = 2**63
+    assert client.get(f"/api/properties/{huge}").status_code == 422
+    assert client.put(f"/api/properties/{imported}", json={"title": "H", "household_size": huge}).status_code == 422
+    r = client.post("/api/readings/batch", json={"at": "2024-01-01T00:00:00", "items": [{"meter_id": huge, "value": 1}]})
+    assert r.status_code == 422
+    assert client.get(f"/api/properties/{imported}").json()["household_size"] != huge

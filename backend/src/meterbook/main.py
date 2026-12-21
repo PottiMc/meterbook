@@ -73,6 +73,13 @@ def create_app(database_url: str | None = None, run_scheduler: bool | None = Non
     app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=5)
     # outermost: who may talk to the server at all, cross-site requests, body size, headers
     app.add_middleware(AccessGuard, clients=allowed_clients(), hosts=allowed_hosts())
+    @app.exception_handler(OverflowError)
+    async def number_too_large(request: Request, exc: OverflowError):
+        # a whole number past 64 bits (an id, a count) reached SQLite: bad input, not a server error
+        if "too large to convert to SQLite" not in str(exc):
+            raise exc
+        return JSONResponse({"detail": "A number is too large"}, status_code=422)
+
     app.state.db = Database(database_url)
     app.state.db.create_all()
     app.include_router(router)
