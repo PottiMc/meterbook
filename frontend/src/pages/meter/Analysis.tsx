@@ -1334,7 +1334,7 @@ export function Analysis({ meter, currency }: { meter: MeterOut; currency: strin
   const extraActive = EXTRA_PERIODS.find((e) => e.p === period);
 
   /* detail row */
-  let detail: JSX.Element | null = null;
+  let detail: ReactNode | null = null;
   if (isMonth) {
     const c = curMonths[selMonth];
     const p = prevMonths[selMonth];
